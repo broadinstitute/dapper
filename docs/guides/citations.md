@@ -8,7 +8,7 @@ not implemented here. The example is fictional and has not been issued.
 
 ## Two records with different responsibilities
 
-Mint the Claim, Question, or KnowledgeGap first. Its exact, case-sensitive
+Mint the Claim, Question, KnowledgeGap or Hypothesis first. Its exact, case-sensitive
 `dapper:<Class>.<digest>` identifies the scientific object. A KnowledgeGap keeps
 its most-specific class; do not duplicate it as a second Question. A Claim
 citation identifies the attributed assessment, not its Proposition.
@@ -80,7 +80,9 @@ metadata contract.
 `Paragraph.citations` is an optional ordered list of inline `CitationOccurrence`
 values. Each requires:
 
-- `target_id`: exact Claim, Question, or KnowledgeGap identifier.
+- `target_id`: exact Claim, Question, KnowledgeGap or Hypothesis identifier. A Hypothesis may be anchored
+  to its span since 0.3.0-a1, so that an encoded paper can show which words state it, and the citation
+  metadata record accepts a Hypothesis as its target for the same reason.
 - `citation_metadata_revision`: positive integer pinning the registry snapshot.
 - `start` and `end`: zero-based Unicode **code-point** offsets in the saved
   `Paragraph.text`, with an inclusive start and exclusive end.

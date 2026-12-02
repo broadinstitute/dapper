@@ -66,12 +66,22 @@ def test_partial_structured_proposition_is_rejected(claim_schema, claim_example,
     assert errors(claim_schema, "Proposition", proposition)
 
 
-@pytest.mark.parametrize("change", [{"component_claims": []}, {"context": ""},
-                                    {"proposition": "urn:unwanted"}, {"has_score": []}])
-def test_accounts_require_claims_and_context_but_are_not_claims(claim_schema, claim_example, change):
+@pytest.mark.parametrize("change", [{"context": ""}, {"proposition": "urn:unwanted"}, {"has_score": []}])
+def test_accounts_refuse_a_blank_context_and_are_not_claims(claim_schema, claim_example, change):
     account = claim_example["scientific_accounts"][0]
     account.update(change)
     assert errors(claim_schema, "ScientificAccount", account)
+
+
+def test_an_account_needs_claims_or_something_it_describes(claim_schema, claim_example):
+    """The schema lets an account hold no claims (a describing account has none); the content check
+    refuses one that neither argues nor describes."""
+    account = claim_example["scientific_accounts"][0]
+    account["component_claims"] = []
+    account.pop("conclusion_claims", None)
+    assert not errors(claim_schema, "ScientificAccount", account)
+    problems = [p for _, p in check_scientific_content(index_document(claim_example))]
+    assert any("needs component claims, or something it describes" in p for p in problems)
 
 
 def test_one_claim_and_no_conclusion_is_a_valid_account(claim_schema, claim_example):
@@ -185,12 +195,14 @@ def test_any_single_framing_is_sufficient(claim_schema, account_example, index):
     assert check_scientific_content(index_document(account_example)) == []
 
 
-def test_missing_and_blank_framing_is_rejected(claim_schema, account_example):
+def test_framing_is_optional_but_never_blank(claim_schema, account_example):
+    """An account that sets out no question, gap or hypothesis has no framing; a blank entry is still an error."""
     account = account_example["scientific_accounts"][0]
     framing = account.pop("framing")
-    assert errors(claim_schema, "ScientificAccount", account)
+    assert not errors(claim_schema, "ScientificAccount", account)
+    assert check_scientific_content(index_document(account_example)) == []
     account["framing"] = []
-    assert errors(claim_schema, "ScientificAccount", account)
+    assert not errors(claim_schema, "ScientificAccount", account)
     account["framing"] = ["  "]
     assert errors(claim_schema, "ScientificAccount", account)
     account["framing"] = framing

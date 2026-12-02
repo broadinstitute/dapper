@@ -1,0 +1,165 @@
+[
+ {
+  "workspace": "proc-ets2-methods-35-a",
+  "items": 20,
+  "typed": 14,
+  "label": 1,
+  "missing": 4,
+  "wrong": 1,
+  "typed_share": 0.7,
+  "typed_share_without_purpose_and_other": 0.737,
+  "wrong_share": 0.067,
+  "label_share": 0.05,
+  "missing_share": 0.2,
+  "by_kind": {
+   "action": {
+    "typed": 4,
+    "missing": 1
+   },
+   "participant": {
+    "label": 1,
+    "typed": 3,
+    "missing": 1
+   },
+   "role": {
+    "typed": 1
+   },
+   "amount": {
+    "typed": 1
+   },
+   "setting": {
+    "wrong": 1,
+    "typed": 1
+   },
+   "dependency": {
+    "typed": 4
+   },
+   "source": {
+    "missing": 1
+   },
+   "other": {
+    "missing": 1
+   }
+  },
+  "commission": {
+   "minor": 2
+  },
+  "does_not_fit": [
+   "The supplier of a reagent (Sigma-Aldrich): a participant has no source field.",
+   "Alternative arms: that two participants of a step are alternatives ('or') rather than added together.",
+   "The reference point of a timepoint ('day 4 of culture'): a number and a unit, but not what the days are counted from."
+  ]
+ },
+ {
+  "workspace": "proc-ets2-methods-19-a",
+  "items": 64,
+  "typed": 39,
+  "label": 16,
+  "missing": 8,
+  "wrong": 1,
+  "typed_share": 0.609,
+  "typed_share_without_purpose_and_other": 0.644,
+  "wrong_share": 0.025,
+  "label_share": 0.25,
+  "missing_share": 0.125,
+  "by_kind": {
+   "action": {
+    "typed": 12,
+    "wrong": 1,
+    "label": 1
+   },
+   "participant": {
+    "typed": 12,
+    "label": 11
+   },
+   "role": {
+    "typed": 1
+   },
+   "amount": {
+    "typed": 3
+   },
+   "setting": {
+    "typed": 4,
+    "label": 3
+   },
+   "dependency": {
+    "typed": 2,
+    "missing": 1
+   },
+   "source": {
+    "missing": 3,
+    "label": 1,
+    "typed": 4
+   },
+   "other": {
+    "missing": 4,
+    "typed": 1
+   }
+  },
+  "commission": {
+   "major": 1,
+   "minor": 3
+  },
+  "does_not_fit": [
+   "The supplier or manufacturer of a kit or reagent (Qiagen, Takara): a participant has no field for it.",
+   "Following a protocol that is not an Activity of the document ('according to the manufacturer's instructions').",
+   "Alternative branches and the condition for each: either instrument A or B, and which experiments each applies to. Steps are one ordered list.",
+   "A material that is one thing derived from another (lysate of macrophages): a participant takes one entity term.",
+   "A URL as the source of a tool that has no cited paper (BBSplit's SourceForge page): a participant holds a term, a record or a label, nothing else.",
+   "One tool being part of another or run inside another (featureCounts from Rsubread, limma in R).",
+   "A part of a File as the place results are shown (Supplementary Tables 1 and 2 within the supplementary-tables file)."
+  ]
+ },
+ {
+  "workspace": "proc-opensafely-methods-14-a",
+  "items": 38,
+  "typed": 19,
+  "label": 9,
+  "missing": 8,
+  "wrong": 2,
+  "typed_share": 0.5,
+  "typed_share_without_purpose_and_other": 0.5,
+  "wrong_share": 0.095,
+  "label_share": 0.237,
+  "missing_share": 0.211,
+  "by_kind": {
+   "action": {
+    "typed": 6,
+    "wrong": 1
+   },
+   "participant": {
+    "label": 3,
+    "missing": 1,
+    "typed": 2
+   },
+   "setting": {
+    "label": 6,
+    "typed": 8,
+    "missing": 3,
+    "wrong": 1
+   },
+   "dependency": {
+    "typed": 2,
+    "missing": 3
+   },
+   "purpose": {
+    "missing": 1,
+    "typed": 1
+   }
+  },
+  "commission": {
+   "minor": 2
+  },
+  "does_not_fit": [
+   "How a model term enters the model: 'modelled using restricted cubic splines', 'fitted as a categorical variable'. A setting has a kind and one value, with no modifier.",
+   "The timescale of a survival model: no setting kind for it, so it became a labelled input.",
+   "What a hypothesis test tests for (the null, 'a zero slope') and what assumption it checks.",
+   "A step referring to another step of the same Activity: which models' residuals were tested, which models' hazard ratios are reported, which models were refitted. has_part takes an Activity only.",
+   "Iteration: 'for each potential risk factor' one model was fitted.",
+   "Purpose ('explored violations of the proportional hazards assumption'), left out by design.",
+   "A reporting statement ('are reported with'): it is not an analysis step and no technique term was used for it.",
+   "A participant defined by another section ('comorbidities listed above'): the only way to say it was an Activity reference in entity.",
+   "The grouping of an output ('hazard ratios by age group')."
+  ]
+ }
+]

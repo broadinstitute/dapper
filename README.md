@@ -55,6 +55,7 @@ converter/                  # source-data converters, and migrate.py: release-to
 citations/                  # JSON Schema and example for external citation records
 docs/                       # site landing page, release notes, and guides/
 tools/                      # docs build, prefix expansion, claims and citation checks
+skills/                     # agent skills: encode a paper as scientific accounts; review an encoding
 portal/                     # provenance inspector
 tests/
 ```
@@ -110,6 +111,10 @@ See the [Scientific Claims design](docs/guides/claims.md), the
 [causality guide](docs/guides/causality.md) and the
 [fictional account example](examples/example_scientific_account.yaml).
 Questions and gaps can carry entity context; gaps can specify `gap_kind`.
+A published paper is recorded paragraph by paragraph as an `AccountCollection`,
+with reported quantities, assertion strength and pointers to figures and
+references; see [encoding a paper](docs/guides/papers.md) and the agent skills
+in `skills/`.
 Paragraph citations pin exact scientific objects and citation metadata revisions.
 The separate [citation metadata contract](docs/guides/citations.md) records ordered
 credit, dates, repository metadata, and publication state without changing the

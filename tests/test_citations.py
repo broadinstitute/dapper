@@ -174,6 +174,15 @@ def test_registry_rejects_inconsistent_or_invented_metadata(record, change):
     assert check_citation_metadata(record)
 
 
+def test_registry_record_can_target_a_hypothesis(record):
+    """Anything a paragraph span can anchor can have a citation record; the class must still match the id."""
+    digest = record["target_id"].split(".", 1)[1]
+    record.update(target_class="Hypothesis", target_id=f"dapper:Hypothesis.{digest}")
+    assert not [e for e in check_citation_metadata(record) if "target" in e]
+    record["target_id"] = f"dapper:Claim.{digest}"
+    assert check_citation_metadata(record)
+
+
 def test_dates_retain_original_issue_and_require_provenance(record):
     source = {"source_ref": "https://example.org/source/revision/123"}
     record.update(origin="imported", original_issued_date="2020-03-04", imported_at="2026-09-24T10:00:00Z",

@@ -1,0 +1,556 @@
+#!/usr/bin/env python3
+# /// script
+# requires-python = ">=3.10"
+# dependencies = ["pyyaml"]
+# ///
+"""Fetch one open-access paper and split it into the units an encoder maps to ScientificAccounts.
+
+    uv run prepare_paper.py PMC11168933 --workspace runs/ets2
+
+Writes, under the workspace:
+
+    sources/<PMCID>.xml      the Europe PMC full text, exactly as fetched (never edited)
+    paper/meta.json          title, journal, year, DOI, PMID, licence, authors
+    paper/units.json         every unit of the paper, in reading order
+    paper/scope.json         the unit ids to encode
+    paper/references.json    the reference list (id -> DOI, PMID, citation text)
+    paper/fixed_records.yaml DAPPER records the checker supplies: the publication, its authors, the fetched
+                             file, three activities, a Publication per reference and a File per figure,
+                             table and supplementary item
+
+A unit is one paragraph of the abstract or body, or one figure or table legend. Its `text` is the
+XML's text content with whitespace collapsed and nothing else changed, so it can be compared byte
+for byte with a saved Paragraph. `anchors` locate every in-text pointer (reference, figure, table,
+supplementary item) by Unicode code-point offsets into `text`; `pointers` are the same as DAPPER
+TextPointers, which the checker puts on the unit's Paragraph.
+
+The paper must carry a CC BY licence: an encoding stores every paragraph verbatim.
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import re
+import subprocess
+import sys
+import xml.etree.ElementTree as ET
+from datetime import datetime, timezone
+from pathlib import Path
+
+import yaml
+
+EUROPE_PMC = "https://www.ebi.ac.uk/europepmc/webservices/rest/{pmcid}/fullTextXML"
+XLINK = "{http://www.w3.org/1999/xlink}href"
+
+# Top-level section titles that are not part of the scientific text.
+BACK_MATTER = re.compile(
+    r"^(online content|acknowledge?ments?|author contributions?|peer review.*|funding|data availability.*|"
+    r"code availability.*|competing interests?|footnotes?|extended data.*|supplementary (information|materials?)|"
+    r"references?|associated data|source data|reporting summary|additional information|publisher.s note)$", re.I)
+METHODS = re.compile(r"^(online )?methods?$|^materials and methods$", re.I)
+# Elements whose text is not part of the paragraph they sit in.
+SKIP_INSIDE = {"fig", "table-wrap", "supplementary-material", "fn", "boxed-text", "media", "graphic"}
+POINTER_ENUM = {"reference": "REFERENCE", "figure": "FIGURE", "table": "TABLE", "supplementary": "SUPPLEMENT",
+                "section": "SECTION", "equation": "EQUATION"}
+POINTER_KINDS = {"bibr": "reference", "fig": "figure", "table": "table",
+                 "supplementary-material": "supplementary", "media": "supplementary", "sec": "section",
+                 "disp-formula": "equation"}
+
+
+# Panel letters that directly follow a figure number: "e", "a–d", "e, f" (a list only when it is closed off).
+PANELS = re.compile(r"[a-z](?:[–-][a-z])?(?![a-z])(?:,\s?[a-z](?:[–-][a-z])?(?=[,;.)\s]|$)(?!\s[a-z]{2}))*")
+
+
+def tag(e) -> str:
+    return e.tag.split("}")[-1]
+
+
+def flatten(element) -> tuple[str, list[dict]]:
+    """Text content of `element` with whitespace collapsed, and its pointers with offsets into that text."""
+    pieces: list[str] = []
+    spans: list[tuple[int, int, str, str]] = []  # raw start, raw end, kind, rid
+
+    def length() -> int:
+        return sum(len(p) for p in pieces)
+
+    def walk(e, top: bool) -> None:
+        name = tag(e)
+        if not top and name in SKIP_INSIDE:
+            return
+        if name == "alternatives":  # the same formula in several notations: keep one
+            children = list(e)
+            preferred = next((c for c in children if tag(c) == "tex-math"), children[0] if children else None)
+            if preferred is not None:
+                walk(preferred, False)
+            return
+        start = length()
+        if e.text:
+            pieces.append(e.text)
+        for child in e:
+            walk(child, False)
+            if child.tail:
+                pieces.append(child.tail)
+        if not top and name in ("p", "title"):  # block children of a legend: keep them apart
+            pieces.append(" ")
+        if name == "xref" and e.attrib.get("ref-type") in POINTER_KINDS:
+            spans.append((start, length(), POINTER_KINDS[e.attrib["ref-type"]], e.attrib.get("rid", "")))
+
+    walk(element, True)
+    raw = "".join(pieces)
+    # Collapse whitespace, keeping a map from raw offsets to collapsed offsets.
+    out: list[str] = []
+    index = [0] * (len(raw) + 1)
+    pending_space = False
+    for i, ch in enumerate(raw):
+        index[i] = len(out) + (1 if pending_space and out else 0)
+        if ch.isspace():
+            pending_space = True
+            continue
+        if pending_space and out:
+            out.append(" ")
+        pending_space = False
+        index[i] = len(out)
+        out.append(ch)
+    index[len(raw)] = len(out)
+    text = "".join(out)
+    anchors = []
+    for start, end, kind, rid in spans:
+        s, e = index[start], index[end]
+        while s < e and text[s] == " ":
+            s += 1
+        if kind in ("figure", "table"):  # "Fig. <xref>1</xref>e, f": the panel letters belong to the pointer
+            panels = PANELS.match(text, e)
+            if panels:
+                e = panels.end()
+        if s < e:
+            for one in rid.split() or [""]:
+                anchors.append({"start": s, "end": e, "text": text[s:e], "kind": kind, "target": one})
+    return text, anchors
+
+
+def readable(text: str, anchors: list[dict]) -> str:
+    """`text` with reference markers set off as [ref N], for reading only."""
+    out, last = [], 0
+    for a in sorted({(a["start"], a["end"]) for a in anchors if a["kind"] == "reference"}):
+        out.append(text[last:a[0]])
+        out.append(f" [ref {text[a[0]:a[1]]}]")
+        last = a[1]
+    out.append(text[last:])
+    return "".join(out)
+
+
+def first_text(element, name: str) -> str:
+    for child in element:
+        if tag(child) == name:
+            return " ".join("".join(child.itertext()).split())
+    return ""
+
+
+def licence_of(root) -> tuple[str, str]:
+    for e in root.iter():
+        if tag(e) == "license":
+            href = e.attrib.get(XLINK, "")
+            for sub in e.iter():
+                href = href or sub.attrib.get(XLINK, "")
+                if "creativecommons.org" in (sub.attrib.get(XLINK) or ""):
+                    href = sub.attrib[XLINK]
+            return href, " ".join("".join(e.itertext()).split())
+    return "", ""
+
+
+def is_cc_by(href: str, text: str) -> bool:
+    if re.search(r"creativecommons\.org/licenses/by/\d", href):
+        return True
+    return bool(re.search(r"Creative Commons Attribution \d\.\d International", text)) and "NonCommercial" not in text \
+        and "NoDerivatives" not in text
+
+
+def meta_of(root, pmcid: str) -> dict:
+    front = next(e for e in root.iter() if tag(e) == "front")
+    ids = {e.attrib.get("pub-id-type"): (e.text or "").strip() for e in front.iter() if tag(e) == "article-id"}
+    title = next((" ".join("".join(e.itertext()).split()) for e in front.iter() if tag(e) == "article-title"), "")
+    journal = next((" ".join("".join(e.itertext()).split()) for e in front.iter() if tag(e) == "journal-title"), "")
+    year = next((first_text(e, "year") for e in front.iter() if tag(e) == "pub-date" and first_text(e, "year")), "")
+    volume = next(((e.text or "").strip() for e in front.iter() if tag(e) == "volume"), "")
+    fpage = next(((e.text or "").strip() for e in front.iter() if tag(e) == "fpage"), "")
+    lpage = next(((e.text or "").strip() for e in front.iter() if tag(e) == "lpage"), "")
+    authors = []
+    for contrib in front.iter():
+        if tag(contrib) != "contrib" or contrib.attrib.get("contrib-type", "author") != "author":
+            continue
+        name = next((c for c in contrib if tag(c) == "name"), None)
+        if name is None:
+            collab = first_text(contrib, "collab")
+            if collab:
+                authors.append({"collab": collab})
+            continue
+        orcid = next((re.sub(r"^https?://orcid\.org/", "", (c.text or "").strip()) for c in contrib
+                      if tag(c) == "contrib-id" and c.attrib.get("contrib-id-type") == "orcid"), "")
+        authors.append({"given_name": first_text(name, "given-names"), "family_name": first_text(name, "surname"),
+                        "orcid": orcid, "corresponding": contrib.attrib.get("corresp") == "yes"})
+    href, text = licence_of(root)
+    return {"pmcid": pmcid, "pmid": ids.get("pmid", ""), "doi": ids.get("doi", ""), "title": title,
+            "journal": journal, "year": year, "volume": volume, "pages": "–".join(p for p in (fpage, lpage) if p),
+            "licence": href, "licence_text": text[:300], "authors": authors}
+
+
+def citation_text(ref) -> str:
+    """A readable citation: the publisher's string when there is one, otherwise built from the fields."""
+    mixed = next((e for e in ref.iter() if tag(e) == "mixed-citation"), None)
+    if mixed is not None:
+        parts: list[str] = []
+
+        def text_of(e) -> None:  # the citation string without the trailing identifiers
+            if tag(e) in ("pub-id", "ext-link"):
+                return
+            parts.append(e.text or "")
+            for child in e:
+                text_of(child)
+                parts.append(child.tail or "")
+        text_of(mixed)
+        return " ".join("".join(parts).split())
+    cite = next((e for e in ref.iter() if tag(e) in ("element-citation", "citation")), None)
+    if cite is None:
+        return " ".join("".join(ref.itertext()).split())
+    names = [" ".join(x for x in (first_text(n, "surname"), first_text(n, "given-names")) if x)
+             for n in cite.iter() if tag(n) == "name"]
+    names += [" ".join("".join(c.itertext()).split()) for c in cite.iter() if tag(c) == "collab"]
+    authors = ", ".join(names[:3]) + (" et al." if len(names) > 3 else "")
+    field = {name: next((" ".join("".join(e.itertext()).split()) for e in cite.iter() if tag(e) == name), "")
+             for name in ("article-title", "source", "year", "volume", "fpage", "lpage")}
+    pages = "–".join(x for x in (field["fpage"], field["lpage"]) if x)
+    where = " ".join(x for x in (field["source"], field["volume"] + ("," if field["volume"] and pages else ""),
+                                 pages) if x)
+    year = f"({field['year']})" if field["year"] else ""
+    return " ".join(x for x in (authors + "." if authors else "", field["article-title"] + "."
+                                if field["article-title"] else "", where, year) if x).strip()
+
+
+def references_of(root) -> dict:
+    refs = {}
+    for ref in root.iter():
+        if tag(ref) != "ref":
+            continue
+        ids = {e.attrib.get("pub-id-type"): (e.text or "").strip() for e in ref.iter() if tag(e) == "pub-id"}
+        for e in ref.iter():
+            if tag(e) == "ext-link" and e.attrib.get("ext-link-type") in ("doi", "pmid", "pmcid"):
+                ids.setdefault(e.attrib["ext-link-type"], e.attrib.get(XLINK, "").strip())
+        refs[ref.attrib.get("id", "")] = {
+            "label": first_text(ref, "label").rstrip("."),
+            "doi": ids.get("doi", ""), "pmid": ids.get("pmid", ""), "pmcid": ids.get("pmcid", ""),
+            "citation": citation_text(ref)}
+    return refs
+
+
+def units_of(root) -> list[dict]:
+    units: list[dict] = []
+    counters: dict[str, int] = {}
+
+    def add(kind: str, section: str, text: str, anchors: list[dict], **extra) -> None:
+        if not text:
+            return
+        counters[kind] = counters.get(kind, 0) + 1
+        prefix = {"abstract": "abs", "main": "main", "methods": "methods", "figure-legend": "fig",
+                  "extended-legend": "ext", "table-legend": "table", "back-matter": "back"}[kind]
+        units.append({"id": f"{prefix}-{counters[kind]:02d}", "order": len(units) + 1, "kind": kind,
+                      "section": section, "text": text, "text_readable": readable(text, anchors),
+                      "anchors": anchors, **extra})
+
+    front = next(e for e in root.iter() if tag(e) == "front")
+    for abstract in front.iter():
+        if tag(abstract) != "abstract" or abstract.attrib.get("abstract-type"):
+            continue
+        def abstract_paragraphs(node) -> None:
+            for child in node:
+                if tag(child) == "p":
+                    add("abstract", "Abstract", *flatten(child))
+                elif tag(child) == "sec" and child.attrib.get("sec-type") != "kwd-group":
+                    abstract_paragraphs(child)
+        abstract_paragraphs(abstract)
+
+    def legends(container, section: str) -> None:
+        for child in container:
+            name = tag(child)
+            if name == "fig":
+                label = first_text(child, "label")
+                caption = next((c for c in child if tag(c) == "caption"), None)
+                if caption is None:
+                    continue
+                text, anchors = flatten(caption)
+                kind = "extended-legend" if re.match(r"extended data", label, re.I) else "figure-legend"
+                add(kind, section, text, anchors, label=label, xml_id=child.attrib.get("id", ""))
+            elif name == "table-wrap":
+                label = first_text(child, "label")
+                caption = next((c for c in child if tag(c) == "caption"), None)
+                if caption is not None:
+                    text, anchors = flatten(caption)
+                    kind = "extended-legend" if re.match(r"extended data", label, re.I) else "table-legend"
+                    add(kind, section, text, anchors, label=label, xml_id=child.attrib.get("id", ""))
+
+    def walk(sec, path: list[str], kind: str) -> None:
+        for child in sec:
+            name = tag(child)
+            if name == "p":
+                add(kind, " > ".join(path), *flatten(child))
+                legends(child, " > ".join(path))  # floats nested in a paragraph
+            elif name == "sec":
+                title = first_text(child, "title")
+                sub_kind = kind
+                if len(path) == 0:
+                    sec_type = child.attrib.get("sec-type", "")
+                    if METHODS.match(title) or ("method" in sec_type and not BACK_MATTER.match(title)):
+                        sub_kind = "methods"
+                    elif BACK_MATTER.match(title) or not title or sec_type in (
+                            "ack", "app", "fn-group", "ref-list", "associated-data", "supplementary-material"):
+                        sub_kind = "back-matter"
+                    else:
+                        sub_kind = "main"
+                walk(child, path + [title or "(untitled)"], sub_kind)
+            elif name in ("fig", "table-wrap"):
+                legends([child], " > ".join(path))
+
+    body = next((e for e in root.iter() if tag(e) == "body"), None)
+    if body is not None:
+        walk(body, [], "main")
+    for floats in root.iter():
+        if tag(floats) == "floats-group":
+            legends(floats, "Floats")
+    return units
+
+
+def items_of(root) -> dict[str, dict]:
+    """Figures, tables and supplementary items, by XML id: what a legend describes and a pointer points at."""
+    items = {}
+    for e in root.iter():
+        name = tag(e)
+        if name not in ("fig", "table-wrap", "supplementary-material") or not e.attrib.get("id"):
+            continue
+        href = next((sub.attrib[XLINK] for sub in e.iter() if tag(sub) in ("graphic", "media")
+                     and sub.attrib.get(XLINK)), "")
+        label = first_text(e, "label") or next((first_text(sub, "label") for sub in e if tag(sub) == "media"), "")
+        caption = next((c for c in e.iter() if tag(c) == "caption"), None)
+        title = ""
+        if caption is not None:
+            title = first_text(caption, "title") or " ".join("".join(caption.itertext()).split())
+        items[e.attrib["id"]] = {"label": label, "href": href, "title": title[:200],
+                                 "kind": {"fig": "figure", "table-wrap": "table"}.get(name, "supplementary")}
+    return items
+
+
+RANGE_DASH = ("–", "-", "‒", "—", "−")
+SUPPLEMENT_LABEL = re.compile(
+    r"(Supplementary|Extended Data)\s+(Figs?\.?|Figures?|Tables?|Videos?|Methods|Notes?|Data|Algorithms?|Information)"
+    r"[\s\d,.a-z–-]*$")
+
+
+def expand_ranges(unit: dict, references: dict) -> None:
+    """Markup tags only the two ends of "1–4". Add an anchor for each reference in between,
+    spanning the whole range, so every cited reference is a pointer."""
+    text, anchors = unit["text"], unit["anchors"]
+    refs = [a for a in anchors if a["kind"] == "reference"]
+    extra = []
+    for first, last in zip(refs, refs[1:]):
+        if text[first["end"]:last["start"]].strip() not in RANGE_DASH:
+            continue
+        a, b = re.fullmatch(r"(\D*)(\d+)", first["target"]), re.fullmatch(r"(\D*)(\d+)", last["target"])
+        if not a or not b or a.group(1) != b.group(1) or int(b.group(2)) - int(a.group(2)) < 2:
+            continue
+        for n in range(int(a.group(2)) + 1, int(b.group(2))):
+            target = f"{a.group(1)}{n}"
+            if target in references:
+                extra.append({"start": first["start"], "end": last["end"], "text": text[first["start"]:last["end"]],
+                              "kind": "reference", "target": target, "in_range": True})
+    if extra:
+        unit["anchors"] = sorted(anchors + extra, key=lambda x: (x["start"], x["end"], x["target"]))
+
+
+def pointers_of(unit: dict, items: dict[str, dict], references: dict) -> list[dict]:
+    """A unit's anchors as DAPPER TextPointers (draft ids for targets the fixed records hold)."""
+    pointers = []
+    for a in unit["anchors"]:
+        pointer = {"pointer_kind": POINTER_ENUM[a["kind"]], "start": a["start"], "end": a["end"],
+                   "exact_text": a["text"]}
+        if a["kind"] == "reference" and a["target"] in references:
+            pointer["target"] = f"urn:paper:ref-{a['target']}"
+        elif a["kind"] in ("figure", "table", "supplementary") and a["target"] in items:
+            pointer["target"] = f"urn:paper:item-{a['target']}"
+            # the panel letters after the figure number, whether the markup tags "2b" or "Figure 2b"
+            panel = re.sub(r"^(?:[A-Za-z. ]*?)\d+", "", a["text"]).strip() if a["kind"] == "figure" else \
+                (a["text"] if a["kind"] == "supplementary" else "")
+            if a["kind"] == "supplementary" and re.fullmatch(r"[\d.a-z–-]+", a["text"]):
+                # "Supplementary Figs. 12, 13": a bare number says nothing without the label before it
+                label = SUPPLEMENT_LABEL.search(unit["text"][max(0, a["start"] - 80):a["start"]])
+                if label:
+                    kind = re.sub(r"^Figs\.?$", "Fig.", label.group(2))
+                    kind = re.sub(r"^(Table|Video|Note|Algorithm|Figure)s$", r"\1", kind)
+                    panel = f"{label.group(1)} {kind} {a['text']}"
+            if panel:
+                pointer["locator"] = panel
+        pointers.append(pointer)
+    return pointers
+
+
+def scope_of(units: list[dict], methods: str, extended: bool) -> list[str]:
+    scope = [u["id"] for u in units if u["kind"] in ("abstract", "main", "figure-legend", "table-legend")]
+    if extended:
+        scope += [u["id"] for u in units if u["kind"] == "extended-legend"]
+    method_ids = [u["id"] for u in units if u["kind"] == "methods"]
+    if methods == "all":
+        scope += method_ids
+    elif methods != "none" and method_ids:
+        n = min(int(methods), len(method_ids))
+        # evenly spaced, deterministic
+        picks = sorted({round(i * (len(method_ids) - 1) / max(n - 1, 1)) for i in range(n)})
+        scope += [method_ids[i] for i in picks]
+    order = {u["id"]: u["order"] for u in units}
+    return sorted(scope, key=order.get)
+
+
+def fixed_records(meta: dict, xml_path: Path, url: str, command: str, curl_version: str, fetched_at: str,
+                  items: dict[str, dict], references: dict) -> dict:
+    """Records every encoding of this paper shares. Draft ids; the checker mints them and leaves out
+    any reference or item that nothing in the encoding names."""
+    data = xml_path.read_bytes()
+    persons = []
+    for i, a in enumerate(meta["authors"], 1):
+        if "collab" in a:
+            continue
+        person = {"id": f"urn:paper:author-{i:02d}", "name": f"{a['given_name']} {a['family_name']}".strip(),
+                  "given_name": a["given_name"], "family_name": a["family_name"]}
+        if a["orcid"]:
+            person["orcid"] = f"orcid:{a['orcid']}"
+        persons.append(person)
+    first = meta["authors"][0] if meta["authors"] else {}
+    lead = first.get("family_name") or first.get("collab", "")
+    citation = f"{lead} et al. {meta['title']}. {meta['journal']} {meta['volume']}, {meta['pages']} ({meta['year']})."
+    publication = {"id": "urn:paper:publication", "name": meta["title"], "title": meta["title"],
+                   "citation": " ".join(citation.split())}
+    if meta["doi"]:
+        publication["doi"] = f"doi:{meta['doi']}"
+    if meta["pmid"]:
+        publication["pmid"] = meta["pmid"]
+    cited = []
+    for rid, r in references.items():
+        record = {"id": f"urn:paper:ref-{rid}", "name": f"Reference {r['label'] or rid} of {meta['pmcid']}",
+                  "citation": r["citation"]}
+        if r["doi"]:
+            record["doi"] = f"doi:{r['doi']}"
+        if r["pmid"]:
+            record["pmid"] = r["pmid"]
+        cited.append(record)
+    display = []
+    for xml_id, item in items.items():
+        label = item["label"] or xml_id
+        description = f"{label} of {publication['citation']}"
+        if item["title"]:
+            description += f" {item['title']}"
+        display.append({"id": f"urn:paper:item-{xml_id}", "name": label,
+                        "filename": item["href"] or xml_id, "description": description})
+    return {
+        "publications": [publication] + cited,
+        "persons": persons,
+        "files": [{"id": "urn:paper:file-xml", "filename": f"sources/{xml_path.name}", "location": url,
+                   "description": f"Europe PMC open-access full text of {meta['pmcid']}, as fetched.",
+                   "sha256": hashlib.sha256(data).hexdigest(), "size_in_bytes": len(data),
+                   "mime_type": "application/xml"}] + display,
+        "activities": [
+            {"id": "urn:paper:activity-fetch", "name": f"Fetch {meta['pmcid']} full text from Europe PMC",
+             "command": command, "software_name": "curl", "software_version": curl_version,
+             "generated_at_time": fetched_at},
+            {"id": "urn:paper:activity-authoring", "name": "Research and authoring of the article",
+             "activity_type": "publication_authoring",
+             "description": f"The research reported in, and the writing of, {publication['citation']}"},
+            {"id": "urn:paper:activity-extraction", "name": "Extraction of the article into scientific accounts",
+             "activity_type": "literature_extraction",
+             "description": "An agent read the fetched full text and recorded each paragraph as a "
+                            "ScientificAccount.",
+             "generated_at_time": fetched_at},
+        ],
+        "was_generated_by_edges": [{"subject": "urn:paper:file-xml", "predicate": "prov:wasGeneratedBy",
+                                    "object": "urn:paper:activity-fetch"}],
+        "used_edges": [{"subject": "urn:paper:activity-extraction", "predicate": "prov:used",
+                        "object": "urn:paper:file-xml"}],
+    }
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("pmcid", help="PubMed Central id, e.g. PMC11168933")
+    parser.add_argument("--workspace", required=True, type=Path)
+    parser.add_argument("--methods", default="6",
+                        help="methods paragraphs in scope: 'all', 'none', or a number sampled evenly (default 6)")
+    parser.add_argument("--extended", action="store_true", help="put extended-data legends in scope")
+    parser.add_argument("--only", default="", help="comma-separated unit ids: the scope is exactly these")
+    args = parser.parse_args()
+
+    pmcid = args.pmcid.upper()
+    ws = args.workspace.resolve()
+    (ws / "sources").mkdir(parents=True, exist_ok=True)
+    (ws / "paper").mkdir(exist_ok=True)
+    (ws / "output" / "units").mkdir(parents=True, exist_ok=True)
+    xml_path = ws / "sources" / f"{pmcid}.xml"
+    url = EUROPE_PMC.format(pmcid=pmcid)
+    command = f"curl -fsSL -o sources/{pmcid}.xml {url}"
+    if not xml_path.exists():
+        done = subprocess.run(["curl", "-fsSL", "-o", str(xml_path), url], capture_output=True, text=True)
+        if done.returncode != 0:
+            print(f"fetch failed ({done.returncode}): {done.stderr.strip()}", file=sys.stderr)
+            return 2
+    version = subprocess.run(["curl", "--version"], capture_output=True, text=True).stdout.split()
+    curl_version = version[1] if len(version) > 1 else ""
+    fetched_at = datetime.fromtimestamp(xml_path.stat().st_mtime, timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+    root = ET.parse(xml_path).getroot()
+    meta = meta_of(root, pmcid)
+    if not is_cc_by(meta["licence"], meta["licence_text"]):
+        print(f"refused: {pmcid} does not carry a CC BY licence ({meta['licence'] or 'none found'}). "
+              "An encoding stores every paragraph verbatim, so only CC BY papers are prepared.", file=sys.stderr)
+        return 3
+    units = units_of(root)
+    items = items_of(root)
+    references = references_of(root)
+    for u in units:
+        # Some XML labels an extended-data figure plain "Figure 1", like the main one. Tell them apart.
+        if u.get("xml_id") in items and re.search(r"extended data", u.get("section", ""), re.I) \
+                and not re.match(r"extended data", u.get("label", ""), re.I):
+            u["label"] = f"Extended Data {u['label']}".strip()
+            u["kind"] = "extended-legend"
+            items[u["xml_id"]]["label"] = u["label"]
+    for u in units:
+        expand_ranges(u, references)
+        u["pointers"] = pointers_of(u, items, references)
+        if u.get("xml_id") in items:
+            u["item"] = f"urn:paper:item-{u['xml_id']}"
+    known = {u["id"] for u in units}
+    if args.only:
+        scope = [i.strip() for i in args.only.split(",") if i.strip()]
+        unknown = [i for i in scope if i not in known]
+        if unknown:
+            print(f"unknown unit ids: {unknown}", file=sys.stderr)
+            return 2
+    else:
+        scope = scope_of(units, args.methods, args.extended)
+
+    def dump(name: str, value) -> None:
+        (ws / "paper" / name).write_text(json.dumps(value, indent=2, ensure_ascii=False) + "\n")
+
+    dump("meta.json", meta)
+    dump("units.json", units)
+    dump("scope.json", scope)
+    dump("references.json", references)
+    (ws / "paper" / "fixed_records.yaml").write_text(
+        yaml.safe_dump(fixed_records(meta, xml_path, url, command, curl_version, fetched_at, items, references),
+                       sort_keys=False, allow_unicode=True, width=120))
+    kinds: dict[str, int] = {}
+    for u in units:
+        kinds[u["kind"]] = kinds.get(u["kind"], 0) + 1
+    print(f"{pmcid}: {meta['title']}")
+    print(f"  licence {meta['licence']}; {len(meta['authors'])} authors")
+    print("  units: " + ", ".join(f"{n} {k}" for k, n in kinds.items()))
+    print(f"  in scope: {len(scope)} ({', '.join(scope)})")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

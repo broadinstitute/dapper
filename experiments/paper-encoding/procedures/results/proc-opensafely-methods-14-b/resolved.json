@@ -1,0 +1,107 @@
+{
+ "OBI:0200088": {
+  "found": true,
+  "label": "Kaplan Meier",
+  "ontology": "obi",
+  "obsolete": false,
+  "definition": "a nonparametric (actuarial) data transformation technique for estimating time-related events. It is a univariate analysis that estimates the probability of the proportion of subjects in remission at a particular time, starting from the initiation of active date (time zero), and takes into account those lost to follow-up or not yet in remission at end of study (censored)",
+  "used_as": [
+   "step 1 technique"
+  ]
+ },
+ "PATO:0000047": {
+  "found": true,
+  "label": "biological sex",
+  "ontology": "pato",
+  "obsolete": false,
+  "definition": "An organismal quality inhering in a bearer by virtue of the bearer's ability to undergo sexual reproduction in order to differentiate the individuals or types involved.",
+  "used_as": [
+   "step 1 has_qualitative_value",
+   "step 2 has_qualitative_value",
+   "step 4 entity"
+  ]
+ },
+ "STATO:0000119": {
+  "found": true,
+  "label": "model parameter estimation",
+  "ontology": "stato",
+  "obsolete": false,
+  "definition": "model parameter estimation is a data transformation that finds parameter values (the model parameter estimates) most compatible with the data as judged by the model.",
+  "used_as": [
+   "step 2 technique",
+   "step 4 technique",
+   "step 6 technique"
+  ]
+ },
+ "EFO:0000246": {
+  "found": true,
+  "label": "age",
+  "ontology": "efo",
+  "obsolete": false,
+  "definition": "A temporal measurement of the time period elapsed since an identifiable point in the life cycle of an organism. If a developmental stage is specified, the identifiable point would be the beginning of that stage. Otherwise the identifiable point must be specified such as planting (e.g. 3 days post planting).",
+  "used_as": [
+   "step 2 has_qualitative_value",
+   "step 4 entity"
+  ]
+ },
+ "OBI:0000673": {
+  "found": true,
+  "label": "statistical hypothesis test",
+  "ontology": "obi",
+  "obsolete": false,
+  "definition": "A statistical hypothesis test data transformation is a data transformation that has objective statistical hypothesis test.",
+  "used_as": [
+   "step 3 technique"
+  ]
+ },
+ "EFO:0004340": {
+  "found": true,
+  "label": "body mass index",
+  "ontology": "efo",
+  "obsolete": false,
+  "definition": "An indicator of body density as determined by the relationship of BODY WEIGHT to BODY HEIGHT. BMI=weight (kg)/height squared (m2). BMI correlates with body fat (ADIPOSE TISSUE). Their relationship varies with age and gender. For adults, BMI falls into these categories: below 18.5 (underweight); 18.5-24.9 (normal); 25.0-29.9 (overweight); 30.0 and above (obese). (National Center for Health Statisti",
+  "used_as": [
+   "step 4 entity"
+  ]
+ },
+ "EFO:0004318": {
+  "found": true,
+  "label": "smoking behavior",
+  "ontology": "efo",
+  "obsolete": false,
+  "definition": "Inhaling and exhaling the smoke of tobacco or something similar to tobacco.",
+  "used_as": [
+   "step 4 entity"
+  ]
+ },
+ "STATO:0000175": {
+  "found": true,
+  "label": "confidence interval calculation",
+  "ontology": "stato",
+  "obsolete": false,
+  "definition": "confidence interval calculation is a data transformation which determines a confidence interval for a given statistical parameter",
+  "used_as": [
+   "step 5 technique"
+  ]
+ },
+ "STATO:0000677": {
+  "found": true,
+  "label": "hazard ratio",
+  "ontology": "stato",
+  "obsolete": false,
+  "definition": "A measure of association that is the ratio of the hazard rate of an event in one group to the hazard rate of the same event in another group.",
+  "used_as": [
+   "step 5 entity"
+  ]
+ },
+ "STATO:0000231": {
+  "found": true,
+  "label": "95% confidence interval",
+  "ontology": "stato",
+  "obsolete": false,
+  "definition": "a confidence interval which covers 95% of the sampling distribution, meaning that there is a 5% risk of false positive (type I error). If the number of observations made is large enough, the sampling distribution can be assumed to be normal, which entails that 95% of the sampling distributions falls within roughly2 (1.96) standard deviations from the mean.",
+  "used_as": [
+   "step 5 entity"
+  ]
+ }
+}

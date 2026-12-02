@@ -88,18 +88,19 @@ PROFILES_PATH = HERE / "profiles.yaml"
 sys.path.insert(0, str(REPO_ROOT / "identity"))
 from dapper_identity import (  # noqa: E402
     DOC_GROUPS,
+    compact_identifier,
     compute_id,
     digest_of,
     load_schema,
 )
 sys.path.insert(0, str(REPO_ROOT / "tools"))
-from scientific_claims import check_scientific_content  # noqa: E402
+from scientific_claims import Index, check_scientific_content  # noqa: E402
 from document_prefixes import transform_identifiers  # noqa: E402
 
 # Top-level keys that are neither nodes nor edges. `_illustrative` marks nodes
 # drawn for shape rather than transcribed from a real run — the honesty
 # distinction the examples exist to make, read by the portal.
-META_KEYS = {"_illustrative", "prefixes"}
+META_KEYS = {"_illustrative", "_external", "prefixes"}
 
 SEVERITIES = ("error", "warning")
 
@@ -165,7 +166,7 @@ class Vocabulary:
     schema: Any = field(repr=False)
     # class -> inline slot -> field -> predicate URI: references held inside
     # inline value objects (a citation's target_id, a causal graph entry's link)
-    inline_relationship_slots: dict[str, dict[str, dict[str, str]]] = field(default_factory=dict)
+    inline_relationship_slots: dict[str, dict[str, dict]] = field(default_factory=dict)
 
     def predicate_uri(self, value: Any) -> str | None:
         return self.predicate_uris.get(value, value) if isinstance(value, str) else None
@@ -198,7 +199,7 @@ class Vocabulary:
                 edge_predicates[class_name] = match.group(1)
 
         relationship_slots = {}
-        inline_relationship_slots: dict[str, dict[str, dict[str, str]]] = {}
+        inline_relationship_slots: dict[str, dict[str, dict]] = {}
         predicate_uris = {p: sv.expand_curie(p) for p in edge_predicates.values()}
         classes = sv.all_classes()
 
@@ -206,6 +207,22 @@ class Vocabulary:
             predicate = str(slot.slot_uri or sv.get_uri(slot))
             predicate_uris[predicate] = sv.expand_curie(predicate)
             return predicate_uris[predicate]
+
+        def inline_spec(range_class: str, seen: tuple) -> dict:
+            """Reference fields of an inline value object, to any depth: a field maps to its
+            predicate URI, or to the spec of the inline object it holds (an Activity's step
+            holds participants, each of which names an entity)."""
+            if range_class in seen:
+                return {}
+            spec: dict = {}
+            for s in sv.class_induced_slots(range_class):
+                if s.is_a == "relationship":
+                    spec[s.name] = uri(s)
+                elif s.range in classes and (s.inlined or s.inlined_as_list):
+                    deeper = inline_spec(s.range, seen + (range_class,))
+                    if deeper:
+                        spec[s.name] = deeper
+            return spec
 
         for class_name in DOC_GROUPS.values():
             if class_name not in classes:
@@ -215,8 +232,7 @@ class Vocabulary:
                 if slot.is_a == "relationship":
                     relationship_slots[class_name][slot.name] = uri(slot)
                 elif slot.range in classes and (slot.inlined or slot.inlined_as_list):
-                    inner = {s.name: uri(s) for s in sv.class_induced_slots(slot.range)
-                             if s.is_a == "relationship"}
+                    inner = inline_spec(slot.range, (class_name,))
                     if inner:
                         inline_relationship_slots.setdefault(class_name, {})[slot.name] = inner
 
@@ -322,17 +338,22 @@ class Document:
             # References inside inline value objects: a citation's target_id, a
             # causal graph entry's link and via_mechanism. Followed for
             # reference checks and reachability, never as evidence.
-            for slot, inner in vocab.inline_relationship_slots.get(class_name, {}).items():
-                items = node.get(slot)
+            def walk(items, spec: dict, where: str) -> None:
                 for i, item in enumerate(items if isinstance(items, list) else [items]):
                     if not isinstance(item, dict):
                         continue
-                    for field_name, predicate in inner.items():
+                    for field_name, predicate in spec.items():
                         value = item.get(field_name)
+                        if isinstance(predicate, dict):  # a further inline object
+                            walk(value, predicate, f"{where}[{i}].{field_name}")
+                            continue
                         for obj in value if isinstance(value, list) else [value]:
                             if isinstance(obj, str):
                                 links.append(Relationship(node_id, predicate, obj,
-                                    f"{group}[{node_id}].{slot}[{i}].{field_name}", False))
+                                                          f"{where}[{i}].{field_name}", False))
+
+            for slot, inner in vocab.inline_relationship_slots.get(class_name, {}).items():
+                walk(node.get(slot), inner, f"{group}[{node_id}].{slot}")
         return links
 
     def class_of(self, node_id: str) -> str | None:
@@ -766,17 +787,56 @@ def check_refs(doc: Document, vocab: Vocabulary, rep: Report) -> None:
     """
     dangling: dict[str, set[str]] = {}
     references = []
+    external = external_ids(doc, rep)
+    used_external: set[str] = set()
     # Inspect endpoints even when another field makes an edge malformed.
     for group, _, edge in doc.edges:
         references.extend((edge.get(end), f"{group}.{end}") for end in ("subject", "object"))
     references.extend((link.object, link.where) for link in doc.relationships(vocab) if not link.reified)
     for ref, where in references:
         if isinstance(ref, str) and digest_of(ref) is not None and ref not in doc.nodes:
+            if ref in external:
+                used_external.add(ref)
+                continue
             dangling.setdefault(ref, set()).add(where)
+    for ref in sorted(external - used_external):
+        rep.add("warning", "external", "_external", f"{ref} is declared external but nothing references it")
     for ref, wheres in sorted(dangling.items()):
         rep.add("error", "refs", sorted(wheres)[0],
                 f"reference to {ref} does not resolve to any node in this document"
                 + (f" (also at {len(wheres) - 1} other location(s))" if len(wheres) > 1 else ""))
+
+
+def external_ids(doc: Document, rep: Report | None = None) -> set[str]:
+    """DAPPER ids the document declares under `_external`: records it references
+    but does not carry, because another document or a repository holds them.
+
+    This is how one document builds on another's Claims without copying their
+    whole closure. An undeclared out-of-document reference is still an error, so
+    a mistyped id cannot pass as someone else's record. The class is read from
+    the id itself (`dapper:Claim.<digest>`), so typed slots are still checked.
+    """
+    declared = doc.raw.get("_external")
+    if declared is None:
+        return set()
+    if not isinstance(declared, list):
+        if rep:
+            rep.add("error", "external", "_external", "expected a list of DAPPER identifiers")
+        return set()
+    ids = set()
+    for i, value in enumerate(declared):
+        compact = compact_identifier(value) if isinstance(value, str) else value
+        if not isinstance(compact, str) or digest_of(compact) is None:
+            if rep:
+                rep.add("error", "external", f"_external[{i}]",
+                        f"{value!r} is not a DAPPER identifier (dapper:Class.digest)")
+        elif compact in doc.nodes:
+            if rep:
+                rep.add("error", "external", f"_external[{i}]",
+                        f"{compact} is declared external but this document carries it")
+        else:
+            ids.add(compact)
+    return ids
 
 
 def check_duplicate_ids(doc: Document, vocab: Vocabulary, rep: Report) -> None:
@@ -943,6 +1003,11 @@ def check_activities_have_inputs(doc: Document, profile: dict, vocab: Vocabulary
     for activity_id, node in doc.nodes_of_class("Activity"):
         if activity_id in consumers:
             continue
+        # A structured step that takes something in, or runs another Activity, declares the input.
+        steps = [s for s in node.get("steps") or [] if isinstance(s, dict)]
+        if any(s.get("has_part") or any(isinstance(p, dict) and p.get("participation") == "HAS_INPUT"
+                                        for p in s.get("participants") or []) for s in steps):
+            continue
         rep.add(severity, "activity-inputs", activity_id,
                 f"Activity {node.get('name', '')!r} declares no inputs",
                 "Add `used_edges` naming what it consumed, or confirm it is a "
@@ -1032,8 +1097,27 @@ def detect_profile(doc: Document, vocab: Vocabulary) -> tuple[str | None, list[s
     return (matches[0] if len(matches) == 1 else None), matches
 
 
+def check_external_resolves(doc: Document, holders: list[Path], vocab: Vocabulary, rep: Report) -> None:
+    """Every id declared under `_external` is a record of one of the documents said to hold it.
+
+    Without this the linter only knows a declared id is well formed. Given the
+    holders (`--resolve-external`), an invented or stale id is an error. The id
+    names its class, and a holder's own lint checks that its ids match their
+    content, so finding the id is finding the record.
+    """
+    held: set[str] = set()
+    for holder in holders:
+        try:
+            held |= set(Document.load(holder, vocab).nodes)
+        except (OSError, yaml.YAMLError) as exc:
+            rep.add("error", "external", str(holder), f"cannot read the document said to hold external records: {exc}")
+    names = ", ".join(h.name for h in holders)
+    for ref in sorted(external_ids(doc) - held):
+        rep.add("error", "external", "_external", f"{ref} is not a record of {names}")
+
+
 def lint(path: Path, vocab: Vocabulary, sv, validator,
-         profile_name: str | None = None) -> Report:
+         profile_name: str | None = None, holders: list[Path] | None = None) -> Report:
     rep = Report(path=path)
     try:
         doc = Document.load(path, vocab)
@@ -1060,8 +1144,11 @@ def lint(path: Path, vocab: Vocabulary, sv, validator,
     check_contexts(doc, rep)
     check_collection_versions(doc, sv, rep)
     check_refs(doc, vocab, rep)
-    for where, problem in check_scientific_content(
-            {nid: (cls, node) for nid, (_, cls, node) in doc.nodes.items()}):
+    if holders:
+        check_external_resolves(doc, holders, vocab, rep)
+    index = Index({nid: (cls, node) for nid, (_, cls, node) in doc.nodes.items()})
+    index.external = frozenset(external_ids(doc))
+    for where, problem in check_scientific_content(index):
         rep.add("error", "scientific-content", where, problem)
     check_duplicate_ids(doc, vocab, rep)
     check_id_class(doc, rep)
@@ -1131,6 +1218,9 @@ def main() -> int:
     ap.add_argument("--list-profiles", action="store_true")
     ap.add_argument("--self-test", action="store_true",
                     help="lint every profile's canonical example")
+    ap.add_argument("--resolve-external", action="append", type=Path, default=[], metavar="DOCUMENT",
+                    help="a document that holds records the linted document declares under "
+                         "`_external`; repeatable. Every declared id must then be found in one of them")
     ap.add_argument("--strict", action="store_true", help="treat warnings as failures")
     ap.add_argument("--quiet", action="store_true", help="only print errors")
     args = ap.parse_args()
@@ -1168,7 +1258,7 @@ def main() -> int:
             print(f"{path}: no such file")
             failed += 1
             continue
-        rep = lint(path, vocab, sv, validator, args.profile)
+        rep = lint(path, vocab, sv, validator, args.profile, args.resolve_external)
         print_report(rep, vocab, quiet=args.quiet)
         if rep.errors or (args.strict and rep.warnings):
             failed += 1

@@ -91,7 +91,7 @@ it does not require a second parallel DAPPER class.
 ### Framing
 
 A **Framing** is what an account sets out to address. It is abstract; use one
-of its three kinds below. `ScientificAccount.framing` lists one or more
+of its three kinds below. `ScientificAccount.framing` is optional and lists
 framings in order, so an account can pose a question and propose a hypothesis
 in response. Framings carry no truth assessment or confidence score, and
 accounts can share a framing while answering it differently. Every framing may
@@ -173,8 +173,11 @@ minimum content is the text and a reference to the account it expresses.
 Optional metadata identifies its author or generating activity, version,
 language, publication, and location within that publication.
 
-Optional `citations` anchor exact Claim, Question, or KnowledgeGap identifiers
-and citation metadata revisions to spans in the saved text. Citation metadata
+Optional `citations` anchor exact Claim, Question, KnowledgeGap or Hypothesis
+identifiers and citation metadata revisions to spans in the saved text.
+Optional `pointers` record what the text points at (references, figure
+panels, tables), and `describes` what it describes (an Activity, a figure);
+see [encoding a paper](papers.md). Citation metadata
 lives in a separate registry; citation is distinct from scientific support.
 See the [citation contract](citations.md) for fields and validation rules.
 
@@ -275,14 +278,19 @@ do not copy that graph into paragraph context.
 
 ## Minimum ScientificAccount structure and linkages
 
-The record has six conceptual parts, represented by the following fields:
+The record has these parts, represented by the following fields:
 
-- **Framing — required:** `framing` lists one or more Questions,
-  KnowledgeGaps and Hypotheses, in order.
-- **Context — required:** `context` provides a concise account of the approach and the relevant
+- **Kind — required:** `account_kind` says what the account is an account of: `PREMISE`, `REPORT` or
+  `APPRAISAL` for an account that holds claims, `PROCEDURE` or `DISPLAY` for one that
+  [describes](procedures.md#kinds-of-account) an Activity or a File and holds none.
+- **Framing — optional:** `framing` lists the Questions, KnowledgeGaps and
+  Hypotheses the account addresses, in order. An account that sets out none
+  (a methods paragraph or figure legend of an [encoded paper](papers.md)) has
+  no framing; do not write one to fill the field.
+- **Context — optional:** `context` provides a concise account of the approach and the relevant
   scope, with model and assumption information where applicable.
-- **Component claims — required:** `component_claims` is an ordered list containing at least one
-  claim before the optional closing. Claims can be reused across accounts.
+- **Component claims — required unless the account describes:** `component_claims` is an ordered list
+  containing at least one claim before the optional closing. Claims can be reused across accounts.
 - **Evidence interpretations — optional:** `Claim.has_evidence` links claims
   through EvidenceItems. Use explicit evidence records wherever one Claim is
   presented as justification for another; membership alone supplies no argument.
@@ -379,9 +387,10 @@ Reuse EvidenceItem for interpretations and MechanisticModel only when biological
 is needed only when its wording or publication metadata needs to be retained.
 
 Defer comprehensive argumentation, automatic evidence aggregation, semantic
-identity across paraphrases, unrestricted nested accounts, exhaustive question
-and hypothesis taxonomies, and general paper ingestion. None is necessary to
-demonstrate the central workflow.
+identity across paraphrases, unrestricted nested accounts, and exhaustive
+question and hypothesis taxonomies. None is necessary to demonstrate the
+central workflow. Recording a published paper paragraph by paragraph was
+deferred here and is now covered by [encoding a paper](papers.md).
 
 Before scaling, invite community review of the definitions, the result/biology
 distinction, discipline-specific context requirements, and ontology export

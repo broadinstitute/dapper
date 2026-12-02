@@ -1,0 +1,23 @@
+{
+ "activities": 1,
+ "steps": 4,
+ "steps_with_technique_term": 2,
+ "steps_with_technique_label": 0,
+ "steps_running_another_activity": 2,
+ "participants": 3,
+ "participants_with_identifier": 3,
+ "participants_with_label_only": 0,
+ "participants_with_role": 2,
+ "settings": 2,
+ "settings_kind_from_ontology": 2,
+ "settings_kind_from_dapper": {},
+ "settings_value_number": 2,
+ "settings_value_term_or_record": 0,
+ "settings_value_label_only": 0,
+ "quantities": 3,
+ "quantities_with_uo_unit": 3,
+ "quantities_with_unit_label": 0,
+ "distinct_terms": 10,
+ "step_pointers": 4,
+ "problems": 0
+}

@@ -1,0 +1,149 @@
+{"pid": "ets2/p024", "gist": "Figure legend: states a headline finding, then describes each panel and its symbols."}
+{"sid": "ets2/p024/s01", "fn": ["INTERPRETATION"], "strength": "A", "rel": "NONE", "to": [], "xpar": "RESTATES", "note": ""}
+{"sid": "ets2/p024/s02", "fn": ["DISPLAY"], "strength": "-", "rel": "ELABORATES", "to": [1], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p024/s03", "fn": ["DISPLAY"], "strength": "-", "rel": "ELABORATES", "to": [2], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p024/s04", "fn": ["DISPLAY"], "strength": "-", "rel": "NEXT", "to": [2], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p024/s05", "fn": ["DISPLAY"], "strength": "-", "rel": "ELABORATES", "to": [4], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p024/s06", "fn": ["DISPLAY"], "strength": "-", "rel": "ELABORATES", "to": [4], "xpar": "NONE", "note": "Considered adding METHOD for the bracketed statistical test; kept DISPLAY as the test is only a parenthesis."}
+{"sid": "ets2/p024/s07", "fn": ["DEFINITION"], "strength": "-", "rel": "ELABORATES", "to": [4], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p024/s08", "fn": ["DISPLAY"], "strength": "-", "rel": "NEXT", "to": [4], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p024/s09", "fn": ["DISPLAY"], "strength": "-", "rel": "ELABORATES", "to": [8], "xpar": "USES", "note": ""}
+{"sid": "ets2/p024/s10", "fn": ["DISPLAY"], "strength": "-", "rel": "NEXT", "to": [8], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p024/s11", "fn": ["DISPLAY"], "strength": "-", "rel": "NEXT", "to": [10], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p024/s12", "fn": ["DISPLAY"], "strength": "-", "rel": "NEXT", "to": [11], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p024/s13", "fn": ["DISPLAY"], "strength": "-", "rel": "NEXT", "to": [12], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p024/s14", "fn": ["DISPLAY"], "strength": "-", "rel": "NEXT", "to": [13], "xpar": "USES", "note": ""}
+{"sid": "ets2/p024/s15", "fn": ["DISPLAY"], "strength": "-", "rel": "ELABORATES", "to": [14], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p024/s16", "fn": ["DISPLAY"], "strength": "-", "rel": "ELABORATES", "to": [14], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p024/s17", "fn": ["DISPLAY"], "strength": "-", "rel": "NEXT", "to": [14], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p024/s18", "fn": ["DISPLAY"], "strength": "-", "rel": "ELABORATES", "to": [17], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p024/s19", "fn": ["DISPLAY"], "strength": "-", "rel": "ELABORATES", "to": [17], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p024/s20", "fn": ["AVAILABILITY"], "strength": "-", "rel": "NONE", "to": [], "xpar": "NONE", "note": "Two-word link label, not a sentence; AVAILABILITY by analogy with 'Source data are provided', could be OTHER."}
+{"pid": "ets2/p025", "gist": "Supplementary figure legend: describes each panel, its measures, statistics and schematics."}
+{"sid": "ets2/p025/s01", "fn": ["DISPLAY"], "strength": "-", "rel": "NONE", "to": [], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p025/s02", "fn": ["DISPLAY"], "strength": "-", "rel": "ELABORATES", "to": [1], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p025/s03", "fn": ["DISPLAY"], "strength": "-", "rel": "ELABORATES", "to": [2], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p025/s04", "fn": ["DISPLAY"], "strength": "-", "rel": "ELABORATES", "to": [2], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p025/s05", "fn": ["DISPLAY"], "strength": "-", "rel": "NEXT", "to": [2], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p025/s06", "fn": ["DISPLAY"], "strength": "-", "rel": "ELABORATES", "to": [5], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p025/s07", "fn": ["DISPLAY"], "strength": "-", "rel": "NEXT", "to": [5], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p025/s08", "fn": ["METHOD"], "strength": "-", "rel": "ELABORATES", "to": [7], "xpar": "NONE", "note": "Torn with DEFINITION: it defines the phagocytosis index, but by saying how the quantity is computed."}
+{"sid": "ets2/p025/s09", "fn": ["DISPLAY"], "strength": "-", "rel": "ELABORATES", "to": [7], "xpar": "NONE", "note": "Torn with METHOD: normalisation is how the plotted quantity was computed; read as saying what is plotted and its n."}
+{"sid": "ets2/p025/s10", "fn": ["DISPLAY", "METHOD"], "strength": "-", "rel": "NEXT", "to": [7], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p025/s11", "fn": ["DISPLAY"], "strength": "-", "rel": "ELABORATES", "to": [10], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p025/s12", "fn": ["DISPLAY"], "strength": "-", "rel": "NEXT", "to": [10], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p025/s13", "fn": ["DISPLAY"], "strength": "-", "rel": "ELABORATES", "to": [12], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p025/s14", "fn": ["DISPLAY"], "strength": "-", "rel": "NEXT", "to": [12], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p025/s15", "fn": ["DISPLAY"], "strength": "-", "rel": "NEXT", "to": [14], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p025/s16", "fn": ["DISPLAY"], "strength": "-", "rel": "NEXT", "to": [15], "xpar": "NONE", "note": "rel torn with RESULT_OF [14,15]: the panel plots data from the experiments drawn in g and h."}
+{"sid": "ets2/p025/s17", "fn": ["DISPLAY"], "strength": "-", "rel": "ELABORATES", "to": [7, 10], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p025/s18", "fn": ["METHOD"], "strength": "-", "rel": "ELABORATES", "to": [14, 15], "xpar": "NONE", "note": "Torn with ADMIN and OTHER: a tool credit for the artwork, not a method of the study; METHOD only as 'software used'."}
+{"sid": "ets2/p025/s19", "fn": ["AVAILABILITY"], "strength": "-", "rel": "NONE", "to": [], "xpar": "NONE", "note": "Two-word link label, not a sentence; could be OTHER."}
+{"pid": "ets2/p026", "gist": "Reports an experiment mapping the factor's binding sites and concludes it is a central regulator."}
+{"sid": "ets2/p026/s01", "fn": ["AIM"], "strength": "-", "rel": "NONE", "to": [], "xpar": "USES", "note": ""}
+{"sid": "ets2/p026/s02", "fn": ["METHOD"], "strength": "-", "rel": "RESPONDS_TO", "to": [1], "xpar": "NONE", "note": "Torn with AIM ('we tested whether'); the opening clause is background on ChIP-seq but is a reason for the design choice, so METHOD."}
+{"sid": "ets2/p026/s03", "fn": ["RESULT"], "strength": "A", "rel": "RESULT_OF", "to": [2], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p026/s04", "fn": ["RESULT"], "strength": "A", "rel": "ELABORATES", "to": [3], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p026/s05", "fn": ["RESULT", "METHOD"], "strength": "A", "rel": "NEXT", "to": [4], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p026/s06", "fn": ["RESULT"], "strength": "A", "rel": "ELABORATES", "to": [5], "xpar": "USES", "note": ""}
+{"sid": "ets2/p026/s07", "fn": ["RESULT", "INTERPRETATION"], "strength": "A", "rel": "ELABORATES", "to": [6], "xpar": "USES", "note": "Strength A is for the result clause; the trailing interpretation ('consistent with') would be S."}
+{"sid": "ets2/p026/s08", "fn": ["RESULT"], "strength": "A", "rel": "NEXT", "to": [7], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p026/s09", "fn": ["INTERPRETATION", "COMPARISON"], "strength": "P", "rel": "CONCLUDES", "to": [8], "xpar": "NONE", "note": "Order torn: COMPARISON clause comes first, but the inference is what the next sentence tests. 'suggests ... might': P over S."}
+{"sid": "ets2/p026/s10", "fn": ["RESULT", "INTERPRETATION"], "strength": "A", "rel": "EVIDENCE_FOR", "to": [9], "xpar": "NONE", "note": "Strength A is for the observed change; 'consistent with positive autoregulation' would be S."}
+{"sid": "ets2/p026/s11", "fn": ["INTERPRETATION"], "strength": "S", "rel": "CONCLUDES", "to": [5, 6, 7, 8, 10], "xpar": "USES", "note": "Strength torn between A and S: 'implicate' read as weaker than 'show'."}
+{"pid": "ets2/p027", "gist": "Reports analyses of patient tissue data showing the factor's signature in diseased tissue."}
+{"sid": "ets2/p027/s01", "fn": ["METHOD", "AIM"], "strength": "-", "rel": "NONE", "to": [], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p027/s02", "fn": ["RESULT", "METHOD"], "strength": "A", "rel": "RESULT_OF", "to": [1], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p027/s03", "fn": ["RESULT", "COMPARISON"], "strength": "A", "rel": "ELABORATES", "to": [2], "xpar": "USES", "note": ""}
+{"sid": "ets2/p027/s04", "fn": ["RESULT"], "strength": "A", "rel": "NEXT", "to": [3], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p027/s05", "fn": ["RESULT"], "strength": "A", "rel": "ELABORATES", "to": [4], "xpar": "USES", "note": ""}
+{"sid": "ets2/p027/s06", "fn": ["RESULT"], "strength": "A", "rel": "NEXT", "to": [5], "xpar": "USES", "note": ""}
+{"pid": "ets2/p028", "gist": "Figure legend: states a headline finding, then describes panels, keys, sample sizes and tests."}
+{"sid": "ets2/p028/s01", "fn": ["INTERPRETATION"], "strength": "A", "rel": "NONE", "to": [], "xpar": "RESTATES", "note": ""}
+{"sid": "ets2/p028/s02", "fn": ["DISPLAY"], "strength": "-", "rel": "ELABORATES", "to": [1], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p028/s03", "fn": ["DISPLAY"], "strength": "-", "rel": "NEXT", "to": [2], "xpar": "USES", "note": ""}
+{"sid": "ets2/p028/s04", "fn": ["DISPLAY"], "strength": "-", "rel": "NEXT", "to": [3], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p028/s05", "fn": ["DISPLAY"], "strength": "-", "rel": "NEXT", "to": [2], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p028/s06", "fn": ["DISPLAY"], "strength": "-", "rel": "NEXT", "to": [5], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p028/s07", "fn": ["DISPLAY"], "strength": "-", "rel": "ELABORATES", "to": [6], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p028/s08", "fn": ["DISPLAY"], "strength": "-", "rel": "ELABORATES", "to": [6], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p028/s09", "fn": ["DEFINITION"], "strength": "-", "rel": "ELABORATES", "to": [8], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p028/s10", "fn": ["DISPLAY"], "strength": "-", "rel": "NEXT", "to": [6], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p028/s11", "fn": ["DISPLAY"], "strength": "-", "rel": "NEXT", "to": [10], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p028/s12", "fn": ["DISPLAY"], "strength": "-", "rel": "ELABORATES", "to": [10, 11], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p028/s13", "fn": ["METHOD"], "strength": "-", "rel": "ELABORATES", "to": [10, 11], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p028/s14", "fn": ["DISPLAY"], "strength": "-", "rel": "ELABORATES", "to": [10, 11], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p028/s15", "fn": ["DISPLAY"], "strength": "-", "rel": "NEXT", "to": [11], "xpar": "USES", "note": ""}
+{"sid": "ets2/p028/s16", "fn": ["DISPLAY"], "strength": "-", "rel": "NEXT", "to": [15], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p028/s17", "fn": ["DISPLAY"], "strength": "-", "rel": "NEXT", "to": [16], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p028/s18", "fn": ["DISPLAY"], "strength": "-", "rel": "ELABORATES", "to": [17], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p028/s19", "fn": ["DISPLAY"], "strength": "-", "rel": "NEXT", "to": [17], "xpar": "USES", "note": ""}
+{"sid": "ets2/p028/s20", "fn": ["DISPLAY"], "strength": "-", "rel": "ELABORATES", "to": [19], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p028/s21", "fn": ["DISPLAY"], "strength": "-", "rel": "ELABORATES", "to": [19], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p028/s22", "fn": ["DISPLAY"], "strength": "-", "rel": "NEXT", "to": [19], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p028/s23", "fn": ["DISPLAY"], "strength": "-", "rel": "ELABORATES", "to": [22], "xpar": "USES", "note": ""}
+{"sid": "ets2/p028/s24", "fn": ["DISPLAY"], "strength": "-", "rel": "ELABORATES", "to": [22], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p028/s25", "fn": ["DISPLAY"], "strength": "-", "rel": "NEXT", "to": [22], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p028/s26", "fn": ["DISPLAY"], "strength": "-", "rel": "NEXT", "to": [25], "xpar": "USES", "note": ""}
+{"sid": "ets2/p028/s27", "fn": ["DISPLAY"], "strength": "-", "rel": "NEXT", "to": [26], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p028/s28", "fn": ["DISPLAY"], "strength": "-", "rel": "ELABORATES", "to": [15, 25, 26, 27], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p028/s29", "fn": ["METHOD", "DISPLAY"], "strength": "-", "rel": "ELABORATES", "to": [25, 26, 27], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p028/s30", "fn": ["AVAILABILITY"], "strength": "-", "rel": "NONE", "to": [], "xpar": "NONE", "note": "Two-word link label, not a sentence; could be OTHER."}
+{"pid": "ets2/p029", "gist": "Supplementary figure legend: states a finding, then describes panels and image layout."}
+{"sid": "ets2/p029/s01", "fn": ["INTERPRETATION"], "strength": "A", "rel": "NONE", "to": [], "xpar": "RESTATES", "note": "Torn with RESULT: 'is detectable' is close to an observation, but it is a general finding with no data in it."}
+{"sid": "ets2/p029/s02", "fn": ["DISPLAY"], "strength": "-", "rel": "ELABORATES", "to": [1], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p029/s03", "fn": ["DISPLAY"], "strength": "-", "rel": "NEXT", "to": [2], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p029/s04", "fn": ["DISPLAY"], "strength": "-", "rel": "NEXT", "to": [2], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p029/s05", "fn": ["DISPLAY"], "strength": "-", "rel": "ELABORATES", "to": [4], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p029/s06", "fn": ["DISPLAY"], "strength": "-", "rel": "ELABORATES", "to": [4], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p029/s07", "fn": ["DISPLAY"], "strength": "-", "rel": "ELABORATES", "to": [4], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p029/s08", "fn": ["DISPLAY"], "strength": "-", "rel": "NEXT", "to": [4], "xpar": "USES", "note": ""}
+{"sid": "ets2/p029/s09", "fn": ["DEFINITION"], "strength": "-", "rel": "ELABORATES", "to": [8], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p029/s10", "fn": ["AVAILABILITY"], "strength": "-", "rel": "NONE", "to": [], "xpar": "NONE", "note": "Two-word link label, not a sentence; could be OTHER."}
+{"pid": "ets2/p030", "gist": "Reports a drug screen and two follow-up experiments showing a drug class blocks the pathway."}
+{"sid": "ets2/p030/s01", "fn": ["AIM"], "strength": "-", "rel": "NONE", "to": [], "xpar": "USES", "note": ""}
+{"sid": "ets2/p030/s02", "fn": ["GAP", "BACKGROUND"], "strength": "-", "rel": "CONTRASTS", "to": [1], "xpar": "NONE", "note": "rel torn with NONE: no 'however', but it states the obstacle to the aim just announced."}
+{"sid": "ets2/p030/s03", "fn": ["METHOD", "AIM"], "strength": "-", "rel": "RESPONDS_TO", "to": [2], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p030/s04", "fn": ["BACKGROUND"], "strength": "A", "rel": "ELABORATES", "to": [3], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p030/s05", "fn": ["RESULT"], "strength": "A", "rel": "RESULT_OF", "to": [3], "xpar": "USES", "note": ""}
+{"sid": "ets2/p030/s06", "fn": ["RESULT", "BACKGROUND"], "strength": "A", "rel": "ELABORATES", "to": [5], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p030/s07", "fn": ["RESULT"], "strength": "A", "rel": "ELABORATES", "to": [6], "xpar": "NONE", "note": "Torn with INTERPRETATION: 'a class effect' is an inference, but the sentence rests on the observation that several inhibitors did it."}
+{"sid": "ets2/p030/s08", "fn": ["INTERPRETATION", "BACKGROUND"], "strength": "A", "rel": "EVIDENCE_FOR", "to": [6, 7], "xpar": "NONE", "note": "Torn with COMPARISON: relates the screen result to prior knowledge, but the prior side is general knowledge, not another work's result."}
+{"sid": "ets2/p030/s09", "fn": ["BACKGROUND", "GAP"], "strength": "A", "rel": "ELABORATES", "to": [7], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p030/s10", "fn": ["METHOD", "AIM"], "strength": "-", "rel": "RESPONDS_TO", "to": [9], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p030/s11", "fn": ["RESULT"], "strength": "A", "rel": "RESULT_OF", "to": [10], "xpar": "USES", "note": ""}
+{"sid": "ets2/p030/s12", "fn": ["METHOD", "AIM"], "strength": "-", "rel": "NEXT", "to": [10], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p030/s13", "fn": ["RESULT"], "strength": "A", "rel": "RESULT_OF", "to": [12], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p030/s14", "fn": ["RESULT"], "strength": "A", "rel": "NEXT", "to": [13], "xpar": "USES", "note": ""}
+{"sid": "ets2/p030/s15", "fn": ["INTERPRETATION", "OUTLOOK"], "strength": "A", "rel": "CONCLUDES", "to": [11, 13, 14], "xpar": "NONE", "note": ""}
+{"pid": "ets2/p031", "gist": "Supplementary figure legend: describes each panel and where its gene sets came from."}
+{"sid": "ets2/p031/s01", "fn": ["DISPLAY"], "strength": "-", "rel": "NONE", "to": [], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p031/s02", "fn": ["DISPLAY"], "strength": "-", "rel": "ELABORATES", "to": [1], "xpar": "USES", "note": ""}
+{"sid": "ets2/p031/s03", "fn": ["DISPLAY", "METHOD"], "strength": "-", "rel": "ELABORATES", "to": [2], "xpar": "USES", "note": ""}
+{"sid": "ets2/p031/s04", "fn": ["DISPLAY"], "strength": "-", "rel": "NEXT", "to": [2], "xpar": "USES", "note": ""}
+{"sid": "ets2/p031/s05", "fn": ["RESULT"], "strength": "A", "rel": "CONTRASTS", "to": [4], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p031/s06", "fn": ["DISPLAY"], "strength": "-", "rel": "NEXT", "to": [4], "xpar": "USES", "note": ""}
+{"sid": "ets2/p031/s07", "fn": ["DEFINITION"], "strength": "-", "rel": "ELABORATES", "to": [2, 4], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p031/s08", "fn": ["AVAILABILITY"], "strength": "-", "rel": "NONE", "to": [], "xpar": "NONE", "note": "Two-word link label, not a sentence; could be OTHER."}
+{"pid": "ets2/p032", "gist": "Restates the field's challenge and the main finding, then speculates on an evolutionary explanation."}
+{"sid": "ets2/p032/s01", "fn": ["GAP"], "strength": "-", "rel": "NONE", "to": [], "xpar": "RESTATES", "note": "Torn with BACKGROUND: a framing statement about the field, but what it states is an unmet need."}
+{"sid": "ets2/p032/s02", "fn": ["INTERPRETATION"], "strength": "A", "rel": "RESPONDS_TO", "to": [1], "xpar": "RESTATES", "note": ""}
+{"sid": "ets2/p032/s03", "fn": ["INTERPRETATION"], "strength": "P", "rel": "NEXT", "to": [2], "xpar": "USES", "note": ""}
+{"sid": "ets2/p032/s04", "fn": ["INTERPRETATION", "RESULT"], "strength": "P", "rel": "CONCLUDES", "to": [3], "xpar": "NONE", "note": "Torn with HYPOTHESIS: an untested explanation, but not marked as a conjecture; the allele frequencies and archaic detection are this work's results."}
+{"pid": "ets2/p033", "gist": "Supplementary figure legend: describes panels on a variant's population frequency and ancient history."}
+{"sid": "ets2/p033/s01", "fn": ["DISPLAY"], "strength": "-", "rel": "NONE", "to": [], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p033/s02", "fn": ["DISPLAY"], "strength": "-", "rel": "ELABORATES", "to": [1], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p033/s03", "fn": ["DISPLAY"], "strength": "-", "rel": "NEXT", "to": [2], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p033/s04", "fn": ["DISPLAY"], "strength": "-", "rel": "ELABORATES", "to": [3], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p033/s05", "fn": ["DISPLAY"], "strength": "-", "rel": "ELABORATES", "to": [3], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p033/s06", "fn": ["DISPLAY"], "strength": "-", "rel": "ELABORATES", "to": [3], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p033/s07", "fn": ["DISPLAY", "METHOD"], "strength": "-", "rel": "NEXT", "to": [3], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p033/s08", "fn": ["METHOD"], "strength": "-", "rel": "RESTATES", "to": [2], "xpar": "NONE", "note": "Torn with ADMIN and OTHER: a tool credit for the artwork; it repeats what the bracket in s02 already says."}
+{"sid": "ets2/p033/s09", "fn": ["AVAILABILITY"], "strength": "-", "rel": "NONE", "to": [], "xpar": "NONE", "note": "Two-word link label, not a sentence; could be OTHER."}
+{"pid": "ets2/p034", "gist": "Sets the findings against prior uncertainty, then speculates about relevance to another condition."}
+{"sid": "ets2/p034/s01", "fn": ["GAP", "BACKGROUND"], "strength": "-", "rel": "NONE", "to": [], "xpar": "RESTATES", "note": ""}
+{"sid": "ets2/p034/s02", "fn": ["GAP"], "strength": "-", "rel": "NEXT", "to": [1], "xpar": "RESTATES", "note": ""}
+{"sid": "ets2/p034/s03", "fn": ["INTERPRETATION"], "strength": "A", "rel": "RESPONDS_TO", "to": [1, 2], "xpar": "RESTATES", "note": ""}
+{"sid": "ets2/p034/s04", "fn": ["INTERPRETATION"], "strength": "P", "rel": "NEXT", "to": [3], "xpar": "NONE", "note": "Torn with HYPOTHESIS and OUTLOOK: a speculative extension beyond the data, not marked as a conjecture and not a proposal for work."}
+{"sid": "ets2/p034/s05", "fn": ["BACKGROUND"], "strength": "A", "rel": "ELABORATES", "to": [4], "xpar": "USES", "note": ""}
+{"sid": "ets2/p034/s06", "fn": ["GAP", "OUTLOOK"], "strength": "-", "rel": "ELABORATES", "to": [5], "xpar": "NONE", "note": ""}

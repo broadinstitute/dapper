@@ -1,9 +1,9 @@
 {
-  "target_id": "dapper:KnowledgeGap.dvL4cOp3O-yhGn3s5PK63aAuMagUmARz",
+  "target_id": "dapper:KnowledgeGap.Wrehk2VQIK9WNkdxrhpEf8AWK6Mp7WAT",
   "target_class": "KnowledgeGap",
   "dapper_schema_version": "0.2.0-a1",
   "dapper_identity_profile": "DAPPER-ID-1",
-  "object_payload_ref": "https://example.org/fixtures/example_scientific_account.yaml#dapper:KnowledgeGap.dvL4cOp3O-yhGn3s5PK63aAuMagUmARz",
+  "object_payload_ref": "https://example.org/fixtures/example_scientific_account.yaml#dapper:KnowledgeGap.Wrehk2VQIK9WNkdxrhpEf8AWK6Mp7WAT",
   "metadata_revision": 1,
   "citation_profile_version": "reveal-citation-v1",
   "title": "What role does Gene X play in insulin secretion?",
@@ -25,7 +25,7 @@
   "date_provenance": {},
   "publisher": null,
   "repository": "Illustrative REVEAL repository; not an issued record",
-  "canonical_url": "https://example.org/id/dapper:KnowledgeGap.dvL4cOp3O-yhGn3s5PK63aAuMagUmARz",
+  "canonical_url": "https://example.org/id/dapper:KnowledgeGap.Wrehk2VQIK9WNkdxrhpEf8AWK6Mp7WAT",
   "access_level": "private",
   "publication_state": "unpublished"
 }

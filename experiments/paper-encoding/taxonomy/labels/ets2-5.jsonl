@@ -1,0 +1,165 @@
+{"pid": "ets2/p062", "gist": "states how genes co-expressed with ETS2 were identified"}
+{"sid": "ets2/p062/s01", "fn": ["METHOD"], "strength": "-", "rel": "NONE", "to": [], "xpar": "USES", "note": "xpar torn USES/NONE: input is the normalized dataset prepared in an earlier paragraph, but no explicit back-reference"}
+{"pid": "ets2/p063", "gist": "describes the labelled-glucose tracing procedure, instrument settings and data processing"}
+{"sid": "ets2/p063/s01", "fn": ["METHOD"], "strength": "-", "rel": "NONE", "to": [], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p063/s02", "fn": ["METHOD"], "strength": "-", "rel": "ELABORATES", "to": [1], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p063/s03", "fn": ["METHOD"], "strength": "-", "rel": "NEXT", "to": [1], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p063/s04", "fn": ["METHOD"], "strength": "-", "rel": "NEXT", "to": [3], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p063/s05", "fn": ["METHOD"], "strength": "-", "rel": "ELABORATES", "to": [4], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p063/s06", "fn": ["METHOD"], "strength": "-", "rel": "NEXT", "to": [4], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p063/s07", "fn": ["METHOD"], "strength": "-", "rel": "ELABORATES", "to": [6], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p063/s08", "fn": ["METHOD"], "strength": "-", "rel": "ELABORATES", "to": [6], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p063/s09", "fn": ["METHOD"], "strength": "-", "rel": "ELABORATES", "to": [6], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p063/s10", "fn": ["METHOD"], "strength": "-", "rel": "NEXT", "to": [6], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p063/s11", "fn": ["METHOD"], "strength": "-", "rel": "ELABORATES", "to": [10], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p063/s12", "fn": ["METHOD"], "strength": "-", "rel": "NEXT", "to": [11], "xpar": "NONE", "note": ""}
+{"pid": "ets2/p064", "gist": "describes treating edited macrophages with a glycolysis-promoting drug before assays"}
+{"sid": "ets2/p064/s01", "fn": ["METHOD"], "strength": "-", "rel": "NONE", "to": [], "xpar": "USES", "note": ""}
+{"sid": "ets2/p064/s02", "fn": ["METHOD"], "strength": "-", "rel": "NEXT", "to": [1], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p064/s03", "fn": ["METHOD"], "strength": "-", "rel": "NEXT", "to": [2], "xpar": "USES", "note": ""}
+{"pid": "ets2/p065", "gist": "describes the ETS2 binding assay, sequencing, peak calling and downstream binding analyses"}
+{"sid": "ets2/p065/s01", "fn": ["METHOD"], "strength": "-", "rel": "NONE", "to": [], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p065/s02", "fn": ["METHOD"], "strength": "-", "rel": "ELABORATES", "to": [1], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p065/s03", "fn": ["METHOD"], "strength": "-", "rel": "NEXT", "to": [2], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p065/s04", "fn": ["METHOD"], "strength": "-", "rel": "NEXT", "to": [3], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p065/s05", "fn": ["METHOD"], "strength": "-", "rel": "NEXT", "to": [4], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p065/s06", "fn": ["METHOD"], "strength": "-", "rel": "NEXT", "to": [5], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p065/s07", "fn": ["METHOD"], "strength": "-", "rel": "NEXT", "to": [6], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p065/s08", "fn": ["METHOD"], "strength": "-", "rel": "NEXT", "to": [7], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p065/s09", "fn": ["METHOD"], "strength": "-", "rel": "NEXT", "to": [8], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p065/s10", "fn": ["METHOD"], "strength": "-", "rel": "NEXT", "to": [9], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p065/s11", "fn": ["METHOD"], "strength": "-", "rel": "NEXT", "to": [10], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p065/s12", "fn": ["METHOD"], "strength": "-", "rel": "ELABORATES", "to": [11], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p065/s13", "fn": ["METHOD"], "strength": "-", "rel": "NEXT", "to": [12], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p065/s14", "fn": ["METHOD"], "strength": "-", "rel": "NEXT", "to": [13], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p065/s15", "fn": ["METHOD"], "strength": "-", "rel": "NEXT", "to": [14], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p065/s16", "fn": ["METHOD"], "strength": "-", "rel": "NEXT", "to": [15], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p065/s17", "fn": ["RESULT"], "strength": "A", "rel": "RESULT_OF", "to": [16], "xpar": "NONE", "note": "torn: METHOD; an intermediate quality-control outcome that motivates the next processing step, but it reports what was observed"}
+{"sid": "ets2/p065/s18", "fn": ["METHOD"], "strength": "-", "rel": "RESPONDS_TO", "to": [17], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p065/s19", "fn": ["METHOD"], "strength": "-", "rel": "NEXT", "to": [18], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p065/s20", "fn": ["METHOD"], "strength": "-", "rel": "NEXT", "to": [19], "xpar": "USES", "note": ""}
+{"sid": "ets2/p065/s21", "fn": ["METHOD"], "strength": "-", "rel": "ELABORATES", "to": [20], "xpar": "NONE", "note": "torn: DEFINITION; an operational definition, but it specifies how the analysis was done rather than only defining a term"}
+{"sid": "ets2/p065/s22", "fn": ["METHOD"], "strength": "-", "rel": "NEXT", "to": [20], "xpar": "NONE", "note": ""}
+{"pid": "ets2/p066", "gist": "describes reanalysis of public intestinal single-cell data and scoring of ETS2-regulated genes"}
+{"sid": "ets2/p066/s01", "fn": ["METHOD"], "strength": "-", "rel": "NONE", "to": [], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p066/s02", "fn": ["METHOD"], "strength": "-", "rel": "NEXT", "to": [1], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p066/s03", "fn": ["METHOD"], "strength": "-", "rel": "NEXT", "to": [2], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p066/s04", "fn": ["METHOD"], "strength": "-", "rel": "NEXT", "to": [3], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p066/s05", "fn": ["METHOD"], "strength": "-", "rel": "NEXT", "to": [4], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p066/s06", "fn": ["METHOD"], "strength": "-", "rel": "NEXT", "to": [5], "xpar": "USES", "note": "xpar torn USES/NONE: input gene list comes from this paper's editing experiment, no explicit back-reference"}
+{"pid": "ets2/p067", "gist": "describes spatial transcriptomics of liver tissue: samples, gene panel, processing, spatial analyses"}
+{"sid": "ets2/p067/s01", "fn": ["METHOD"], "strength": "-", "rel": "NONE", "to": [], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p067/s02", "fn": ["METHOD", "ADMIN"], "strength": "-", "rel": "ELABORATES", "to": [1], "xpar": "NONE", "note": "source of material (METHOD) and the ethics approval it was obtained under (ADMIN) in one clause"}
+{"sid": "ets2/p067/s03", "fn": ["METHOD"], "strength": "-", "rel": "ELABORATES", "to": [1], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p067/s04", "fn": ["METHOD"], "strength": "-", "rel": "NEXT", "to": [1], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p067/s05", "fn": ["METHOD"], "strength": "-", "rel": "NEXT", "to": [4], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p067/s06", "fn": ["METHOD"], "strength": "-", "rel": "NEXT", "to": [5], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p067/s07", "fn": ["METHOD"], "strength": "-", "rel": "NEXT", "to": [6], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p067/s08", "fn": ["METHOD"], "strength": "-", "rel": "NEXT", "to": [7], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p067/s09", "fn": ["METHOD"], "strength": "-", "rel": "ELABORATES", "to": [8], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p067/s10", "fn": ["METHOD"], "strength": "-", "rel": "NEXT", "to": [8], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p067/s11", "fn": ["METHOD"], "strength": "-", "rel": "ELABORATES", "to": [10], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p067/s12", "fn": ["METHOD"], "strength": "-", "rel": "ELABORATES", "to": [11], "xpar": "NONE", "note": ""}
+{"pid": "ets2/p068", "gist": "describes how transcript-on-morphology overlay images were made"}
+{"sid": "ets2/p068/s01", "fn": ["METHOD"], "strength": "-", "rel": "NONE", "to": [], "xpar": "USES", "note": "xpar torn USES/NONE: starts from the spatial data produced in the preceding paragraph, no explicit back-reference"}
+{"sid": "ets2/p068/s02", "fn": ["METHOD"], "strength": "-", "rel": "NEXT", "to": [1], "xpar": "NONE", "note": ""}
+{"pid": "ets2/p069", "gist": "describes reanalysis of public disease-tissue expression data for ETS2 gene-set enrichment"}
+{"sid": "ets2/p069/s01", "fn": ["METHOD"], "strength": "-", "rel": "NONE", "to": [], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p069/s02", "fn": ["METHOD"], "strength": "-", "rel": "NEXT", "to": [1], "xpar": "USES", "note": ""}
+{"sid": "ets2/p069/s03", "fn": ["METHOD"], "strength": "-", "rel": "NEXT", "to": [2], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p069/s04", "fn": ["METHOD"], "strength": "-", "rel": "ELABORATES", "to": [3], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p069/s05", "fn": ["METHOD"], "strength": "-", "rel": "NEXT", "to": [3], "xpar": "USES", "note": ""}
+{"pid": "ets2/p070", "gist": "describes screening drug expression signatures against the ETS2-disruption gene ranking"}
+{"sid": "ets2/p070/s01", "fn": ["METHOD"], "strength": "-", "rel": "NONE", "to": [], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p070/s02", "fn": ["METHOD"], "strength": "-", "rel": "NEXT", "to": [1], "xpar": "USES", "note": ""}
+{"sid": "ets2/p070/s03", "fn": ["METHOD"], "strength": "-", "rel": "NEXT", "to": [2], "xpar": "NONE", "note": ""}
+{"pid": "ets2/p071", "gist": "describes treating macrophages with a MEK inhibitor before RNA sequencing"}
+{"sid": "ets2/p071/s01", "fn": ["METHOD"], "strength": "-", "rel": "NONE", "to": [], "xpar": "USES", "note": ""}
+{"sid": "ets2/p071/s02", "fn": ["METHOD"], "strength": "-", "rel": "NEXT", "to": [1], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p071/s03", "fn": ["METHOD"], "strength": "-", "rel": "NEXT", "to": [2], "xpar": "USES", "note": ""}
+{"pid": "ets2/p072", "gist": "describes patient biopsy collection, consent, culture with drugs, and the readouts taken"}
+{"sid": "ets2/p072/s01", "fn": ["METHOD"], "strength": "-", "rel": "NONE", "to": [], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p072/s02", "fn": ["METHOD"], "strength": "-", "rel": "ELABORATES", "to": [1], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p072/s03", "fn": ["METHOD"], "strength": "-", "rel": "ELABORATES", "to": [1], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p072/s04", "fn": ["ADMIN"], "strength": "-", "rel": "ELABORATES", "to": [1], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p072/s05", "fn": ["ADMIN"], "strength": "-", "rel": "NEXT", "to": [4], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p072/s06", "fn": ["METHOD"], "strength": "-", "rel": "NEXT", "to": [1], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p072/s07", "fn": ["METHOD"], "strength": "-", "rel": "ELABORATES", "to": [6], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p072/s08", "fn": ["METHOD"], "strength": "-", "rel": "ELABORATES", "to": [7], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p072/s09", "fn": ["METHOD"], "strength": "-", "rel": "NEXT", "to": [7], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p072/s10", "fn": ["METHOD"], "strength": "-", "rel": "NEXT", "to": [9], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p072/s11", "fn": ["METHOD"], "strength": "-", "rel": "NEXT", "to": [10], "xpar": "USES", "note": "the bracket reports a sample lost to degradation (RESULT or LIMITATION flavour); kept as METHOD because the main clause is procedure"}
+{"sid": "ets2/p072/s12", "fn": ["METHOD"], "strength": "-", "rel": "NEXT", "to": [11], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p072/s13", "fn": ["METHOD"], "strength": "-", "rel": "NEXT", "to": [12], "xpar": "USES", "note": ""}
+{"pid": "ets2/p073", "gist": "describes genotype calling at the candidate variants in archaic human genomes"}
+{"sid": "ets2/p073/s01", "fn": ["METHOD"], "strength": "-", "rel": "NONE", "to": [], "xpar": "USES", "note": "xpar torn USES/NONE: the candidate SNPs come from this paper's fine-mapping, no explicit back-reference"}
+{"sid": "ets2/p073/s02", "fn": ["METHOD"], "strength": "-", "rel": "NEXT", "to": [1], "xpar": "NONE", "note": ""}
+{"pid": "ets2/p074", "gist": "describes obtaining published genealogies and plotting the tree at the variant"}
+{"sid": "ets2/p074/s01", "fn": ["METHOD"], "strength": "-", "rel": "NONE", "to": [], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p074/s02", "fn": ["METHOD"], "strength": "-", "rel": "NEXT", "to": [1], "xpar": "NONE", "note": ""}
+{"pid": "ets2/p075", "gist": "lists the software packages used to draw the figures"}
+{"sid": "ets2/p075/s01", "fn": ["METHOD"], "strength": "-", "rel": "NONE", "to": [], "xpar": "NONE", "note": ""}
+{"pid": "ets2/p076", "gist": "states which statistical tests were used and where other statistical details are"}
+{"sid": "ets2/p076/s01", "fn": ["NAVIGATION"], "strength": "-", "rel": "NONE", "to": [], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p076/s02", "fn": ["METHOD"], "strength": "-", "rel": "NEXT", "to": [1], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p076/s03", "fn": ["METHOD"], "strength": "-", "rel": "NEXT", "to": [2], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p076/s04", "fn": ["METHOD"], "strength": "-", "rel": "ELABORATES", "to": [2, 3], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p076/s05", "fn": ["METHOD"], "strength": "-", "rel": "ELABORATES", "to": [2, 3], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p076/s06", "fn": ["NAVIGATION"], "strength": "-", "rel": "NEXT", "to": [5], "xpar": "NONE", "note": ""}
+{"pid": "ets2/p077", "gist": "points to the journal's reporting summary for research design details"}
+{"sid": "ets2/p077/s01", "fn": ["ADMIN"], "strength": "-", "rel": "NONE", "to": [], "xpar": "NONE", "note": "torn: NAVIGATION; it is a pointer, but the codebook lists reporting summaries under ADMIN"}
+{"pid": "ets2/p078", "gist": "publisher boilerplate pointing to online methods, references and statements"}
+{"sid": "ets2/p078/s01", "fn": ["NAVIGATION"], "strength": "-", "rel": "NONE", "to": [], "xpar": "NONE", "note": "torn: ADMIN; publisher boilerplate, but its whole job is to say where parts of the paper are"}
+{"pid": "ets2/p079", "gist": "thanks contributors, lists funders and fellowships, credits image tool, states licence"}
+{"sid": "ets2/p079/s01", "fn": ["ADMIN"], "strength": "-", "rel": "NONE", "to": [], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p079/s02", "fn": ["ADMIN"], "strength": "-", "rel": "NEXT", "to": [1], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p079/s03", "fn": ["ADMIN"], "strength": "-", "rel": "NEXT", "to": [2], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p079/s04", "fn": ["ADMIN"], "strength": "-", "rel": "NEXT", "to": [3], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p079/s05", "fn": ["ADMIN"], "strength": "-", "rel": "ELABORATES", "to": [2, 3], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p079/s06", "fn": ["ADMIN"], "strength": "-", "rel": "NEXT", "to": [5], "xpar": "NONE", "note": "torn: METHOD; names the tool used to draw schematics, but it functions as a credit line among acknowledgements"}
+{"sid": "ets2/p079/s07", "fn": ["ADMIN"], "strength": "-", "rel": "NEXT", "to": [6], "xpar": "NONE", "note": ""}
+{"pid": "ets2/p080", "gist": "lists which authors did what, role by role"}
+{"sid": "ets2/p080/s01", "fn": ["ADMIN"], "strength": "-", "rel": "NONE", "to": [], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p080/s02", "fn": ["ADMIN"], "strength": "-", "rel": "NEXT", "to": [1], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p080/s03", "fn": ["ADMIN"], "strength": "-", "rel": "NEXT", "to": [2], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p080/s04", "fn": ["ADMIN"], "strength": "-", "rel": "NEXT", "to": [3], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p080/s05", "fn": ["ADMIN"], "strength": "-", "rel": "NEXT", "to": [4], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p080/s06", "fn": ["ADMIN"], "strength": "-", "rel": "NEXT", "to": [5], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p080/s07", "fn": ["ADMIN"], "strength": "-", "rel": "NEXT", "to": [6], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p080/s08", "fn": ["ADMIN"], "strength": "-", "rel": "NEXT", "to": [7], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p080/s09", "fn": ["ADMIN"], "strength": "-", "rel": "NEXT", "to": [8], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p080/s10", "fn": ["ADMIN"], "strength": "-", "rel": "NEXT", "to": [9], "xpar": "NONE", "note": ""}
+{"pid": "ets2/p081", "gist": "publisher thanks the peer reviewers and notes their reports are available"}
+{"sid": "ets2/p081/s01", "fn": ["ADMIN"], "strength": "-", "rel": "NONE", "to": [], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p081/s02", "fn": ["ADMIN"], "strength": "-", "rel": "ELABORATES", "to": [1], "xpar": "NONE", "note": "torn: AVAILABILITY; says something is available, but it is peer-review paperwork, not data, code or materials"}
+{"pid": "ets2/p082", "gist": "states who paid for open access"}
+{"sid": "ets2/p082/s01", "fn": ["ADMIN"], "strength": "-", "rel": "NONE", "to": [], "xpar": "NONE", "note": ""}
+{"pid": "ets2/p083", "gist": "lists the repositories and accessions where the study's data are deposited"}
+{"sid": "ets2/p083/s01", "fn": ["AVAILABILITY"], "strength": "-", "rel": "NONE", "to": [], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p083/s02", "fn": ["AVAILABILITY"], "strength": "-", "rel": "NEXT", "to": [1], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p083/s03", "fn": ["AVAILABILITY"], "strength": "-", "rel": "NEXT", "to": [2], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p083/s04", "fn": ["AVAILABILITY"], "strength": "-", "rel": "NEXT", "to": [3], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p083/s05", "fn": ["AVAILABILITY"], "strength": "-", "rel": "NEXT", "to": [4], "xpar": "NONE", "note": ""}
+{"pid": "ets2/p084", "gist": "says where the analysis code is deposited"}
+{"sid": "ets2/p084/s01", "fn": ["AVAILABILITY"], "strength": "-", "rel": "NONE", "to": [], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p084/s02", "fn": ["AVAILABILITY"], "strength": "-", "rel": "NEXT", "to": [1], "xpar": "NONE", "note": ""}
+{"pid": "ets2/p085", "gist": "declares the authors' competing interests"}
+{"sid": "ets2/p085/s01", "fn": ["ADMIN"], "strength": "-", "rel": "NONE", "to": [], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p085/s02", "fn": ["ADMIN"], "strength": "-", "rel": "NEXT", "to": [1], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p085/s03", "fn": ["ADMIN"], "strength": "-", "rel": "ELABORATES", "to": [2], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p085/s04", "fn": ["ADMIN"], "strength": "-", "rel": "NEXT", "to": [2], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p085/s05", "fn": ["ADMIN"], "strength": "-", "rel": "ELABORATES", "to": [4], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p085/s06", "fn": ["ADMIN"], "strength": "-", "rel": "NEXT", "to": [4], "xpar": "NONE", "note": ""}
+{"pid": "ets2/p086", "gist": "fragment pointing to online material at the paper's address"}
+{"sid": "ets2/p086/s01", "fn": ["NAVIGATION"], "strength": "-", "rel": "NONE", "to": [], "xpar": "NONE", "note": "torn: OTHER; a fragment with its subject missing, read as a pointer to where part of the paper is"}
+{"pid": "ets2/p087", "gist": "points to the online supplementary material"}
+{"sid": "ets2/p087/s01", "fn": ["NAVIGATION"], "strength": "-", "rel": "NONE", "to": [], "xpar": "NONE", "note": "torn: AVAILABILITY; says where the paper's own supplement is, not where data or code are deposited"}
+{"pid": "ets2/p088", "gist": "repeats the list of data repositories and accessions"}
+{"sid": "ets2/p088/s01", "fn": ["AVAILABILITY"], "strength": "-", "rel": "NONE", "to": [], "xpar": "RESTATES", "note": ""}
+{"sid": "ets2/p088/s02", "fn": ["AVAILABILITY"], "strength": "-", "rel": "NEXT", "to": [1], "xpar": "RESTATES", "note": ""}
+{"sid": "ets2/p088/s03", "fn": ["AVAILABILITY"], "strength": "-", "rel": "NEXT", "to": [2], "xpar": "RESTATES", "note": ""}
+{"sid": "ets2/p088/s04", "fn": ["AVAILABILITY"], "strength": "-", "rel": "NEXT", "to": [3], "xpar": "RESTATES", "note": ""}
+{"sid": "ets2/p088/s05", "fn": ["AVAILABILITY"], "strength": "-", "rel": "NEXT", "to": [4], "xpar": "RESTATES", "note": ""}
+{"pid": "ets2/p089", "gist": "repeats where the analysis code is deposited"}
+{"sid": "ets2/p089/s01", "fn": ["AVAILABILITY"], "strength": "-", "rel": "NONE", "to": [], "xpar": "RESTATES", "note": ""}
+{"sid": "ets2/p089/s02", "fn": ["AVAILABILITY"], "strength": "-", "rel": "NEXT", "to": [1], "xpar": "RESTATES", "note": ""}

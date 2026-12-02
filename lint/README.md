@@ -20,6 +20,7 @@ An *end modality* is a terminal product of a pipeline. The supported profiles ar
 | `geneset` | A `GeneSet` or `GeneSetCollection` | 1 or more |
 | `scientific-account` | A `ScientificAccount` | exactly 1 |
 | `result-collection` | A `ResultCollection` version | exactly 1 |
+| `account-collection` | An `AccountCollection`: the accounts of one encoded paper | exactly 1 |
 
 A bottom-line document has exactly one final Dataset, but may contain other
 Datasets as upstream inputs or derivation sources. Terminal selection excludes
@@ -50,6 +51,21 @@ per collection dimension, in order. No two may share all values, and every
 a warning, not an error. See the
 [result collections guide](../docs/guides/result-collections.md).
 
+An `AccountCollection`'s ScientificAccounts are its `members`, so they are not
+end results of their own; without a collection a document still holds exactly
+one account. Each member needs a Paragraph of the collection's publication.
+See [encoding a paper](../docs/guides/papers.md).
+
+A document may reference DAPPER records it does not carry, such as a Claim
+held in a repository or in another paper's document, by listing their ids in
+a top-level `_external` list. A reference to a declared id is accepted and
+still type-checked (the id names its class). An undeclared out-of-document
+reference is an error, as is declaring an id the document carries; a
+declared id that nothing references is a warning. Pass
+`--resolve-external <document>` (repeatable) to also check that every declared
+id is a record of one of the named documents; see
+[`example_followon_account.yaml`](../examples/example_followon_account.yaml).
+
 ## The three things you need
 
 1. **The schema** — [`schema/dapper.yaml`](../schema/dapper.yaml) and the modules it
@@ -60,6 +76,7 @@ a warning, not an error. See the
    - `bottom-line-result` → [`example_bottom_line_af_aa.yaml`](../examples/example_bottom_line_af_aa.yaml)
    - `geneset` → [`example_geneset_graph.yaml`](../examples/example_geneset_graph.yaml)
    - `result-collection` → [`example_result_collection.yaml`](../examples/example_result_collection.yaml)
+   - `account-collection` → [`example_account_collection.yaml`](../examples/example_account_collection.yaml)
 3. **The linter** — this directory. Run it before you hand anything back.
 
 ## Running the linter

@@ -171,6 +171,7 @@ FAMILY = {
     "KnowledgeGap": "claim",
     "Hypothesis": "claim",
     "Paragraph": "publication",
+    "AccountCollection": "publication",
     "EvidenceItem": "claim",
     "Mechanism": "claim",
     "Proposition": "claim",
@@ -205,7 +206,7 @@ GRAPH_DOCS = [
             "the hypothesis role; separate Claims report a result and assess its biological "
             "meaning. Inspect the evidence use, assumptions, and saved results paragraph."
         ),
-        "start": "dapper:ScientificAccount.964RBhDcGip7cgNGCkXiEIZyFZPHy7IB",
+        "start": "dapper:ScientificAccount.CStHDhG76xqaBnenIQy1jYq-J-nik8cD",
     },
     {
         "file": "example_pigean_claims.yaml",
@@ -217,7 +218,7 @@ GRAPH_DOCS = [
             "not real PIGEAN/EAGGL outputs. Follow both the GWAS and gene-set "
             "generation branches to their input files."
         ),
-        "start": "dapper:ScientificAccount.GLLg8gMF_rDIm--SoBXcwZo3yxILwQnJ",
+        "start": "dapper:ScientificAccount.PTMQWlSGCapLsz5KKNiksAoJfeoCI_3X",
     },
     {
         "file": "example_result_collection.yaml",
@@ -240,7 +241,7 @@ GRAPH_DOCS = [
             "evidence names the exact bytes of the score in that file, so it can be "
             "re-read and compared against the file's sha256."
         ),
-        "start": "dapper:Claim.iuV3U53Wq3o6usxJ7W6NjKV2F1DMgOXa",
+        "start": "dapper:Claim.Ns6hGVMi0snTdr0WX4hX-YlTcFvp039i",
     },
     {
         "file": "example_file_graph.yaml",
@@ -261,7 +262,7 @@ GRAPH_DOCS = [
             "nanopublication's provenance graph and the dig.geneset C2M2 graph are the "
             "same graph, so the walk needs no special bridge."
         ),
-        "start": "dapper:ScientificAccount.TP26SivlMom-V6TAeKO1Otvp82fht5QJ",
+        "start": "dapper:ScientificAccount.9K4U-XpHKqpV03uIJYBExp40bUdvuboR",
     },
     {
         "file": "example_geneset_graph.yaml",

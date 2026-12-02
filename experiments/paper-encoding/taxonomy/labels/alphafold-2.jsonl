@@ -1,0 +1,168 @@
+{"pid": "alphafold/p023", "gist": "Describes an analysis of intermediate structures across network blocks and what it showed."}
+{"sid": "alphafold/p023/s01", "fn": ["METHOD", "AIM"], "strength": "-", "rel": "NONE", "to": [], "xpar": "NONE", "note": ""}
+{"sid": "alphafold/p023/s02", "fn": ["METHOD"], "strength": "-", "rel": "RESULT_OF", "to": [1], "xpar": "NONE", "note": "torn RESULT: says what the procedure yields, but as a description of the analysis set-up rather than a finding"}
+{"sid": "alphafold/p023/s03", "fn": ["RESULT", "INTERPRETATION"], "strength": "A", "rel": "RESULT_OF", "to": [2], "xpar": "NONE", "note": ""}
+{"sid": "alphafold/p023/s04", "fn": ["INTERPRETATION"], "strength": "A", "rel": "NEXT", "to": [3], "xpar": "NONE", "note": "torn NAVIGATION: a topic sentence that mostly announces the next point; coded as a general claim without data"}
+{"sid": "alphafold/p023/s05", "fn": ["RESULT"], "strength": "A", "rel": "ELABORATES", "to": [4], "xpar": "NONE", "note": "rel torn with EVIDENCE_FOR"}
+{"sid": "alphafold/p023/s06", "fn": ["RESULT"], "strength": "A", "rel": "CONTRASTS", "to": [5], "xpar": "NONE", "note": ""}
+{"sid": "alphafold/p023/s07", "fn": ["NAVIGATION", "INTERPRETATION"], "strength": "-", "rel": "ELABORATES", "to": [3], "xpar": "NONE", "note": "torn DISPLAY: says what supplementary videos show; main job is pointing, relative clause carries a claim"}
+{"sid": "alphafold/p023/s08", "fn": ["NAVIGATION"], "strength": "-", "rel": "NEXT", "to": [7], "xpar": "NONE", "note": ""}
+{"pid": "alphafold/p024", "gist": "States that ablations show many components contribute and points to supplementary details."}
+{"sid": "alphafold/p024/s01", "fn": ["DISPLAY", "INTERPRETATION"], "strength": "-", "rel": "NONE", "to": [], "xpar": "NONE", "note": "torn INTERPRETATION first: main clause says what a figure contains, but the finding in the relative clause is what the sentence is for"}
+{"sid": "alphafold/p024/s02", "fn": ["NAVIGATION"], "strength": "-", "rel": "ELABORATES", "to": [1], "xpar": "NONE", "note": ""}
+{"pid": "alphafold/p025", "gist": "States two conditions where accuracy degrades, with a conjectured explanation and expected remedy."}
+{"sid": "alphafold/p025/s01", "fn": ["LIMITATION"], "strength": "A", "rel": "NONE", "to": [], "xpar": "USES", "note": ""}
+{"sid": "alphafold/p025/s02", "fn": ["LIMITATION"], "strength": "A", "rel": "ELABORATES", "to": [1], "xpar": "NONE", "note": "torn RESULT: an observed result that serves as a limitation"}
+{"sid": "alphafold/p025/s03", "fn": ["RESULT"], "strength": "A", "rel": "ELABORATES", "to": [2], "xpar": "NONE", "note": ""}
+{"sid": "alphafold/p025/s04", "fn": ["HYPOTHESIS"], "strength": "P", "rel": "CONCLUDES", "to": [2, 3], "xpar": "NONE", "note": ""}
+{"sid": "alphafold/p025/s05", "fn": ["LIMITATION"], "strength": "A", "rel": "ELABORATES", "to": [1], "xpar": "NONE", "note": "rel torn with NEXT to s02 (second listed limitation)"}
+{"sid": "alphafold/p025/s06", "fn": ["LIMITATION"], "strength": "A", "rel": "ELABORATES", "to": [5], "xpar": "NONE", "note": "torn INTERPRETATION: explains when and why the weakness occurs"}
+{"sid": "alphafold/p025/s07", "fn": ["RESULT"], "strength": "A", "rel": "CONTRASTS", "to": [5], "xpar": "NONE", "note": ""}
+{"sid": "alphafold/p025/s08", "fn": ["OUTLOOK"], "strength": "P", "rel": "RESPONDS_TO", "to": [5], "xpar": "NONE", "note": ""}
+{"pid": "alphafold/p026", "gist": "Legend explaining a two-panel figure on alignment depth and a homotrimer example."}
+{"sid": "alphafold/p026/s01", "fn": ["DISPLAY"], "strength": "-", "rel": "NONE", "to": [], "xpar": "NONE", "note": ""}
+{"sid": "alphafold/p026/s02", "fn": ["DISPLAY"], "strength": "-", "rel": "ELABORATES", "to": [1], "xpar": "NONE", "note": ""}
+{"sid": "alphafold/p026/s03", "fn": ["DISPLAY", "METHOD"], "strength": "-", "rel": "ELABORATES", "to": [2], "xpar": "NONE", "note": "torn METHOD first: worded as what the authors did, but gives the groups and n behind the panel"}
+{"sid": "alphafold/p026/s04", "fn": ["METHOD"], "strength": "-", "rel": "ELABORATES", "to": [2], "xpar": "NONE", "note": "torn DISPLAY: how the plotted quantity was computed, inside a legend"}
+{"sid": "alphafold/p026/s05", "fn": ["DISPLAY", "METHOD"], "strength": "-", "rel": "ELABORATES", "to": [2], "xpar": "NONE", "note": ""}
+{"sid": "alphafold/p026/s06", "fn": ["RESULT", "DISPLAY"], "strength": "A", "rel": "NEXT", "to": [2], "xpar": "NONE", "note": ""}
+{"pid": "alphafold/p027", "gist": "Surveys earlier work on neural-network structure prediction and related attention methods."}
+{"sid": "alphafold/p027/s01", "fn": ["BACKGROUND"], "strength": "A", "rel": "NONE", "to": [], "xpar": "NONE", "note": ""}
+{"sid": "alphafold/p027/s02", "fn": ["BACKGROUND"], "strength": "A", "rel": "ELABORATES", "to": [1], "xpar": "NONE", "note": ""}
+{"sid": "alphafold/p027/s03", "fn": ["BACKGROUND"], "strength": "A", "rel": "ELABORATES", "to": [2], "xpar": "NONE", "note": ""}
+{"sid": "alphafold/p027/s04", "fn": ["BACKGROUND", "GAP"], "strength": "A", "rel": "NEXT", "to": [3], "xpar": "NONE", "note": "rel torn with CONTRASTS (direct-coordinate methods against the distance-map pipeline)"}
+{"sid": "alphafold/p027/s05", "fn": ["BACKGROUND"], "strength": "A", "rel": "NEXT", "to": [4], "xpar": "NONE", "note": ""}
+{"pid": "alphafold/p028", "gist": "Characterises the design philosophy of the method and what it achieves."}
+{"sid": "alphafold/p028/s01", "fn": ["METHOD"], "strength": "-", "rel": "NONE", "to": [], "xpar": "RESTATES", "note": "torn INTERPRETATION: a summing-up characterisation of the approach rather than a procedure"}
+{"sid": "alphafold/p028/s02", "fn": ["INTERPRETATION"], "strength": "A", "rel": "RESULT_OF", "to": [1], "xpar": "NONE", "note": "rel torn with CONCLUDES"}
+{"pid": "alphafold/p029", "gist": "Explains why the model copes with unspecified structural context such as ligands or partners."}
+{"sid": "alphafold/p029/s01", "fn": ["INTERPRETATION"], "strength": "A", "rel": "NONE", "to": [], "xpar": "RESTATES", "note": "torn RESULT: general finding stated without data; xpar torn with USES (continues the previous paragraph, repeats the homomer finding)"}
+{"sid": "alphafold/p029/s02", "fn": ["INTERPRETATION"], "strength": "A", "rel": "ELABORATES", "to": [1], "xpar": "NONE", "note": ""}
+{"sid": "alphafold/p029/s03", "fn": ["METHOD"], "strength": "-", "rel": "ELABORATES", "to": [2], "xpar": "NONE", "note": "torn INTERPRETATION: says how the system works, offered as an explanation"}
+{"sid": "alphafold/p029/s04", "fn": ["INTERPRETATION"], "strength": "S", "rel": "ELABORATES", "to": [3], "xpar": "NONE", "note": ""}
+{"pid": "alphafold/p030", "gist": "Notes practical utility and speed of the method and the scale this enables."}
+{"sid": "alphafold/p030/s01", "fn": ["BACKGROUND"], "strength": "A", "rel": "NONE", "to": [], "xpar": "NONE", "note": "torn INTERPRETATION: reads as a significance claim for this work, but the utility was shown by cited outside studies"}
+{"sid": "alphafold/p030/s02", "fn": ["RESULT"], "strength": "A", "rel": "NEXT", "to": [1], "xpar": "RESTATES", "note": ""}
+{"sid": "alphafold/p030/s03", "fn": ["OUTLOOK", "BACKGROUND"], "strength": "P", "rel": "CONCLUDES", "to": [2], "xpar": "NONE", "note": "second clause torn RESULT: a companion paper's result by the same authors, coded BACKGROUND as it is apart from this paper"}
+{"pid": "alphafold/p031", "gist": "Closes by stating the hoped-for impact of the method on biology."}
+{"sid": "alphafold/p031/s01", "fn": ["BACKGROUND", "GAP"], "strength": "A", "rel": "NONE", "to": [], "xpar": "RESTATES", "note": ""}
+{"sid": "alphafold/p031/s02", "fn": ["OUTLOOK"], "strength": "P", "rel": "RESPONDS_TO", "to": [1], "xpar": "USES", "note": "torn AIM: 'we hope to' states a purpose, but about future impact rather than what this paper tests"}
+{"sid": "alphafold/p031/s03", "fn": ["OUTLOOK"], "strength": "P", "rel": "NEXT", "to": [2], "xpar": "NONE", "note": ""}
+{"pid": "alphafold/p032", "gist": "Points the reader to supplementary material for full method details."}
+{"sid": "alphafold/p032/s01", "fn": ["NAVIGATION"], "strength": "-", "rel": "NONE", "to": [], "xpar": "NONE", "note": ""}
+{"sid": "alphafold/p032/s02", "fn": ["NAVIGATION"], "strength": "-", "rel": "NEXT", "to": [1], "xpar": "NONE", "note": ""}
+{"pid": "alphafold/p033", "gist": "Describes how one attention module of the network operates in 3D space."}
+{"sid": "alphafold/p033/s01", "fn": ["METHOD"], "strength": "-", "rel": "NONE", "to": [], "xpar": "NONE", "note": ""}
+{"sid": "alphafold/p033/s02", "fn": ["METHOD"], "strength": "-", "rel": "ELABORATES", "to": [1], "xpar": "NONE", "note": ""}
+{"sid": "alphafold/p033/s03", "fn": ["METHOD"], "strength": "-", "rel": "ELABORATES", "to": [1], "xpar": "NONE", "note": ""}
+{"sid": "alphafold/p033/s04", "fn": ["METHOD"], "strength": "-", "rel": "ELABORATES", "to": [3], "xpar": "NONE", "note": ""}
+{"sid": "alphafold/p033/s05", "fn": ["METHOD"], "strength": "-", "rel": "NEXT", "to": [4], "xpar": "NONE", "note": ""}
+{"sid": "alphafold/p033/s06", "fn": ["METHOD"], "strength": "-", "rel": "NEXT", "to": [5], "xpar": "NONE", "note": ""}
+{"sid": "alphafold/p033/s07", "fn": ["METHOD"], "strength": "-", "rel": "ELABORATES", "to": [3], "xpar": "NONE", "note": ""}
+{"sid": "alphafold/p033/s08", "fn": ["BACKGROUND", "COMPARISON"], "strength": "A", "rel": "ELABORATES", "to": [1], "xpar": "NONE", "note": "related-work remark that names the difference from this module; no rel code fits well (NONE and CONTRASTS to s04 considered)"}
+{"pid": "alphafold/p034", "gist": "Describes the other attention operations that accompany the module."}
+{"sid": "alphafold/p034/s01", "fn": ["METHOD"], "strength": "-", "rel": "NONE", "to": [], "xpar": "NONE", "note": ""}
+{"sid": "alphafold/p034/s02", "fn": ["METHOD"], "strength": "-", "rel": "ELABORATES", "to": [1], "xpar": "NONE", "note": ""}
+{"pid": "alphafold/p035", "gist": "States what the network takes as input and how inputs are searched."}
+{"sid": "alphafold/p035/s01", "fn": ["METHOD"], "strength": "-", "rel": "NONE", "to": [], "xpar": "NONE", "note": ""}
+{"sid": "alphafold/p035/s02", "fn": ["METHOD"], "strength": "-", "rel": "ELABORATES", "to": [1], "xpar": "NONE", "note": "torn LIMITATION as a second code: concedes spurious matches, but as a justified design choice"}
+{"pid": "alphafold/p036", "gist": "Introduces a custom sequence database used by the method and its size."}
+{"sid": "alphafold/p036/s01", "fn": ["METHOD", "AVAILABILITY"], "strength": "-", "rel": "NONE", "to": [], "xpar": "NONE", "note": ""}
+{"sid": "alphafold/p036/s02", "fn": ["METHOD"], "strength": "-", "rel": "ELABORATES", "to": [1], "xpar": "NONE", "note": "torn BACKGROUND: flat statement about a resource, but the resource was built for this work"}
+{"sid": "alphafold/p036/s03", "fn": ["METHOD"], "strength": "-", "rel": "ELABORATES", "to": [2], "xpar": "NONE", "note": "torn RESULT: counts describing a resource the authors built and used"}
+{"pid": "alphafold/p037", "gist": "Describes step by step how the custom sequence database was constructed."}
+{"sid": "alphafold/p037/s01", "fn": ["METHOD"], "strength": "-", "rel": "NONE", "to": [], "xpar": "NONE", "note": ""}
+{"sid": "alphafold/p037/s02", "fn": ["METHOD"], "strength": "-", "rel": "ELABORATES", "to": [1], "xpar": "NONE", "note": ""}
+{"sid": "alphafold/p037/s03", "fn": ["METHOD"], "strength": "-", "rel": "RESULT_OF", "to": [2], "xpar": "NONE", "note": "torn RESULT: a count produced by a construction step; treated as description of the material"}
+{"sid": "alphafold/p037/s04", "fn": ["METHOD"], "strength": "-", "rel": "NEXT", "to": [3], "xpar": "NONE", "note": ""}
+{"sid": "alphafold/p037/s05", "fn": ["METHOD"], "strength": "-", "rel": "NEXT", "to": [4], "xpar": "NONE", "note": ""}
+{"sid": "alphafold/p037/s06", "fn": ["METHOD"], "strength": "-", "rel": "ELABORATES", "to": [5], "xpar": "NONE", "note": ""}
+{"sid": "alphafold/p037/s07", "fn": ["METHOD"], "strength": "-", "rel": "NEXT", "to": [6], "xpar": "NONE", "note": ""}
+{"sid": "alphafold/p037/s08", "fn": ["METHOD"], "strength": "-", "rel": "NEXT", "to": [7], "xpar": "NONE", "note": ""}
+{"pid": "alphafold/p038", "gist": "Lists the versions of public datasets used for training and prediction."}
+{"sid": "alphafold/p038/s01", "fn": ["NAVIGATION"], "strength": "-", "rel": "NONE", "to": [], "xpar": "NONE", "note": "torn METHOD: a list-opener that announces what follows but also says public datasets were used"}
+{"sid": "alphafold/p038/s02", "fn": ["METHOD"], "strength": "-", "rel": "ELABORATES", "to": [1], "xpar": "NONE", "note": ""}
+{"sid": "alphafold/p038/s03", "fn": ["METHOD"], "strength": "-", "rel": "NEXT", "to": [2], "xpar": "NONE", "note": ""}
+{"sid": "alphafold/p038/s04", "fn": ["METHOD"], "strength": "-", "rel": "NEXT", "to": [3], "xpar": "NONE", "note": ""}
+{"sid": "alphafold/p038/s05", "fn": ["METHOD"], "strength": "-", "rel": "NEXT", "to": [4], "xpar": "NONE", "note": ""}
+{"sid": "alphafold/p038/s06", "fn": ["NAVIGATION"], "strength": "-", "rel": "ELABORATES", "to": [1], "xpar": "NONE", "note": ""}
+{"pid": "alphafold/p039", "gist": "Lists the software tools and versions used."}
+{"sid": "alphafold/p039/s01", "fn": ["METHOD"], "strength": "-", "rel": "NONE", "to": [], "xpar": "NONE", "note": ""}
+{"sid": "alphafold/p039/s02", "fn": ["METHOD"], "strength": "-", "rel": "NEXT", "to": [1], "xpar": "NONE", "note": ""}
+{"sid": "alphafold/p039/s03", "fn": ["METHOD"], "strength": "-", "rel": "NEXT", "to": [2], "xpar": "NONE", "note": ""}
+{"sid": "alphafold/p039/s04", "fn": ["METHOD"], "strength": "-", "rel": "NEXT", "to": [3], "xpar": "NONE", "note": ""}
+{"pid": "alphafold/p040", "gist": "Reports an experiment removing sequence databases and its effect on accuracy."}
+{"sid": "alphafold/p040/s01", "fn": ["METHOD", "AIM"], "strength": "-", "rel": "NONE", "to": [], "xpar": "USES", "note": ""}
+{"sid": "alphafold/p040/s02", "fn": ["RESULT"], "strength": "A", "rel": "RESULT_OF", "to": [1], "xpar": "NONE", "note": ""}
+{"sid": "alphafold/p040/s03", "fn": ["RESULT"], "strength": "A", "rel": "ELABORATES", "to": [2], "xpar": "NONE", "note": ""}
+{"sid": "alphafold/p040/s04", "fn": ["INTERPRETATION"], "strength": "S", "rel": "CONCLUDES", "to": [3], "xpar": "USES", "note": "COMPARISON wording ('consistent with') but both sides are this paper's own results, so not COMPARISON"}
+{"sid": "alphafold/p040/s05", "fn": ["RESULT", "INTERPRETATION"], "strength": "A", "rel": "CONCLUDES", "to": [2, 3], "xpar": "NONE", "note": ""}
+{"pid": "alphafold/p041", "gist": "Describes the training data, sampling, hardware and schedule for the model."}
+{"sid": "alphafold/p041/s01", "fn": ["METHOD"], "strength": "-", "rel": "NONE", "to": [], "xpar": "NONE", "note": ""}
+{"sid": "alphafold/p041/s02", "fn": ["METHOD"], "strength": "-", "rel": "NEXT", "to": [1], "xpar": "NONE", "note": ""}
+{"sid": "alphafold/p041/s03", "fn": ["METHOD"], "strength": "-", "rel": "NEXT", "to": [2], "xpar": "NONE", "note": ""}
+{"sid": "alphafold/p041/s04", "fn": ["METHOD"], "strength": "-", "rel": "NEXT", "to": [3], "xpar": "NONE", "note": ""}
+{"sid": "alphafold/p041/s05", "fn": ["METHOD"], "strength": "-", "rel": "NEXT", "to": [4], "xpar": "NONE", "note": ""}
+{"sid": "alphafold/p041/s06", "fn": ["METHOD"], "strength": "-", "rel": "ELABORATES", "to": [5], "xpar": "NONE", "note": "torn RESULT: how long training took; treated as a description of the procedure"}
+{"pid": "alphafold/p042", "gist": "Lists the loss terms used to supervise the network."}
+{"sid": "alphafold/p042/s01", "fn": ["METHOD"], "strength": "-", "rel": "NONE", "to": [], "xpar": "NONE", "note": ""}
+{"sid": "alphafold/p042/s02", "fn": ["METHOD"], "strength": "-", "rel": "ELABORATES", "to": [1], "xpar": "NONE", "note": ""}
+{"sid": "alphafold/p042/s03", "fn": ["METHOD"], "strength": "-", "rel": "NEXT", "to": [2], "xpar": "NONE", "note": ""}
+{"sid": "alphafold/p042/s04", "fn": ["METHOD"], "strength": "-", "rel": "NEXT", "to": [3], "xpar": "NONE", "note": ""}
+{"sid": "alphafold/p042/s05", "fn": ["METHOD"], "strength": "-", "rel": "NEXT", "to": [4], "xpar": "NONE", "note": ""}
+{"sid": "alphafold/p042/s06", "fn": ["NAVIGATION"], "strength": "-", "rel": "ELABORATES", "to": [1], "xpar": "NONE", "note": ""}
+{"pid": "alphafold/p043", "gist": "Describes training a final model on the first model's own predictions."}
+{"sid": "alphafold/p043/s01", "fn": ["METHOD"], "strength": "-", "rel": "NONE", "to": [], "xpar": "USES", "note": ""}
+{"sid": "alphafold/p043/s02", "fn": ["METHOD"], "strength": "-", "rel": "NEXT", "to": [1], "xpar": "NONE", "note": ""}
+{"pid": "alphafold/p044", "gist": "States that five model variants were trained and later fine-tuned."}
+{"sid": "alphafold/p044/s01", "fn": ["METHOD"], "strength": "-", "rel": "NONE", "to": [], "xpar": "NONE", "note": ""}
+{"sid": "alphafold/p044/s02", "fn": ["METHOD"], "strength": "-", "rel": "NEXT", "to": [1], "xpar": "NONE", "note": ""}
+{"pid": "alphafold/p045", "gist": "States how the best prediction per target is selected."}
+{"sid": "alphafold/p045/s01", "fn": ["METHOD"], "strength": "-", "rel": "NONE", "to": [], "xpar": "USES", "note": ""}
+{"pid": "alphafold/p046", "gist": "Describes the inference configuration and reports how long predictions take."}
+{"sid": "alphafold/p046/s01", "fn": ["METHOD"], "strength": "-", "rel": "NONE", "to": [], "xpar": "NONE", "note": ""}
+{"sid": "alphafold/p046/s02", "fn": ["RESULT"], "strength": "A", "rel": "NONE", "to": [], "xpar": "NONE", "note": ""}
+{"sid": "alphafold/p046/s03", "fn": ["RESULT"], "strength": "A", "rel": "ELABORATES", "to": [2], "xpar": "NONE", "note": "torn METHOD: measured run times of the system, reported among procedure details"}
+{"sid": "alphafold/p046/s04", "fn": ["METHOD", "RESULT"], "strength": "-", "rel": "ELABORATES", "to": [3], "xpar": "NONE", "note": ""}
+{"pid": "alphafold/p047", "gist": "Reports that dropping ensembling keeps accuracy and gives faster timings."}
+{"sid": "alphafold/p047/s01", "fn": ["RESULT", "METHOD"], "strength": "A", "rel": "NONE", "to": [], "xpar": "USES", "note": ""}
+{"sid": "alphafold/p047/s02", "fn": ["RESULT"], "strength": "A", "rel": "RESULT_OF", "to": [1], "xpar": "NONE", "note": ""}
+{"pid": "alphafold/p048", "gist": "Explains GPU memory limits at inference and how large proteins were handled."}
+{"sid": "alphafold/p048/s01", "fn": ["LIMITATION"], "strength": "A", "rel": "NONE", "to": [], "xpar": "NONE", "note": "torn RESULT/BACKGROUND: flat statement of a practical boundary of the authors' system"}
+{"sid": "alphafold/p048/s02", "fn": ["RESULT", "METHOD"], "strength": "A", "rel": "ELABORATES", "to": [1], "xpar": "NONE", "note": ""}
+{"sid": "alphafold/p048/s03", "fn": ["RESULT", "METHOD"], "strength": "A", "rel": "RESPONDS_TO", "to": [1], "xpar": "NONE", "note": "torn METHOD first: a property of the system followed by what was done about it"}
+{"sid": "alphafold/p048/s04", "fn": ["METHOD"], "strength": "-", "rel": "ELABORATES", "to": [3], "xpar": "NONE", "note": ""}
+{"pid": "alphafold/p049", "gist": "Notes extra CPU-only compute needed beyond the reported GPU timings."}
+{"sid": "alphafold/p049/s01", "fn": ["METHOD"], "strength": "-", "rel": "NONE", "to": [], "xpar": "USES", "note": "torn RESULT/LIMITATION: a resource fact about the pipeline that qualifies the timings given earlier"}
+{"pid": "alphafold/p050", "gist": "Explains the accuracy metrics used to compare predictions with experimental structures."}
+{"sid": "alphafold/p050/s01", "fn": ["METHOD"], "strength": "-", "rel": "NONE", "to": [], "xpar": "NONE", "note": ""}
+{"sid": "alphafold/p050/s02", "fn": ["METHOD"], "strength": "-", "rel": "ELABORATES", "to": [1], "xpar": "NONE", "note": "torn DEFINITION: distinguishes the two metric variants while saying how they are computed"}
+{"sid": "alphafold/p050/s03", "fn": ["BACKGROUND"], "strength": "A", "rel": "ELABORATES", "to": [2], "xpar": "NONE", "note": "torn LIMITATION: a property of an existing metric, but it works as a caveat on this paper's backbone measure"}
+{"sid": "alphafold/p050/s04", "fn": ["METHOD"], "strength": "-", "rel": "NEXT", "to": [1], "xpar": "NONE", "note": "torn BACKGROUND for the first clause (how CASP reports domain accuracy)"}
+{"pid": "alphafold/p051", "gist": "Defines a robust distance-based accuracy measure and how it is computed."}
+{"sid": "alphafold/p051/s01", "fn": ["METHOD"], "strength": "-", "rel": "NONE", "to": [], "xpar": "NONE", "note": ""}
+{"sid": "alphafold/p051/s02", "fn": ["METHOD"], "strength": "-", "rel": "ELABORATES", "to": [1], "xpar": "NONE", "note": ""}
+{"sid": "alphafold/p051/s03", "fn": ["METHOD"], "strength": "-", "rel": "NEXT", "to": [2], "xpar": "NONE", "note": "torn DEFINITION: closes the computation by naming its output as the metric"}
+{"sid": "alphafold/p051/s04", "fn": ["METHOD", "LIMITATION"], "strength": "-", "rel": "EVIDENCE_FOR", "to": [1], "xpar": "NONE", "note": ""}
+{"pid": "alphafold/p052", "gist": "Describes how the recent-structure test set was assembled and filtered."}
+{"sid": "alphafold/p052/s01", "fn": ["METHOD"], "strength": "-", "rel": "NONE", "to": [], "xpar": "NONE", "note": ""}
+{"sid": "alphafold/p052/s02", "fn": ["METHOD"], "strength": "-", "rel": "NEXT", "to": [1], "xpar": "USES", "note": ""}
+{"sid": "alphafold/p052/s03", "fn": ["METHOD"], "strength": "-", "rel": "NEXT", "to": [2], "xpar": "NONE", "note": ""}
+{"sid": "alphafold/p052/s04", "fn": ["METHOD"], "strength": "-", "rel": "NEXT", "to": [3], "xpar": "NONE", "note": ""}
+{"sid": "alphafold/p052/s05", "fn": ["METHOD"], "strength": "-", "rel": "NEXT", "to": [4], "xpar": "NONE", "note": ""}
+{"sid": "alphafold/p052/s06", "fn": ["METHOD"], "strength": "-", "rel": "NEXT", "to": [5], "xpar": "NONE", "note": ""}
+{"sid": "alphafold/p052/s07", "fn": ["METHOD"], "strength": "-", "rel": "NEXT", "to": [6], "xpar": "NONE", "note": ""}
+{"sid": "alphafold/p052/s08", "fn": ["METHOD"], "strength": "-", "rel": "RESULT_OF", "to": [2, 3, 4, 5, 6, 7], "xpar": "NONE", "note": "torn RESULT: size of the test set the filtering produced; treated as description of the material"}
+{"pid": "alphafold/p053", "gist": "Describes how test chains were scored for similarity to earlier template structures."}
+{"sid": "alphafold/p053/s01", "fn": ["NAVIGATION"], "strength": "-", "rel": "NONE", "to": [], "xpar": "USES", "note": "torn METHOD: a list-opener that only announces the procedure that follows"}
+{"sid": "alphafold/p053/s02", "fn": ["METHOD"], "strength": "-", "rel": "ELABORATES", "to": [1], "xpar": "NONE", "note": ""}
+{"sid": "alphafold/p053/s03", "fn": ["METHOD"], "strength": "-", "rel": "NEXT", "to": [2], "xpar": "NONE", "note": ""}
+{"sid": "alphafold/p053/s04", "fn": ["METHOD"], "strength": "-", "rel": "NEXT", "to": [3], "xpar": "NONE", "note": ""}
+{"sid": "alphafold/p053/s05", "fn": ["METHOD"], "strength": "-", "rel": "NEXT", "to": [4], "xpar": "USES", "note": ""}
+{"pid": "alphafold/p054", "gist": "Explains how alignment depth was quantified per residue."}
+{"sid": "alphafold/p054/s01", "fn": ["METHOD"], "strength": "-", "rel": "NONE", "to": [], "xpar": "NONE", "note": ""}
+{"sid": "alphafold/p054/s02", "fn": ["METHOD"], "strength": "-", "rel": "ELABORATES", "to": [1], "xpar": "NONE", "note": ""}
+{"pid": "alphafold/p055", "gist": "Points to the journal's reporting summary."}
+{"sid": "alphafold/p055/s01", "fn": ["ADMIN"], "strength": "-", "rel": "NONE", "to": [], "xpar": "NONE", "note": "torn NAVIGATION: a pointer, but to the reporting summary that the ADMIN row names"}
+{"pid": "alphafold/p056", "gist": "Publisher boilerplate pointing to online methods, statements and supplementary items."}
+{"sid": "alphafold/p056/s01", "fn": ["ADMIN"], "strength": "-", "rel": "NONE", "to": [], "xpar": "NONE", "note": "torn NAVIGATION/AVAILABILITY: publisher boilerplate saying where the online material and statements are"}

@@ -205,9 +205,21 @@ def to_0_3_0(doc: dict, dismech_pages: dict[str, str] | None = None) -> list[str
                 hypotheses[hypothesis] = f"{NEW}hypothesis-{len(hypotheses) + 1}"
                 doc.setdefault("hypotheses", []).append({"id": hypotheses[hypothesis], "proposition": hypothesis})
             framing.append(hypotheses[hypothesis])
-        if not framing:
-            problems.append(f"{account.get('id')}: an account needs a question or a hypothesis to be framed")
-        account["framing"] = framing
+        if framing:  # framing is optional since 0.3.0-a1; an account that had none keeps none
+            account["framing"] = framing
+
+    # Every account says what kind of account it is. 0.2 accounts all hold claims, so each is a REPORT (a
+    # claim carries a score or assesses a result) or an APPRAISAL (it rests on other claims and sources).
+    claims_by_id = {c.get("id"): c for c in doc.get("claims") or []}
+    kinds_by_id = {p.get("id"): p.get("proposition_kind") for group in ("propositions", "causal_links", "genetic_associations")
+                   for p in doc.get(group) or []}
+    for account in doc.get("scientific_accounts") or []:
+        if account.get("account_kind"):
+            continue
+        own = [claims_by_id[c] for c in account.get("component_claims") or [] if c in claims_by_id]
+        reports = any(c.get("has_score") or kinds_by_id.get(c.get("proposition")) == "RESULT" for c in own)
+        account["account_kind"] = "REPORT" if reports else "APPRAISAL"
+        notes.append(f"{account.get('id')}: account_kind set to {account['account_kind']} by rule; confirm it")
 
     for group, r in list(records(doc)):
         # mechanistic_model accepted any ExplanatoryModel; it is now explanatory_model.

@@ -1,0 +1,304 @@
+{
+ "OBI:0001271": {
+  "found": true,
+  "label": "transcription profiling by RNA sequencing assay",
+  "ontology": "obi",
+  "obsolete": false,
+  "definition": "A type of transcription profiling assay where transcripts are extracted from a sample, usually (but not always) transformed into cDNA, and then sequenced. Sequence reads are generally mapped to a reference and quantified to establish levels of gene transcription.",
+  "used_as": [
+   "activity technique"
+  ]
+ },
+ "OBI:0666666": {
+  "found": true,
+  "label": "RNA extraction",
+  "ontology": "obi",
+  "obsolete": false,
+  "definition": "A RNA extraction is a nucleic acid extraction where the desired output material is RNA",
+  "used_as": [
+   "step 1 technique"
+  ]
+ },
+ "OBI:1000036": {
+  "found": true,
+  "label": "cell lysate",
+  "ontology": "obi",
+  "obsolete": false,
+  "definition": "a cell lysate is a material entity which is output of a cell lysis process",
+  "used_as": [
+   "step 1 entity"
+  ]
+ },
+ "OBI:0000086": {
+  "found": true,
+  "label": "reagent role",
+  "ontology": "obi",
+  "obsolete": false,
+  "definition": "A role inhering in a biological or chemical entity that is intended to be applied in a scientific technique to participate (or have molecular components that participate) in a chemical reaction that facilitates the generation of data about some entity distinct from the bearer, or the generation of some specified material output distinct from the bearer.",
+  "used_as": [
+   "step 1 role",
+   "step 2 role"
+  ]
+ },
+ "OBI:0000880": {
+  "found": true,
+  "label": "RNA extract",
+  "ontology": "obi",
+  "obsolete": false,
+  "definition": "an extract which is the output of an extraction process in which RNA molecules are isolated from a specimen.",
+  "used_as": [
+   "step 1 entity"
+  ]
+ },
+ "OBI:0000711": {
+  "found": true,
+  "label": "library preparation",
+  "ontology": "obi",
+  "obsolete": false,
+  "definition": "is a process which results in the creation of a library from fragments of DNA using cloning vectors or oligonucleotides with the role of adaptors.",
+  "used_as": [
+   "step 2 technique"
+  ]
+ },
+ "CHEBI:33697": {
+  "found": true,
+  "label": "ribonucleic acid",
+  "ontology": "chebi",
+  "obsolete": false,
+  "definition": "High molecular weight, linear polymers, composed of nucleotides containing ribose and linked by phosphodiester bonds; RNA is central to the synthesis of proteins.",
+  "used_as": [
+   "step 2 entity"
+  ]
+ },
+ "UO:0000024": {
+  "found": true,
+  "label": "nanogram",
+  "ontology": "uo",
+  "obsolete": false,
+  "definition": "A mass unit which is equal to one thousandth of one millionth of a gram or 10^[-9] g.",
+  "used_as": [
+   "step 2 has_unit"
+  ]
+ },
+ "OBI:0600047": {
+  "found": true,
+  "label": "sequencing assay",
+  "ontology": "obi",
+  "obsolete": false,
+  "definition": "An assay the uses chemical or biochemical means to infer the sequence of a biomaterial",
+  "used_as": [
+   "step 3 technique",
+   "step 4 technique"
+  ]
+ },
+ "EFO:0010963": {
+  "found": true,
+  "label": "Illumina NextSeq 2000",
+  "ontology": "efo",
+  "obsolete": false,
+  "definition": "The Illumina NextSeq 2000 is a benchtop high-throughput sequencing machine developed by Illumina. Its primary applications include exome sequencing, small whole-genome sequencing, whole-transcriptome sequencing and cytogenomic arrays. In contrast to the smaller NextSeq 550 model, an additional key application field is miRNA & Small RNA sequencing. When it was first commercialized, it had a maximum",
+  "used_as": [
+   "step 3 entity"
+  ]
+ },
+ "SO:0000150": {
+  "found": true,
+  "label": "read",
+  "ontology": "so",
+  "obsolete": false,
+  "definition": "A sequence obtained from a single sequencing experiment. Typically a read is produced when a base calling program interprets information from a chromatogram trace file produced from a sequencing machine.",
+  "used_as": [
+   "step 3 entity",
+   "step 4 entity",
+   "step 6 entity",
+   "step 7 entity",
+   "step 9 entity"
+  ]
+ },
+ "GENEPIO:0000076": {
+  "found": true,
+  "label": "read length",
+  "ontology": "genepio",
+  "obsolete": false,
+  "definition": "A datum of the number of base pairs per read.",
+  "used_as": [
+   "step 3 has_attribute_type",
+   "step 4 has_attribute_type"
+  ]
+ },
+ "UO:0000244": {
+  "found": true,
+  "label": "base pair",
+  "ontology": "uo",
+  "obsolete": false,
+  "definition": "A count unit which contains one nucleotide.",
+  "used_as": [
+   "step 3 has_unit",
+   "step 4 has_unit",
+   "step 7 has_unit"
+  ]
+ },
+ "NCIT:C175894": {
+  "found": true,
+  "label": "Sequencing Library Read Layout Indicator",
+  "ontology": "ncit",
+  "obsolete": false,
+  "definition": "Specifies what read strategy or method was used for sequencing and analysis of a nucleotide library.",
+  "used_as": [
+   "step 3 has_attribute_type",
+   "step 4 has_attribute_type"
+  ]
+ },
+ "FBcv:0003221": {
+  "found": true,
+  "label": "paired-end layout",
+  "ontology": "fbcv",
+  "obsolete": false,
+  "definition": "A method that uses an RNA-seq assay in which both ends of the library fragment are sequenced to provide additional mapping constraints.",
+  "used_as": [
+   "step 3 has_qualitative_value",
+   "step 4 has_qualitative_value"
+  ]
+ },
+ "OBI:0002630": {
+  "found": true,
+  "label": "Illumina NovaSeq 6000",
+  "ontology": "obi",
+  "obsolete": false,
+  "definition": "A DNA sequencer which is manufactured by the Illumina corporation, with two flow cells and an output of up to 6000 Gb (32-40 B reads per run). The sequencer utilizes synthesis technology and patterned flow cells to optimize throughput and even spacing of sequencing clusters.",
+  "used_as": [
+   "step 4 entity"
+  ]
+ },
+ "EDAM:operation_3219": {
+  "found": true,
+  "label": "Read pre-processing",
+  "ontology": "edam",
+  "obsolete": false,
+  "definition": "Pre-process sequence reads to ensure (or improve) quality and reliability.",
+  "used_as": [
+   "step 5 technique"
+  ]
+ },
+ "OBI:0002585": {
+  "found": true,
+  "label": "sequence trimming",
+  "ontology": "obi",
+  "obsolete": false,
+  "definition": "A data transformation in which subsequences of a molecular sequence are cut (removed).",
+  "used_as": [
+   "step 6 technique"
+  ]
+ },
+ "GENEPIO:0000089": {
+  "found": true,
+  "label": "phred quality score",
+  "ontology": "genepio",
+  "obsolete": false,
+  "definition": "An assembly quality control datum that describes the quality of the identification of nucleobases generated in sequencing, where the score is logarithimically related to the probability of an error in base calling.",
+  "used_as": [
+   "step 6 has_attribute_type"
+  ]
+ },
+ "EDAM:operation_3695": {
+  "found": true,
+  "label": "Data filtering",
+  "ontology": "edam",
+  "obsolete": false,
+  "definition": "Filter a set of files or data items according to some property.",
+  "used_as": [
+   "step 7 technique",
+   "step 8 technique"
+  ]
+ },
+ "GENEPIO:0100829": {
+  "found": true,
+  "label": "minimum posttrimming read length",
+  "ontology": "genepio",
+  "obsolete": false,
+  "definition": "A data field which describes the threshold used as a cut-off for the minimum length of a read after trimming. PCDS: Provide a numerical value (no need to include units).",
+  "used_as": [
+   "step 7 has_attribute_type"
+  ]
+ },
+ "OBI:0002567": {
+  "found": true,
+  "label": "sequence alignment",
+  "ontology": "obi",
+  "obsolete": false,
+  "definition": "A data transformation in which one or more sequences (reads) are positioned on a reference sequence template (often a reference set of genes), according to the genetic base-pairing paradigm.",
+  "used_as": [
+   "step 9 technique"
+  ]
+ },
+ "OBI:0002477": {
+  "found": true,
+  "label": "reference genome role",
+  "ontology": "obi",
+  "obsolete": false,
+  "definition": "A reference substance role that is played by a reference genome when used during sequence alignment.",
+  "used_as": [
+   "step 9 role"
+  ]
+ },
+ "EDAM:operation_0335": {
+  "found": true,
+  "label": "Data formatting",
+  "ontology": "edam",
+  "obsolete": false,
+  "definition": "Reformat a file of data (or equivalent entity in memory).",
+  "used_as": [
+   "step 10 technique"
+  ]
+ },
+ "EDAM:operation_3802": {
+  "found": true,
+  "label": "Data sorting",
+  "ontology": "edam",
+  "obsolete": false,
+  "definition": "Sort a set of files or data items according to some property.",
+  "used_as": [
+   "step 11 technique"
+  ]
+ },
+ "EDAM:operation_0227": {
+  "found": true,
+  "label": "Indexing",
+  "ontology": "edam",
+  "obsolete": false,
+  "definition": "Generate an index of (typically a file of) biological data.",
+  "used_as": [
+   "step 12 technique"
+  ]
+ },
+ "OBI:0002568": {
+  "found": true,
+  "label": "sequence data feature count tabulation",
+  "ontology": "obi",
+  "obsolete": false,
+  "definition": "The counting of features (typically, genes) within aligned sequence data, and organization of these counts into one or more tables.",
+  "used_as": [
+   "step 13 technique"
+  ]
+ },
+ "OBI:0002582": {
+  "found": true,
+  "label": "sequence library feature count data",
+  "ontology": "obi",
+  "obsolete": false,
+  "definition": "The results of a sequence data feature count tabulation.",
+  "used_as": [
+   "step 13 entity"
+  ]
+ },
+ "OBI:0000650": {
+  "found": true,
+  "label": "differential expression analysis data transformation",
+  "ontology": "obi",
+  "obsolete": false,
+  "definition": "A differential expression analysis data transformation is a data transformation that has an objective of differential expression analysis. Frequently this data transformation involves summarizing or otherwise aggregating signals from various samples categorized into groups, and calculating measures of group differences from these aggregated signals.",
+  "used_as": [
+   "step 14 technique"
+  ]
+ }
+}

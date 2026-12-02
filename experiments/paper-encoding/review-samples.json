@@ -1,0 +1,66 @@
+{
+  "note": "Units reviewed item by item in each round. Stratified by kind and by role in the paper; every declined unit of a run is added to its sample.",
+  "PMC11168933": [
+    "abs-01",
+    "main-01",
+    "main-03",
+    "main-04",
+    "main-07",
+    "main-08",
+    "main-11",
+    "main-13",
+    "main-15",
+    "main-17",
+    "main-19",
+    "fig-02",
+    "methods-21"
+  ],
+  "PMC8371605": [
+    "abs-01",
+    "main-01",
+    "main-03",
+    "main-04",
+    "main-07",
+    "main-16",
+    "main-18",
+    "main-20",
+    "main-21",
+    "main-23",
+    "fig-01",
+    "methods-19",
+    "methods-06"
+  ],
+  "paired": {
+    "note": "Units reviewed with checklist 2 in both rounds, so round 1 and round 2 are compared on the same text.",
+    "PMC11168933": [
+      "abs-01",
+      "main-01",
+      "main-04",
+      "main-07",
+      "main-11",
+      "main-17",
+      "fig-02",
+      "methods-21"
+    ],
+    "PMC8371605": [
+      "abs-01",
+      "main-01",
+      "main-03",
+      "main-07",
+      "main-18",
+      "main-23",
+      "fig-01",
+      "methods-06"
+    ],
+    "PMC7611074": [
+      "abs-03",
+      "main-02",
+      "main-07",
+      "main-09",
+      "main-16",
+      "main-22",
+      "methods-15",
+      "fig-05"
+    ]
+  }
+}

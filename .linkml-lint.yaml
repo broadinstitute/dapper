@@ -122,5 +122,35 @@ rules:
       - CAQTL
       - MQTL
       - OTHER_QTL
+      # Paper-encoding vocabularies (claims.yaml), in the same style.
+      - METHOD
+      - GREATER_THAN
+      - AT_LEAST
+      - LESS_THAN
+      - AT_MOST
+      - APPROXIMATELY
+      - ASSERTED
+      - SUGGESTED
+      - SPECULATED
+      - REFERENCE
+      - FIGURE
+      - TABLE
+      - SUPPLEMENT
+      - SECTION
+      - EQUATION
+      - STEP
+      - PREMISE
+      - REPORT
+      - APPRAISAL
+      - PROCEDURE
+      - DISPLAY
+      # Structured activity steps (core.yaml).
+      - HAS_INPUT
+      - HAS_OUTPUT
+      - HAS_PARTICIPANT
+      - STRATIFIED_BY
+      - ADJUSTED_FOR
+      - ANALYSIS_THRESHOLD
+      - REPLICATE_COUNT
   canonical_prefixes:
     level: warning

@@ -38,6 +38,7 @@ GITHUB_EXAMPLES = "https://github.com/broadinstitute/dapper/blob/main/examples/"
 
 def build_site() -> None:
     subprocess.run([sys.executable, str(ROOT / "portal" / "build.py"), "--check"], check=True)
+    subprocess.run([sys.executable, str(ROOT / "portal" / "build_paper.py"), "--check"], check=True)
     # Only remove this script's generated Markdown, never the source guides.
     if GENERATED.exists():
         shutil.rmtree(GENERATED)
@@ -85,7 +86,7 @@ def build_site() -> None:
 
     for name in ("files-and-drs.md", "claims.md", "causality.md", "citations.md",
                  "bottom-line-results.md", "ancestry.md", "geneset-authoring.md", "embeddings.md",
-                 "releasing.md"):
+                 "releasing.md", "papers.md", "procedures.md", "locating.md"):
         publish(ROOT / "docs" / "guides" / name, name)
     for name in ("result-collections.md", "croissant.md"):
         publish(ROOT / "docs" / "guides" / name, name,
@@ -119,6 +120,9 @@ def build_site() -> None:
                     {"Genetic ancestry": "guides/ancestry.md"},
                     {"Scientific claims and accounts": "guides/claims.md"},
                     {"Causality": "guides/causality.md"},
+                    {"Encoding a paper": "guides/papers.md"},
+                    {"Describing a procedure": "guides/procedures.md"},
+                    {"Locating records in a PDF": "guides/locating.md"},
                     {"Result collections and value locators": "guides/result-collections.md"},
                     {"Croissant and DAPPER": "guides/croissant.md"},
                     {"Scientific object citations": "guides/citations.md"},
@@ -131,6 +135,7 @@ def build_site() -> None:
 
     # The inspector remains at the existing Pages root, with docs under /model/.
     shutil.copy2(ROOT / "portal" / "index.html", SITE / "index.html")
+    shutil.copy2(ROOT / "portal" / "paper.html", SITE / "paper.html")  # the paper viewer, beside the portal
     (SITE / ".nojekyll").touch()
     write_namespace(generator.schemaview, SITE)
     print("Built model documentation: " + ", ".join(f"{n} {s}" for s, n in counts.items()))

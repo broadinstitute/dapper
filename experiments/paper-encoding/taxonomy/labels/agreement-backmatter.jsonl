@@ -1,0 +1,10 @@
+{"sid": "alphafold/p059/s01", "fn": ["ADMIN"], "strength": "-", "rel": "NONE", "to": [], "xpar": "NONE", "note": ""}
+{"pid": "alphafold/p059", "gist": "names the authors who contributed equally to the work"}
+{"sid": "alphafold/p060/s01", "fn": ["AVAILABILITY"], "strength": "-", "rel": "NONE", "to": [], "xpar": "NONE", "note": "torn with NAVIGATION (and ADMIN as publisher boilerplate): it says where to obtain the supplement itself, not where something is within it"}
+{"pid": "alphafold/p060", "gist": "tells the reader where the online supplementary material can be obtained"}
+{"sid": "alphafold/p064/s01", "fn": ["METHOD", "AVAILABILITY"], "strength": "-", "rel": "NONE", "to": [], "xpar": "RESTATES", "note": "torn on order: main clause says what data was used (METHOD), but the bracket says where to get it and could be the point (AVAILABILITY first)"}
+{"sid": "alphafold/p064/s02", "fn": ["METHOD"], "strength": "-", "rel": "ELABORATES", "to": [1], "xpar": "RESTATES", "note": ""}
+{"sid": "alphafold/p064/s03", "fn": ["METHOD", "AVAILABILITY"], "strength": "-", "rel": "NEXT", "to": [2], "xpar": "RESTATES", "note": "torn on whether a bare URL in brackets earns AVAILABILITY; kept it because it says where the database is obtained, else METHOD alone"}
+{"pid": "alphafold/p064", "gist": "states which public structure databases and versions were used and where to get them"}
+{"sid": "ets2/p091/s01", "fn": ["ADMIN"], "strength": "-", "rel": "NONE", "to": [], "xpar": "NONE", "note": ""}
+{"pid": "ets2/p091", "gist": "names the authors who contributed equally to the work"}

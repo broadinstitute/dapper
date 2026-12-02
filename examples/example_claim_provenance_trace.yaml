@@ -1,35 +1,35 @@
 # Real upstream dig.geneset provenance with illustrative scientific assessments.
 _illustrative:
   - dapper:Activity.7BrKLe-sCkAvnEFRdETJfttL_u-MVYJ9
-  - dapper:Claim.TzNWzGw2cPtTCFox0lV0KhX7WxzEkzLP
-  - dapper:Claim.mF7ZmZrl68Uz6KGFYZSeHlRMyEOQuqBV
-  - dapper:Nanopublication.ASaAaiwJ--cZdCJBC3u4tYrBqb__RsGF
-  - dapper:Nanopublication.Zn4VjDmi0GAXuiGxTX-FusAZAp1PuxDj
-  - dapper:NanopubAssertion.H1Q9QeQYXn9z0rnN4GIzGuWEB9o6WisQ
-  - dapper:NanopubAssertion.S0xAN3PsjtMyAWCtq9U5QfaOIpYbTnhN
+  - dapper:Claim.0MYDAsCbpebmIJUo6HBypQlrKkoa7KtS
+  - dapper:Claim.AQ1yhwuJvb-dwZFcVT_ZJO47P7D2oOMn
+  - dapper:Nanopublication.2YC-tmxX9rl-DbAyZ4EiaBHXqge80qzq
+  - dapper:Nanopublication.UtD7NtUz9SdIt3z-hTrQqqDdxTB9-lnd
+  - dapper:NanopubAssertion.2V2VuURTD_UlvDxI6TTxuZhw2JxLJVrv
+  - dapper:NanopubAssertion.AWrIZ9iZI2IyFmw-tNjvQ3hvjkiYUoZs
   - dapper:NanopubProvenance.Gb5pCGiB2dLVyN_zHoUXNpelHFZynryQ
-  - dapper:NanopubProvenance.5xqEdmT2Qw3_rFFadPF6yYfCvRgGZrHD
+  - dapper:NanopubProvenance.TbQRF8MXOWSrV8HsnPkCgEkYK-mOP75j
   - dapper:NanopubPublicationInfo.6a4hNgtNOBllXBFNOj9sixyn7Afw3qjw
   - dapper:NanopubPublicationInfo.-I-hMLIwXIOIFBF_exGTDdMqIUqVhEYn
   - dapper:NanopubSignature.VflWc_Nf8F2KZNzQf7MGzQUgUuU9c-p8
   - dapper:NanopubSignature.F_sFJ0T_9ynxRvjswYiiLZFYgPMgGlpd
   - dapper:AgenticWorkspace._T8w34F1J1K-OE4-e7bT-_tdqjj8Zb_H
   - dapper:AgenticWorkspace.ZkRMX4AJp5BqBQDoFK0H12bzTXwTRDKU
-  - dapper:Proposition.uzWQ_35VLw9U8Dg5ju9QaRxvzWVb0RyC
-  - dapper:Proposition.IBpwlJ0jCH9yY4mF9BpTY2JNhKS0r-gx
+  - dapper:Proposition.3niYV3faWRDZ9D3jtMm9h4fH2tieZcko
+  - dapper:Proposition.zmMMxhu_w43uTlBoiANl-R-MQGLviU4P
   - dapper:ClaimScore.IjAauu7qrxMQQkFfzRcxi0we289E1fyg
-  - dapper:MechanisticModel.0j_-bpQSDK76xKyu6ueYRKY9cp8q38HA
+  - dapper:MechanisticModel.yLpYWQ34yCc_8-edf-7eeD3Zm7bYnNIv
   - dapper:CausalVariable.oYk5Y3lAr4Q_oOJbmsNkomlndx9C7rg-
   - dapper:CausalVariable.3l6Je4GKCwZFoD82oI7j1D_GWksOSUgJ
   - dapper:CausalVariable.z57B5dvswTnzk2Rwo6qiWGHm16zmVCPH
   - dapper:CausalVariable.CM4654kCDStmmWqOQ6O0GGjPtSumhDJF
-  - dapper:CausalLink.b4TRZU42dG9R3eflQoPs_yd9URQzdESk
-  - dapper:CausalLink.jpbEBRGbfMiYORw9G9TpdJSmilbMB7Qk
-  - dapper:CausalLink.NjGD1tSq0xz1YjM8Vq1MN5mGbrnPXigy
+  - dapper:CausalLink.fDXjHmxonMg3nL60ZjZlyVWAfNwFDeES
+  - dapper:CausalLink.0lKH0ZMHL6MSSoFxPFArMPM_l6dnnxLF
+  - dapper:CausalLink.ZQLlwNxrxR_K60I_sx5EjQPh_lCQwsoV
   - dapper:Activity.Z3Y4RUvk1X9_QE9m3lKAtjadRIB8qwwf
-  - dapper:EvidenceItem.iXafQ-0Yjjqm6bvPZnBBe1f724zNNafF
-  - dapper:ScientificAccount.TP26SivlMom-V6TAeKO1Otvp82fht5QJ
-  - dapper:Question.F8aLp94gR_SDgAfTlitASsRZsPWVBIx8
+  - dapper:EvidenceItem.oGniNiYIB2tJG-t0DVlDSVq6Dktga9dV
+  - dapper:ScientificAccount.9K4U-XpHKqpV03uIJYBExp40bUdvuboR
+  - dapper:Question.9DxRTrKvvZka4QbAwPfYHiWdopSCPtOt
 c2m2_files:
   - id: dapper:C2M2File.zmm9HPij4ShMcqSp9FKSQJpjoZwnhPS7
     name: gene_attribute_matrix.txt.gz
@@ -149,10 +149,10 @@ agentic_workspaces:
     last_run: '2026-08-04T20:00:00Z'
     regeneration_prompt: "Re-run the REVEAL enrichment for Dent disease. Load gene set dapper:GeneSetCollection.vvsPZPAngtszG8nlTsPoqLiDoJ08Yvne (HuBMAP ASCT+B augmented marker library, model HZ2, human/hg38) from its C2M2 provenance. Test each named marker set for over-representation among genes implicated in Dent disease (MONDO:0015612) using Fisher's exact test with Benjamini-Hochberg FDR at 0.05. Report every set reaching significance with its odds ratio, raw and adjusted p-values, and overlapping genes. Emit the result as a DAPPER Claim assessing a Proposition about enrichment, preserve each metric in a typed ClaimScore, and record this run as a new Activity — do not overwrite the existing one."
 nanopublications:
-  - id: dapper:Nanopublication.ASaAaiwJ--cZdCJBC3u4tYrBqb__RsGF
+  - id: dapper:Nanopublication.2YC-tmxX9rl-DbAyZ4EiaBHXqge80qzq
     name: 'Claim: HuBMAP proximal tubule markers are enriched among Dent disease genes'
     label: PT marker enrichment in Dent disease
-    has_assertion: dapper:NanopubAssertion.H1Q9QeQYXn9z0rnN4GIzGuWEB9o6WisQ
+    has_assertion: dapper:NanopubAssertion.2V2VuURTD_UlvDxI6TTxuZhw2JxLJVrv
     has_provenance: dapper:NanopubProvenance.Gb5pCGiB2dLVyN_zHoUXNpelHFZynryQ
     has_publication_info: dapper:NanopubPublicationInfo.6a4hNgtNOBllXBFNOj9sixyn7Afw3qjw
     nanopub_type:
@@ -163,11 +163,11 @@ nanopublications:
     nanopub_license: https://creativecommons.org/licenses/by/4.0/
     was_created_at: https://nanodash.knowledgepixels.com/
     has_signature_element: dapper:NanopubSignature.VflWc_Nf8F2KZNzQf7MGzQUgUuU9c-p8
-  - id: dapper:Nanopublication.Zn4VjDmi0GAXuiGxTX-FusAZAp1PuxDj
+  - id: dapper:Nanopublication.UtD7NtUz9SdIt3z-hTrQqqDdxTB9-lnd
     name: 'Biological claim: CLCN5 loss of function causes Dent disease via proximal tubule dysfunction'
     label: CLCN5 LOF -> PT dysfunction -> Dent disease
-    has_assertion: dapper:NanopubAssertion.S0xAN3PsjtMyAWCtq9U5QfaOIpYbTnhN
-    has_provenance: dapper:NanopubProvenance.5xqEdmT2Qw3_rFFadPF6yYfCvRgGZrHD
+    has_assertion: dapper:NanopubAssertion.AWrIZ9iZI2IyFmw-tNjvQ3hvjkiYUoZs
+    has_provenance: dapper:NanopubProvenance.TbQRF8MXOWSrV8HsnPkCgEkYK-mOP75j
     has_publication_info: dapper:NanopubPublicationInfo.-I-hMLIwXIOIFBF_exGTDdMqIUqVhEYn
     has_signature_element: dapper:NanopubSignature.F_sFJ0T_9ynxRvjswYiiLZFYgPMgGlpd
     nanopub_type:
@@ -177,53 +177,53 @@ nanopublications:
       - orcid:0000-0002-1825-0097
     nanopub_license: https://creativecommons.org/licenses/by/4.0/
 nanopub_assertions:
-  - id: dapper:NanopubAssertion.H1Q9QeQYXn9z0rnN4GIzGuWEB9o6WisQ
+  - id: dapper:NanopubAssertion.2V2VuURTD_UlvDxI6TTxuZhw2JxLJVrv
     name: "Assertion — the claim being made"
-    asserts: dapper:Claim.TzNWzGw2cPtTCFox0lV0KhX7WxzEkzLP
+    asserts: dapper:Claim.0MYDAsCbpebmIJUo6HBypQlrKkoa7KtS
     as_sentence: The HuBMAP ASCT+B marker gene set for epithelial cells of the proximal tubule is enriched among genes implicated in Dent disease.
-  - id: dapper:NanopubAssertion.S0xAN3PsjtMyAWCtq9U5QfaOIpYbTnhN
+  - id: dapper:NanopubAssertion.AWrIZ9iZI2IyFmw-tNjvQ3hvjkiYUoZs
     name: "Assertion — the claim being made"
-    asserts: dapper:Claim.mF7ZmZrl68Uz6KGFYZSeHlRMyEOQuqBV
+    asserts: dapper:Claim.AQ1yhwuJvb-dwZFcVT_ZJO47P7D2oOMn
     as_sentence: Loss-of-function variants in CLCN5 impair endosomal acidification in proximal tubule epithelial cells, causing the proximal tubule dysfunction that manifests as Dent disease.
 nanopub_provenances:
   - id: dapper:NanopubProvenance.Gb5pCGiB2dLVyN_zHoUXNpelHFZynryQ
     name: "Provenance — where the claim came from"
-    provenance_of: dapper:NanopubAssertion.H1Q9QeQYXn9z0rnN4GIzGuWEB9o6WisQ
+    provenance_of: dapper:NanopubAssertion.2V2VuURTD_UlvDxI6TTxuZhw2JxLJVrv
     was_attributed_to:
       - orcid:0000-0002-1825-0097
     generated_by_activity: dapper:Activity.7BrKLe-sCkAvnEFRdETJfttL_u-MVYJ9
     derived_from:
       - dapper:GeneSetCollection.vvsPZPAngtszG8nlTsPoqLiDoJ08Yvne
       - dapper:C2M2File.lrxz_mf5zFwFtA16CBJZBjS2khG6ol5I
-  - id: dapper:NanopubProvenance.5xqEdmT2Qw3_rFFadPF6yYfCvRgGZrHD
+  - id: dapper:NanopubProvenance.TbQRF8MXOWSrV8HsnPkCgEkYK-mOP75j
     name: "Provenance — where the claim came from"
-    provenance_of: dapper:NanopubAssertion.S0xAN3PsjtMyAWCtq9U5QfaOIpYbTnhN
+    provenance_of: dapper:NanopubAssertion.AWrIZ9iZI2IyFmw-tNjvQ3hvjkiYUoZs
     was_attributed_to:
       - orcid:0000-0002-1825-0097
     derived_from:
-      - dapper:Nanopublication.ASaAaiwJ--cZdCJBC3u4tYrBqb__RsGF
+      - dapper:Nanopublication.2YC-tmxX9rl-DbAyZ4EiaBHXqge80qzq
       - PMID:25773607
     generated_by_activity: dapper:Activity.Z3Y4RUvk1X9_QE9m3lKAtjadRIB8qwwf
 nanopub_publication_infos:
   - id: dapper:NanopubPublicationInfo.6a4hNgtNOBllXBFNOj9sixyn7Afw3qjw
     name: "Publication info — the PT marker enrichment claim"
-    pubinfo_of: dapper:Nanopublication.ASaAaiwJ--cZdCJBC3u4tYrBqb__RsGF
+    pubinfo_of: dapper:Nanopublication.2YC-tmxX9rl-DbAyZ4EiaBHXqge80qzq
   - id: dapper:NanopubPublicationInfo.-I-hMLIwXIOIFBF_exGTDdMqIUqVhEYn
     name: "Publication info — the CLCN5 mechanism hypothesis"
-    pubinfo_of: dapper:Nanopublication.Zn4VjDmi0GAXuiGxTX-FusAZAp1PuxDj
+    pubinfo_of: dapper:Nanopublication.UtD7NtUz9SdIt3z-hTrQqqDdxTB9-lnd
 nanopub_signatures:
   - id: dapper:NanopubSignature.VflWc_Nf8F2KZNzQf7MGzQUgUuU9c-p8
     name: "Signature — seals the PT marker enrichment claim"
     has_algorithm: RSA
     has_signature: <rsa-signature-over-reveal-hubmap-pt-dent-enrichment>
     signed_by: orcid:0000-0002-1825-0097
-    has_signature_target: dapper:Nanopublication.ASaAaiwJ--cZdCJBC3u4tYrBqb__RsGF
+    has_signature_target: dapper:Nanopublication.2YC-tmxX9rl-DbAyZ4EiaBHXqge80qzq
   - id: dapper:NanopubSignature.F_sFJ0T_9ynxRvjswYiiLZFYgPMgGlpd
     name: "Signature — seals the CLCN5 mechanism hypothesis"
     has_algorithm: RSA
     has_signature: <rsa-signature-over-clcn5-pt-dysfunction-dent>
     signed_by: orcid:0000-0002-1825-0097
-    has_signature_target: dapper:Nanopublication.Zn4VjDmi0GAXuiGxTX-FusAZAp1PuxDj
+    has_signature_target: dapper:Nanopublication.UtD7NtUz9SdIt3z-hTrQqqDdxTB9-lnd
 used_edges:
   - subject: dapper:Activity.PuCB8r1euohreUOudVf2p8-7TFPipARo
     predicate: prov:used
@@ -243,7 +243,7 @@ used_edges:
     edge_role: data_input
   - subject: dapper:Activity.Z3Y4RUvk1X9_QE9m3lKAtjadRIB8qwwf
     predicate: prov:used
-    object: dapper:Claim.TzNWzGw2cPtTCFox0lV0KhX7WxzEkzLP
+    object: dapper:Claim.0MYDAsCbpebmIJUo6HBypQlrKkoa7KtS
 was_generated_by_edges:
   - subject: dapper:C2M2File.Ar46DjfZNYvNDdrp9ayp6amQ1swHCClu
     predicate: prov:wasGeneratedBy
@@ -269,7 +269,7 @@ was_generated_by_edges:
   - subject: dapper:GeneSetCollection.vvsPZPAngtszG8nlTsPoqLiDoJ08Yvne
     predicate: prov:wasGeneratedBy
     object: dapper:Activity.SK8ZeM7KahCpHb0TkoCrRt9c-aBOXgYP
-  - subject: dapper:Claim.TzNWzGw2cPtTCFox0lV0KhX7WxzEkzLP
+  - subject: dapper:Claim.0MYDAsCbpebmIJUo6HBypQlrKkoa7KtS
     predicate: prov:wasGeneratedBy
     object: dapper:Activity.7BrKLe-sCkAvnEFRdETJfttL_u-MVYJ9
 has_agentic_workspace_edges:
@@ -283,25 +283,25 @@ has_agentic_workspace_edges:
     predicate: dapper:hasAgenticWorkspace
     object: dapper:AgenticWorkspace.ZkRMX4AJp5BqBQDoFK0H12bzTXwTRDKU
 asserted_in_edges:
-  - subject: dapper:Claim.TzNWzGw2cPtTCFox0lV0KhX7WxzEkzLP
+  - subject: dapper:Claim.0MYDAsCbpebmIJUo6HBypQlrKkoa7KtS
     predicate: hycl:claims
-    object: dapper:Nanopublication.ASaAaiwJ--cZdCJBC3u4tYrBqb__RsGF
+    object: dapper:Nanopublication.2YC-tmxX9rl-DbAyZ4EiaBHXqge80qzq
 has_assertion_edges:
-  - subject: dapper:Nanopublication.ASaAaiwJ--cZdCJBC3u4tYrBqb__RsGF
+  - subject: dapper:Nanopublication.2YC-tmxX9rl-DbAyZ4EiaBHXqge80qzq
     predicate: np:hasAssertion
-    object: dapper:NanopubAssertion.H1Q9QeQYXn9z0rnN4GIzGuWEB9o6WisQ
-  - subject: dapper:Nanopublication.Zn4VjDmi0GAXuiGxTX-FusAZAp1PuxDj
+    object: dapper:NanopubAssertion.2V2VuURTD_UlvDxI6TTxuZhw2JxLJVrv
+  - subject: dapper:Nanopublication.UtD7NtUz9SdIt3z-hTrQqqDdxTB9-lnd
     predicate: np:hasAssertion
-    object: dapper:NanopubAssertion.S0xAN3PsjtMyAWCtq9U5QfaOIpYbTnhN
+    object: dapper:NanopubAssertion.AWrIZ9iZI2IyFmw-tNjvQ3hvjkiYUoZs
 has_provenance_edges:
-  - subject: dapper:Nanopublication.ASaAaiwJ--cZdCJBC3u4tYrBqb__RsGF
+  - subject: dapper:Nanopublication.2YC-tmxX9rl-DbAyZ4EiaBHXqge80qzq
     predicate: np:hasProvenance
     object: dapper:NanopubProvenance.Gb5pCGiB2dLVyN_zHoUXNpelHFZynryQ
-  - subject: dapper:Nanopublication.Zn4VjDmi0GAXuiGxTX-FusAZAp1PuxDj
+  - subject: dapper:Nanopublication.UtD7NtUz9SdIt3z-hTrQqqDdxTB9-lnd
     predicate: np:hasProvenance
-    object: dapper:NanopubProvenance.5xqEdmT2Qw3_rFFadPF6yYfCvRgGZrHD
+    object: dapper:NanopubProvenance.TbQRF8MXOWSrV8HsnPkCgEkYK-mOP75j
 claims:
-  - id: dapper:Claim.TzNWzGw2cPtTCFox0lV0KhX7WxzEkzLP
+  - id: dapper:Claim.0MYDAsCbpebmIJUo6HBypQlrKkoa7KtS
     name: Proximal tubule marker genes are enriched among Dent disease genes
     status: proposed
     was_generated_by: dapper:Activity.7BrKLe-sCkAvnEFRdETJfttL_u-MVYJ9
@@ -310,37 +310,37 @@ claims:
     access_level: public
     has_license: https://creativecommons.org/licenses/by/4.0/
     asserted_in:
-      - dapper:Nanopublication.ASaAaiwJ--cZdCJBC3u4tYrBqb__RsGF
-    proposition: dapper:Proposition.uzWQ_35VLw9U8Dg5ju9QaRxvzWVb0RyC
+      - dapper:Nanopublication.2YC-tmxX9rl-DbAyZ4EiaBHXqge80qzq
+    proposition: dapper:Proposition.3niYV3faWRDZ9D3jtMm9h4fH2tieZcko
     was_attributed_to:
       - orcid:0000-0002-1825-0097
     has_score:
       - dapper:ClaimScore.IjAauu7qrxMQQkFfzRcxi0we289E1fyg
     statement: 'Illustrative enrichment assessment: The HuBMAP ASCT+B marker gene set for epithelial cells of the proximal tubule is enriched among genes implicated in Dent disease.'
-  - id: dapper:Claim.mF7ZmZrl68Uz6KGFYZSeHlRMyEOQuqBV
+  - id: dapper:Claim.AQ1yhwuJvb-dwZFcVT_ZJO47P7D2oOMn
     name: CLCN5 loss of function causes Dent disease via proximal tubule dysfunction
     status: canonical
     access_level: public
     asserted_in:
-      - dapper:Nanopublication.Zn4VjDmi0GAXuiGxTX-FusAZAp1PuxDj
-    proposition: dapper:Proposition.IBpwlJ0jCH9yY4mF9BpTY2JNhKS0r-gx
+      - dapper:Nanopublication.UtD7NtUz9SdIt3z-hTrQqqDdxTB9-lnd
+    proposition: dapper:Proposition.zmMMxhu_w43uTlBoiANl-R-MQGLviU4P
     was_attributed_to: &id001
       - orcid:0000-0002-1825-0097
     was_generated_by: dapper:Activity.Z3Y4RUvk1X9_QE9m3lKAtjadRIB8qwwf
     has_evidence:
-      - dapper:EvidenceItem.iXafQ-0Yjjqm6bvPZnBBe1f724zNNafF
+      - dapper:EvidenceItem.oGniNiYIB2tJG-t0DVlDSVq6Dktga9dV
     statement: 'Illustrative curated biological assessment: Loss-of-function variants in CLCN5 impair endosomal acidification in proximal tubule epithelial cells, causing the proximal tubule dysfunction that manifests as Dent disease.'
 propositions:
-  - id: dapper:Proposition.uzWQ_35VLw9U8Dg5ju9QaRxvzWVb0RyC
+  - id: dapper:Proposition.3niYV3faWRDZ9D3jtMm9h4fH2tieZcko
     name: Proximal tubule marker genes are enriched among Dent disease genes
     statement: The HuBMAP ASCT+B marker gene set for epithelial cells of the proximal tubule is enriched among genes implicated in Dent disease.
     proposition_kind: RESULT
-  - id: dapper:Proposition.IBpwlJ0jCH9yY4mF9BpTY2JNhKS0r-gx
+  - id: dapper:Proposition.zmMMxhu_w43uTlBoiANl-R-MQGLviU4P
     name: CLCN5 loss of function causes Dent disease via proximal tubule dysfunction
     statement: Loss-of-function variants in CLCN5 impair endosomal acidification in proximal tubule epithelial cells, causing the proximal tubule dysfunction that manifests as Dent disease.
     relation_kind: CAUSATION
     proposition_kind: BIOLOGICAL_INTERPRETATION
-    explanatory_model: dapper:MechanisticModel.0j_-bpQSDK76xKyu6ueYRKY9cp8q38HA
+    explanatory_model: dapper:MechanisticModel.yLpYWQ34yCc_8-edf-7eeD3Zm7bYnNIv
 claim_scores:
   - id: dapper:ClaimScore.IjAauu7qrxMQQkFfzRcxi0we289E1fyg
     score_kind: PROBABILITY
@@ -354,7 +354,7 @@ claim_scores:
 # related by definition. The link from the graph to the disease is the
 # proposition's statement and the model's scope.
 mechanistic_models:
-  - id: dapper:MechanisticModel.0j_-bpQSDK76xKyu6ueYRKY9cp8q38HA
+  - id: dapper:MechanisticModel.yLpYWQ34yCc_8-edf-7eeD3Zm7bYnNIv
     name: CLCN5 activity -> endosomal acidification -> PT reabsorption -> LMW proteinuria
     description: Loss-of-function variants in CLCN5 impair endosomal acidification in proximal tubule epithelial cells, causing the proximal tubule dysfunction that manifests as Dent disease.
     scope: Proximal tubule epithelial cells (CL:0002306) in Dent disease (MONDO:0015612).
@@ -364,13 +364,13 @@ mechanistic_models:
       - dapper:CausalVariable.z57B5dvswTnzk2Rwo6qiWGHm16zmVCPH
       - dapper:CausalVariable.CM4654kCDStmmWqOQ6O0GGjPtSumhDJF
     links:
-      - link: dapper:CausalLink.b4TRZU42dG9R3eflQoPs_yd9URQzdESk
+      - link: dapper:CausalLink.fDXjHmxonMg3nL60ZjZlyVWAfNwFDeES
         link_type: DIRECT
-      - link: dapper:CausalLink.jpbEBRGbfMiYORw9G9TpdJSmilbMB7Qk
+      - link: dapper:CausalLink.0lKH0ZMHL6MSSoFxPFArMPM_l6dnnxLF
         link_type: INDIRECT_KNOWN_INTERMEDIATES
         intermediates:
           - endocytic receptor (megalin/cubilin) recycling to the apical membrane
-      - link: dapper:CausalLink.NjGD1tSq0xz1YjM8Vq1MN5mGbrnPXigy
+      - link: dapper:CausalLink.ZQLlwNxrxR_K60I_sx5EjQPh_lCQwsoV
         link_type: DIRECT
 causal_variables:
   - id: dapper:CausalVariable.oYk5Y3lAr4Q_oOJbmsNkomlndx9C7rg-
@@ -393,7 +393,7 @@ causal_variables:
     entity: HP:0003126
     aspect: PRESENCE
 causal_links:
-  - id: dapper:CausalLink.b4TRZU42dG9R3eflQoPs_yd9URQzdESk
+  - id: dapper:CausalLink.fDXjHmxonMg3nL60ZjZlyVWAfNwFDeES
     name: CLCN5 activity increases endosomal acidification
     statement: In proximal tubule epithelial cells, CLCN5 activity increases endosomal lumen acidification.
     relation_kind: CAUSATION
@@ -402,7 +402,7 @@ causal_links:
     effect: dapper:CausalVariable.3l6Je4GKCwZFoD82oI7j1D_GWksOSUgJ
     causal_relation: CONTRIBUTES_TO
     effect_direction: INCREASES
-  - id: dapper:CausalLink.jpbEBRGbfMiYORw9G9TpdJSmilbMB7Qk
+  - id: dapper:CausalLink.0lKH0ZMHL6MSSoFxPFArMPM_l6dnnxLF
     name: Endosomal acidification increases PT protein reabsorption
     statement: In proximal tubule epithelial cells, endosomal acidification increases reabsorption of filtered low-molecular-weight proteins.
     relation_kind: CAUSATION
@@ -411,7 +411,7 @@ causal_links:
     effect: dapper:CausalVariable.z57B5dvswTnzk2Rwo6qiWGHm16zmVCPH
     causal_relation: ENABLES
     effect_direction: INCREASES
-  - id: dapper:CausalLink.NjGD1tSq0xz1YjM8Vq1MN5mGbrnPXigy
+  - id: dapper:CausalLink.ZQLlwNxrxR_K60I_sx5EjQPh_lCQwsoV
     name: PT protein reabsorption decreases LMW proteinuria
     statement: Proximal tubule reabsorption of filtered low-molecular-weight proteins decreases low-molecular-weight proteinuria.
     relation_kind: CAUSATION
@@ -421,13 +421,13 @@ causal_links:
     causal_relation: CAUSES
     effect_direction: DECREASES
 evidence_items:
-  - id: dapper:EvidenceItem.iXafQ-0Yjjqm6bvPZnBBe1f724zNNafF
+  - id: dapper:EvidenceItem.oGniNiYIB2tJG-t0DVlDSVq6Dktga9dV
     source_claims:
-      - dapper:Claim.TzNWzGw2cPtTCFox0lV0KhX7WxzEkzLP
-    target_proposition: dapper:Proposition.IBpwlJ0jCH9yY4mF9BpTY2JNhKS0r-gx
+      - dapper:Claim.0MYDAsCbpebmIJUo6HBypQlrKkoa7KtS
+    target_proposition: dapper:Proposition.zmMMxhu_w43uTlBoiANl-R-MQGLviU4P
     direction: SUPPORTS
     evidence_design: OBSERVATIONAL
-    from_nanopub: dapper:Nanopublication.ASaAaiwJ--cZdCJBC3u4tYrBqb__RsGF
+    from_nanopub: dapper:Nanopublication.2YC-tmxX9rl-DbAyZ4EiaBHXqge80qzq
     context: Illustrative interpretation of cell-type enrichment under the proposed proximal-tubule mechanism.
     assumptions:
       - Cell-type marker enrichment is relevant to the affected tissue; it does not alone establish the specific causal mechanism.
@@ -435,22 +435,23 @@ evidence_items:
     was_attributed_to: *id001
     was_generated_by: dapper:Activity.Z3Y4RUvk1X9_QE9m3lKAtjadRIB8qwwf
 scientific_accounts:
-  - id: dapper:ScientificAccount.TP26SivlMom-V6TAeKO1Otvp82fht5QJ
+  - id: dapper:ScientificAccount.9K4U-XpHKqpV03uIJYBExp40bUdvuboR
     name: Illustrative account of proximal-tubule involvement
+    account_kind: REPORT
     framing:
-      - dapper:Question.F8aLp94gR_SDgAfTlitASsRZsPWVBIx8
-      - dapper:Hypothesis.LiHxliQuAnu4MSEF7fMswR4yZOUJ4Uyh
+      - dapper:Question.9DxRTrKvvZka4QbAwPfYHiWdopSCPtOt
+      - dapper:Hypothesis.6KNzvMmxsuQmpKxPUHEVvxoet4djNp2P
     context: This graph combines real gene-set file provenance with illustrative enrichment and mechanistic assessments. The claims and nanopublications are illustrative, not published scientific claims.
     component_claims:
-      - dapper:Claim.TzNWzGw2cPtTCFox0lV0KhX7WxzEkzLP
-      - dapper:Claim.mF7ZmZrl68Uz6KGFYZSeHlRMyEOQuqBV
+      - dapper:Claim.0MYDAsCbpebmIJUo6HBypQlrKkoa7KtS
+      - dapper:Claim.AQ1yhwuJvb-dwZFcVT_ZJO47P7D2oOMn
     conclusion_claims:
-      - dapper:Claim.mF7ZmZrl68Uz6KGFYZSeHlRMyEOQuqBV
+      - dapper:Claim.AQ1yhwuJvb-dwZFcVT_ZJO47P7D2oOMn
     was_generated_by: dapper:Activity.Z3Y4RUvk1X9_QE9m3lKAtjadRIB8qwwf
     was_attributed_to:
       - orcid:0000-0002-1825-0097
 questions:
-  - id: dapper:Question.F8aLp94gR_SDgAfTlitASsRZsPWVBIx8
+  - id: dapper:Question.9DxRTrKvvZka4QbAwPfYHiWdopSCPtOt
     name: Inquiry motivating the account
     text: What evidence bears on proximal-tubule involvement in the proposed disease mechanism?
 gene_set_collections:
@@ -463,5 +464,5 @@ gene_set_collections:
     genome_build: hg38
     has_gmt_file: dapper:C2M2File.o3nliLvFvGExup49WZvoQbmupUnztc5e
 hypotheses:
-  - id: dapper:Hypothesis.LiHxliQuAnu4MSEF7fMswR4yZOUJ4Uyh
-    proposition: dapper:Proposition.IBpwlJ0jCH9yY4mF9BpTY2JNhKS0r-gx
+  - id: dapper:Hypothesis.6KNzvMmxsuQmpKxPUHEVvxoet4djNp2P
+    proposition: dapper:Proposition.zmMMxhu_w43uTlBoiANl-R-MQGLviU4P

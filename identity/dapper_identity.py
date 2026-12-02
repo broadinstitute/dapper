@@ -124,6 +124,7 @@ DOC_GROUPS = {
     "evidence_items": "EvidenceItem",
     "value_locators": "ValueLocator",
     "result_collections": "ResultCollection",
+    "account_collections": "AccountCollection",
     "nanopublications": "Nanopublication",
     "nanopub_assertions": "NanopubAssertion",
     "nanopub_provenances": "NanopubProvenance",

@@ -1,0 +1,76 @@
+activities:
+  - id: urn:draft:act-statistical-analysis
+    name: Statistical Analysis
+    steps:
+      # 1. Patient numbers are depicted in a flowchart.
+      - technique: OBI:0200111                                   # data visualization
+        participants:
+          - {participation: HAS_INPUT, entity_label: patient numbers}
+          - {participation: HAS_OUTPUT, entity_label: flowchart}
+      # 2. Kaplan-Meier failure function, by age group and sex.
+      - technique: OBI:0200088                                   # Kaplan Meier
+        participants:
+          - {participation: HAS_OUTPUT, entity_label: Kaplan-Meier failure function}
+        attributes:
+          - {setting: STRATIFIED_BY, value_label: age group}
+          - {setting: STRATIFIED_BY, has_qualitative_value: PATO:0000047}   # biological sex
+      # 3. One Cox model per potential risk factor, age/sex adjusted.
+      - technique: OBI:0200195                                   # proportional hazards model estimation
+        participants:
+          - {participation: HAS_INPUT, entity_label: potential risk factor}
+          - {participation: HAS_INPUT, entity_label: days in study}
+        attributes:
+          - {setting: STRATIFIED_BY, value_label: geographic area (STP)}
+          - {setting: ADJUSTED_FOR, has_qualitative_value: PATO:0000047}    # biological sex
+          - {setting: ADJUSTED_FOR, has_qualitative_value: PATO:0000011}    # age
+      # 4. Test for a zero slope in the scaled Schoenfeld residuals.
+      - technique: OBI:0000673                                   # statistical hypothesis test
+        participants:
+          - {participation: HAS_INPUT, entity_label: scaled Schoenfeld residuals}
+      # 5. Single multivariable Cox model with all potential risk factors.
+      - technique: OBI:0200195                                   # proportional hazards model estimation
+        participants:
+          - {participation: HAS_INPUT, entity: PATO:0000011}      # age
+          - {participation: HAS_INPUT, entity: PATO:0000047}      # biological sex
+          - {participation: HAS_INPUT, entity: EFO:0004340}       # body mass index
+          - {participation: HAS_INPUT, entity: EFO:0004318}       # smoking behavior
+          - {participation: HAS_INPUT, entity_label: index of multiple deprivation quintile}
+          - {participation: HAS_INPUT, entity: urn:method:covariates}       # comorbidities listed above
+        attributes:
+          - {setting: STRATIFIED_BY, value_label: STP}
+      # 6. Hazard ratios reported with 95% confidence intervals.
+      - technique: STATO:0000175                                 # confidence interval calculation
+        participants:
+          - {participation: HAS_INPUT, entity: STATO:0000677}     # hazard ratio
+          - {participation: HAS_OUTPUT, entity: STATO:0000231}    # 95% confidence interval
+      # 7. Models refitted with age group as a categorical variable.
+      - technique: OBI:0200195                                   # proportional hazards model estimation
+        participants:
+          - {participation: HAS_INPUT, entity_label: age group}
+          - {participation: HAS_OUTPUT, entity: STATO:0000677}    # hazard ratio
+scientific_accounts:
+  - id: urn:draft:account-statistical-analysis
+    account_kind: PROCEDURE
+    describes: [urn:draft:act-statistical-analysis]
+step_pointers:
+  - target: urn:draft:act-statistical-analysis
+    locator: "1"
+    exact_text: "Patient numbers are depicted in a flowchart."
+  - target: urn:draft:act-statistical-analysis
+    locator: "2"
+    exact_text: "The Kaplan-Meier failure function was estimated by age group and sex."
+  - target: urn:draft:act-statistical-analysis
+    locator: "3"
+    exact_text: "For each potential risk factor, a Cox proportional hazards model was fitted, with days in study as the timescale, stratified by geographic area (STP), and adjusted for sex and age modelled using restricted cubic splines."
+  - target: urn:draft:act-statistical-analysis
+    locator: "4"
+    exact_text: "Violations of the proportional hazards assumption were explored by testing for a zero slope in the scaled Schoenfeld residuals."
+  - target: urn:draft:act-statistical-analysis
+    locator: "5"
+    exact_text: "All potential risk factors, including age (again modelled as a spline), sex, BMI, smoking, index of multiple deprivation quintile, and comorbidities listed above were then included in a single multivariable Cox proportional hazards model, stratified by STP."
+  - target: urn:draft:act-statistical-analysis
+    locator: "6"
+    exact_text: "Hazard ratios from the age/sex adjusted and fully adjusted models are reported with 95% confidence intervals."
+  - target: urn:draft:act-statistical-analysis
+    locator: "7"
+    exact_text: "Models were also refitted with age group fitted as a categorical variable in order to obtain hazard ratios by age group."

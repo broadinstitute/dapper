@@ -75,6 +75,11 @@ load your own DAPPER YAML.
 The [citation guide](guides/citations.md) covers exact object references,
 paragraph spans, and the separate versioned citation metadata contract.
 
+[Encoding a paper](guides/papers.md) covers recording a published paper
+paragraph by paragraph as an account collection: reported quantities,
+assertion strength, pointers to figures and references, and how another
+account cites the result.
+
 [Result collections](guides/result-collections.md) version a method's results
 together with the templates that turn them into claims. Value locators pin the
 exact bytes behind each number. [Croissant and DAPPER](guides/croissant.md)

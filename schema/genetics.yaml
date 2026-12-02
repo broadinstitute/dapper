@@ -184,28 +184,8 @@ classes:
       effect_scale:
         required: true
     attributes:
-      standard_error:
-        is_a: literal
-        mixins: [hashable]
-        range: float
-        minimum_value: 0
-        slot_uri: dapper:standard_error
-        description: Standard error of the estimate, on the same scale.
-      p_value:
-        is_a: literal
-        mixins: [hashable]
-        range: float
-        minimum_value: 0
-        maximum_value: 1
-        slot_uri: dapper:p_value
-        description: The reported p-value.
-      sample_size:
-        is_a: literal
-        mixins: [hashable]
-        range: integer
-        minimum_value: 1
-        slot_uri: dapper:sample_size
-        description: Number of individuals (or samples) in the analysis.
+      # standard_error, p_value and sample_size are ClaimScore's (claims.yaml):
+      # any reported value can carry them, not only a genetic estimate.
       effect_allele_frequency:
         is_a: literal
         mixins: [hashable]

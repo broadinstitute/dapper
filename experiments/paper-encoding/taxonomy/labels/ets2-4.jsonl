@@ -1,0 +1,170 @@
+{"pid": "ets2/p035", "gist": "Argues for multi-cytokine blockade, concedes MEK toxicity, proposes safer ways to target ETS2"}
+{"sid": "ets2/p035/s01", "fn": ["BACKGROUND"], "strength": "A", "rel": "NONE", "to": [], "xpar": "NONE", "note": "second clause is hedged ('suggests... may'); scored on the flatly stated main clause"}
+{"sid": "ets2/p035/s02", "fn": ["INTERPRETATION"], "strength": "A", "rel": "RESPONDS_TO", "to": [1], "xpar": "USES", "note": "torn with RESULT; no data in the sentence, so treated as a general finding"}
+{"sid": "ets2/p035/s03", "fn": ["LIMITATION"], "strength": "P", "rel": "CONTRASTS", "to": [2], "xpar": "NONE", "note": "torn with BACKGROUND: the side-effects are known and referenced, but it is a caveat on this work's proposed drug"}
+{"sid": "ets2/p035/s04", "fn": ["OUTLOOK"], "strength": "P", "rel": "RESPONDS_TO", "to": [3], "xpar": "NONE", "note": ""}
+{"pid": "ets2/p036", "gist": "Sums up the paper's two main claims and the wider opportunity they show"}
+{"sid": "ets2/p036/s01", "fn": ["INTERPRETATION"], "strength": "A", "rel": "NONE", "to": [], "xpar": "RESTATES", "note": ""}
+{"sid": "ets2/p036/s02", "fn": ["INTERPRETATION"], "strength": "A", "rel": "NEXT", "to": [1], "xpar": "RESTATES", "note": ""}
+{"sid": "ets2/p036/s03", "fn": ["OUTLOOK"], "strength": "A", "rel": "CONCLUDES", "to": [1, 2], "xpar": "NONE", "note": "torn with INTERPRETATION; 'highlights the opportunity' reads as what the work makes possible"}
+{"pid": "ets2/p037", "gist": "Describes the fine-mapping and co-localization analyses of GWAS and eQTL statistics"}
+{"sid": "ets2/p037/s01", "fn": ["METHOD"], "strength": "-", "rel": "NONE", "to": [], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p037/s02", "fn": ["METHOD"], "strength": "-", "rel": "ELABORATES", "to": [1], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p037/s03", "fn": ["METHOD", "RESULT"], "strength": "-", "rel": "ELABORATES", "to": [1], "xpar": "NONE", "note": "second clause ('did not affect any candidate SNP') is a small result inside a procedure"}
+{"sid": "ets2/p037/s04", "fn": ["METHOD"], "strength": "-", "rel": "NEXT", "to": [1], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p037/s05", "fn": ["METHOD", "AIM"], "strength": "-", "rel": "NEXT", "to": [4], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p037/s06", "fn": ["METHOD"], "strength": "-", "rel": "ELABORATES", "to": [5], "xpar": "NONE", "note": ""}
+{"pid": "ets2/p038", "gist": "States the source and processing of public histone ChIP-seq data"}
+{"sid": "ets2/p038/s01", "fn": ["METHOD"], "strength": "-", "rel": "NONE", "to": [], "xpar": "NONE", "note": "torn with AVAILABILITY; the accession names data used, not data deposited"}
+{"pid": "ets2/p039", "gist": "States the source of promoter-capture Hi-C data and what was extracted"}
+{"sid": "ets2/p039/s01", "fn": ["METHOD"], "strength": "-", "rel": "NONE", "to": [], "xpar": "NONE", "note": ""}
+{"pid": "ets2/p040", "gist": "Describes donor cells, monocyte isolation and the two macrophage differentiation protocols"}
+{"sid": "ets2/p040/s01", "fn": ["METHOD"], "strength": "-", "rel": "NONE", "to": [], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p040/s02", "fn": ["METHOD"], "strength": "-", "rel": "NEXT", "to": [1], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p040/s03", "fn": ["METHOD"], "strength": "-", "rel": "NEXT", "to": [2], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p040/s04", "fn": ["METHOD"], "strength": "-", "rel": "ELABORATES", "to": [3], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p040/s05", "fn": ["METHOD"], "strength": "-", "rel": "NEXT", "to": [3], "xpar": "NONE", "note": ""}
+{"pid": "ets2/p041", "gist": "Describes public macrophage expression data and the GSVA matching to IBD monocytes"}
+{"sid": "ets2/p041/s01", "fn": ["METHOD"], "strength": "-", "rel": "NONE", "to": [], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p041/s02", "fn": ["METHOD"], "strength": "-", "rel": "NEXT", "to": [1], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p041/s03", "fn": ["METHOD", "AIM"], "strength": "-", "rel": "NEXT", "to": [2], "xpar": "NONE", "note": ""}
+{"pid": "ets2/p042", "gist": "Details gRNA design, Cas9 nucleofection of monocytes and editing-efficiency measurement"}
+{"sid": "ets2/p042/s01", "fn": ["METHOD"], "strength": "-", "rel": "NONE", "to": [], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p042/s02", "fn": ["METHOD"], "strength": "-", "rel": "NEXT", "to": [1], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p042/s03", "fn": ["METHOD"], "strength": "-", "rel": "NEXT", "to": [2], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p042/s04", "fn": ["METHOD"], "strength": "-", "rel": "NEXT", "to": [3], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p042/s05", "fn": ["METHOD"], "strength": "-", "rel": "NEXT", "to": [4], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p042/s06", "fn": ["NAVIGATION"], "strength": "-", "rel": "ELABORATES", "to": [5], "xpar": "NONE", "note": "torn with AVAILABILITY; it points inside this paper's supplement"}
+{"sid": "ets2/p042/s07", "fn": ["METHOD"], "strength": "-", "rel": "ELABORATES", "to": [5], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p042/s08", "fn": ["METHOD"], "strength": "-", "rel": "NEXT", "to": [7], "xpar": "NONE", "note": ""}
+{"pid": "ets2/p043", "gist": "Describes PrimeFlow RNA quantification during differentiation and how it was analysed"}
+{"sid": "ets2/p043/s01", "fn": ["METHOD"], "strength": "-", "rel": "NONE", "to": [], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p043/s02", "fn": ["METHOD"], "strength": "-", "rel": "ELABORATES", "to": [1], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p043/s03", "fn": ["METHOD"], "strength": "-", "rel": "NEXT", "to": [2], "xpar": "NONE", "note": ""}
+{"pid": "ets2/p044", "gist": "Details MPRA library design, cloning, transfection, sequencing and analysis"}
+{"sid": "ets2/p044/s01", "fn": ["METHOD"], "strength": "-", "rel": "NONE", "to": [], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p044/s02", "fn": ["METHOD"], "strength": "-", "rel": "ELABORATES", "to": [1], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p044/s03", "fn": ["METHOD"], "strength": "-", "rel": "NEXT", "to": [1], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p044/s04", "fn": ["METHOD"], "strength": "-", "rel": "ELABORATES", "to": [3], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p044/s05", "fn": ["METHOD"], "strength": "-", "rel": "NEXT", "to": [4], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p044/s06", "fn": ["METHOD"], "strength": "-", "rel": "NEXT", "to": [1], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p044/s07", "fn": ["METHOD"], "strength": "-", "rel": "NEXT", "to": [6], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p044/s08", "fn": ["METHOD"], "strength": "-", "rel": "ELABORATES", "to": [7], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p044/s09", "fn": ["METHOD"], "strength": "-", "rel": "NEXT", "to": [7], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p044/s10", "fn": ["METHOD"], "strength": "-", "rel": "ELABORATES", "to": [9], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p044/s11", "fn": ["METHOD"], "strength": "-", "rel": "NEXT", "to": [9], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p044/s12", "fn": ["METHOD"], "strength": "-", "rel": "NEXT", "to": [11], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p044/s13", "fn": ["METHOD"], "strength": "-", "rel": "NEXT", "to": [12], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p044/s14", "fn": ["METHOD"], "strength": "-", "rel": "NEXT", "to": [13], "xpar": "NONE", "note": ""}
+{"pid": "ets2/p045", "gist": "Describes finding heterozygous public PU.1 ChIP-seq samples and the allelic-imbalance analysis"}
+{"sid": "ets2/p045/s01", "fn": ["METHOD"], "strength": "-", "rel": "NONE", "to": [], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p045/s02", "fn": ["METHOD"], "strength": "-", "rel": "NEXT", "to": [1], "xpar": "NONE", "note": "first clause ('two suitable samples were identified') could read as RESULT, but its job here is the procedure"}
+{"pid": "ets2/p046", "gist": "Describes heterozygous donor recruitment, consent, and the PU.1 ChIP-genotyping assay"}
+{"sid": "ets2/p046/s01", "fn": ["METHOD"], "strength": "-", "rel": "NONE", "to": [], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p046/s02", "fn": ["ADMIN"], "strength": "-", "rel": "ELABORATES", "to": [1], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p046/s03", "fn": ["ADMIN"], "strength": "-", "rel": "NEXT", "to": [2], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p046/s04", "fn": ["METHOD"], "strength": "-", "rel": "NEXT", "to": [1], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p046/s05", "fn": ["METHOD"], "strength": "-", "rel": "NEXT", "to": [4], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p046/s06", "fn": ["METHOD"], "strength": "-", "rel": "NEXT", "to": [5], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p046/s07", "fn": ["METHOD"], "strength": "-", "rel": "NEXT", "to": [6], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p046/s08", "fn": ["METHOD"], "strength": "-", "rel": "NEXT", "to": [7], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p046/s09", "fn": ["METHOD"], "strength": "-", "rel": "NEXT", "to": [8], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p046/s10", "fn": ["METHOD"], "strength": "-", "rel": "ELABORATES", "to": [9], "xpar": "NONE", "note": ""}
+{"pid": "ets2/p047", "gist": "Describes the MPRA-ChIP assay for allele-specific PU.1 binding at library SNPs"}
+{"sid": "ets2/p047/s01", "fn": ["METHOD"], "strength": "-", "rel": "NONE", "to": [], "xpar": "USES", "note": ""}
+{"sid": "ets2/p047/s02", "fn": ["METHOD"], "strength": "-", "rel": "NEXT", "to": [1], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p047/s03", "fn": ["METHOD"], "strength": "-", "rel": "NEXT", "to": [2], "xpar": "USES", "note": ""}
+{"sid": "ets2/p047/s04", "fn": ["METHOD"], "strength": "-", "rel": "NEXT", "to": [3], "xpar": "USES", "note": ""}
+{"pid": "ets2/p048", "gist": "Describes the ATAC-seq protocol, processing, differential and allele-specific analyses"}
+{"sid": "ets2/p048/s01", "fn": ["METHOD"], "strength": "-", "rel": "NONE", "to": [], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p048/s02", "fn": ["METHOD"], "strength": "-", "rel": "NEXT", "to": [1], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p048/s03", "fn": ["METHOD"], "strength": "-", "rel": "NEXT", "to": [2], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p048/s04", "fn": ["METHOD"], "strength": "-", "rel": "NEXT", "to": [3], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p048/s05", "fn": ["METHOD"], "strength": "-", "rel": "ELABORATES", "to": [4], "xpar": "NONE", "note": ""}
+{"pid": "ets2/p049", "gist": "Describes the H3K27ac ChIP-seq protocol, sequencing and the differential analyses run"}
+{"sid": "ets2/p049/s01", "fn": ["METHOD"], "strength": "-", "rel": "NONE", "to": [], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p049/s02", "fn": ["METHOD"], "strength": "-", "rel": "NEXT", "to": [1], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p049/s03", "fn": ["METHOD"], "strength": "-", "rel": "NEXT", "to": [2], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p049/s04", "fn": ["METHOD"], "strength": "-", "rel": "NEXT", "to": [3], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p049/s05", "fn": ["METHOD"], "strength": "-", "rel": "NEXT", "to": [4], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p049/s06", "fn": ["METHOD"], "strength": "-", "rel": "NEXT", "to": [5], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p049/s07", "fn": ["METHOD"], "strength": "-", "rel": "NEXT", "to": [6], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p049/s08", "fn": ["METHOD"], "strength": "-", "rel": "NEXT", "to": [7], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p049/s09", "fn": ["METHOD"], "strength": "-", "rel": "NEXT", "to": [8], "xpar": "USES", "note": ""}
+{"sid": "ets2/p049/s10", "fn": ["AVAILABILITY"], "strength": "-", "rel": "NEXT", "to": [9], "xpar": "NONE", "note": "torn with NAVIGATION; it points to the paper's own code section"}
+{"pid": "ets2/p050", "gist": "Describes the flow-cytometry panel and analysis for myeloid marker expression"}
+{"sid": "ets2/p050/s01", "fn": ["METHOD"], "strength": "-", "rel": "NONE", "to": [], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p050/s02", "fn": ["METHOD"], "strength": "-", "rel": "ELABORATES", "to": [1], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p050/s03", "fn": ["METHOD"], "strength": "-", "rel": "NEXT", "to": [1], "xpar": "NONE", "note": ""}
+{"pid": "ets2/p051", "gist": "Describes supernatant collection and cytokine quantification"}
+{"sid": "ets2/p051/s01", "fn": ["METHOD"], "strength": "-", "rel": "NONE", "to": [], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p051/s02", "fn": ["METHOD"], "strength": "-", "rel": "NEXT", "to": [1], "xpar": "NONE", "note": ""}
+{"pid": "ets2/p052", "gist": "Describes the phagocytosis assay and how the phagocytosis index was computed"}
+{"sid": "ets2/p052/s01", "fn": ["METHOD"], "strength": "-", "rel": "NONE", "to": [], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p052/s02", "fn": ["METHOD"], "strength": "-", "rel": "ELABORATES", "to": [1], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p052/s03", "fn": ["METHOD"], "strength": "-", "rel": "NEXT", "to": [2], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p052/s04", "fn": ["METHOD"], "strength": "-", "rel": "NEXT", "to": [3], "xpar": "NONE", "note": "second clause defines the index, but it says how it was computed, so METHOD not DEFINITION"}
+{"pid": "ets2/p053", "gist": "Describes the extracellular ROS detection assay and cell preparation"}
+{"sid": "ets2/p053/s01", "fn": ["METHOD"], "strength": "-", "rel": "NONE", "to": [], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p053/s02", "fn": ["METHOD"], "strength": "-", "rel": "ELABORATES", "to": [1], "xpar": "NONE", "note": ""}
+{"pid": "ets2/p054", "gist": "Describes western blotting antibodies, detection and densitometry"}
+{"sid": "ets2/p054/s01", "fn": ["METHOD"], "strength": "-", "rel": "NONE", "to": [], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p054/s02", "fn": ["METHOD"], "strength": "-", "rel": "ELABORATES", "to": [1], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p054/s03", "fn": ["METHOD"], "strength": "-", "rel": "ELABORATES", "to": [1], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p054/s04", "fn": ["METHOD"], "strength": "-", "rel": "NEXT", "to": [3], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p054/s05", "fn": ["METHOD"], "strength": "-", "rel": "NEXT", "to": [4], "xpar": "NONE", "note": ""}
+{"pid": "ets2/p055", "gist": "Describes RNA extraction, sequencing, read processing and differential expression analysis"}
+{"sid": "ets2/p055/s01", "fn": ["METHOD"], "strength": "-", "rel": "NONE", "to": [], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p055/s02", "fn": ["METHOD"], "strength": "-", "rel": "NEXT", "to": [1], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p055/s03", "fn": ["METHOD"], "strength": "-", "rel": "NEXT", "to": [2], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p055/s04", "fn": ["METHOD"], "strength": "-", "rel": "NEXT", "to": [3], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p055/s05", "fn": ["METHOD"], "strength": "-", "rel": "NEXT", "to": [4], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p055/s06", "fn": ["METHOD"], "strength": "-", "rel": "NEXT", "to": [5], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p055/s07", "fn": ["METHOD"], "strength": "-", "rel": "NEXT", "to": [6], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p055/s08", "fn": ["NAVIGATION"], "strength": "-", "rel": "ELABORATES", "to": [7], "xpar": "NONE", "note": ""}
+{"pid": "ets2/p056", "gist": "Describes the enrichment analysis, where gene sets came from, and significance testing"}
+{"sid": "ets2/p056/s01", "fn": ["METHOD"], "strength": "-", "rel": "NONE", "to": [], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p056/s02", "fn": ["METHOD"], "strength": "-", "rel": "ELABORATES", "to": [1], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p056/s03", "fn": ["AVAILABILITY"], "strength": "-", "rel": "ELABORATES", "to": [2], "xpar": "NONE", "note": "torn with NAVIGATION; 'provided as source data' reads as where to obtain it"}
+{"sid": "ets2/p056/s04", "fn": ["METHOD"], "strength": "-", "rel": "ELABORATES", "to": [2], "xpar": "NONE", "note": "a bare list of identifiers; labelled METHOD as a specification of the gene sets used"}
+{"sid": "ets2/p056/s05", "fn": ["METHOD"], "strength": "-", "rel": "NEXT", "to": [1], "xpar": "NONE", "note": ""}
+{"pid": "ets2/p057", "gist": "Describes patient recruitment by genotype and qPCR of ETS2-regulated genes"}
+{"sid": "ets2/p057/s01", "fn": ["METHOD"], "strength": "-", "rel": "NONE", "to": [], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p057/s02", "fn": ["METHOD", "ADMIN"], "strength": "-", "rel": "ELABORATES", "to": [1], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p057/s03", "fn": ["ADMIN"], "strength": "-", "rel": "NEXT", "to": [2], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p057/s04", "fn": ["METHOD"], "strength": "-", "rel": "NEXT", "to": [1], "xpar": "USES", "note": ""}
+{"sid": "ets2/p057/s05", "fn": ["METHOD"], "strength": "-", "rel": "NEXT", "to": [4], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p057/s06", "fn": ["METHOD"], "strength": "-", "rel": "NEXT", "to": [5], "xpar": "USES", "note": ""}
+{"sid": "ets2/p057/s07", "fn": ["NAVIGATION", "METHOD"], "strength": "-", "rel": "ELABORATES", "to": [6], "xpar": "NONE", "note": "two unrelated clauses: a supplement pointer and the housekeeping genes"}
+{"sid": "ets2/p057/s08", "fn": ["METHOD"], "strength": "-", "rel": "NEXT", "to": [6], "xpar": "NONE", "note": ""}
+{"pid": "ets2/p058", "gist": "Describes in vitro transcription of ETS2 and control mRNA for overexpression"}
+{"sid": "ets2/p058/s01", "fn": ["METHOD"], "strength": "-", "rel": "NONE", "to": [], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p058/s02", "fn": ["METHOD"], "strength": "-", "rel": "NEXT", "to": [1], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p058/s03", "fn": ["METHOD"], "strength": "-", "rel": "NEXT", "to": [2], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p058/s04", "fn": ["METHOD"], "strength": "-", "rel": "NEXT", "to": [3], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p058/s05", "fn": ["METHOD"], "strength": "-", "rel": "NEXT", "to": [4], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p058/s06", "fn": ["METHOD"], "strength": "-", "rel": "NEXT", "to": [5], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p058/s07", "fn": ["NAVIGATION"], "strength": "-", "rel": "ELABORATES", "to": [2], "xpar": "NONE", "note": ""}
+{"pid": "ets2/p059", "gist": "Describes mRNA transfection of resting macrophages and the overexpression conditions used"}
+{"sid": "ets2/p059/s01", "fn": ["METHOD"], "strength": "-", "rel": "NONE", "to": [], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p059/s02", "fn": ["METHOD"], "strength": "-", "rel": "NEXT", "to": [1], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p059/s03", "fn": ["METHOD"], "strength": "-", "rel": "NEXT", "to": [2], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p059/s04", "fn": ["METHOD"], "strength": "-", "rel": "NEXT", "to": [3], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p059/s05", "fn": ["METHOD"], "strength": "-", "rel": "NEXT", "to": [4], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p059/s06", "fn": ["METHOD"], "strength": "-", "rel": "NEXT", "to": [5], "xpar": "NONE", "note": ""}
+{"pid": "ets2/p060", "gist": "Describes how the polygenic risk score was built and tested against IBD subphenotypes"}
+{"sid": "ets2/p060/s01", "fn": ["METHOD"], "strength": "-", "rel": "NONE", "to": [], "xpar": "USES", "note": ""}
+{"sid": "ets2/p060/s02", "fn": ["METHOD"], "strength": "-", "rel": "NEXT", "to": [1], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p060/s03", "fn": ["METHOD"], "strength": "-", "rel": "ELABORATES", "to": [2], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p060/s04", "fn": ["METHOD"], "strength": "-", "rel": "ELABORATES", "to": [2], "xpar": "NONE", "note": ""}
+{"pid": "ets2/p061", "gist": "Describes the SNPsea enrichment analysis of IBD and other disease SNP sets"}
+{"sid": "ets2/p061/s01", "fn": ["METHOD"], "strength": "-", "rel": "NONE", "to": [], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p061/s02", "fn": ["METHOD"], "strength": "-", "rel": "ELABORATES", "to": [1], "xpar": "NONE", "note": "describes how the borrowed tool works as applied here, so METHOD rather than BACKGROUND"}
+{"sid": "ets2/p061/s03", "fn": ["METHOD"], "strength": "-", "rel": "ELABORATES", "to": [2], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p061/s04", "fn": ["METHOD"], "strength": "-", "rel": "NEXT", "to": [2], "xpar": "USES", "note": ""}
+{"sid": "ets2/p061/s05", "fn": ["METHOD"], "strength": "-", "rel": "ELABORATES", "to": [4], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p061/s06", "fn": ["METHOD"], "strength": "-", "rel": "NEXT", "to": [4], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p061/s07", "fn": ["METHOD"], "strength": "-", "rel": "NEXT", "to": [6], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p061/s08", "fn": ["METHOD"], "strength": "-", "rel": "NEXT", "to": [7], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p061/s09", "fn": ["METHOD"], "strength": "-", "rel": "NEXT", "to": [8], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p061/s10", "fn": ["METHOD"], "strength": "-", "rel": "NEXT", "to": [9], "xpar": "USES", "note": ""}

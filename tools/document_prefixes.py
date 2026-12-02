@@ -167,8 +167,9 @@ def transform_identifiers(document: dict, sv, groups: dict[str, str], *, compact
             continue
         for i, node in enumerate(values):
             record(node, class_name, f"{group}[{i}]")
-    if isinstance(result.get("_illustrative"), list):
-        result["_illustrative"] = identifier(result["_illustrative"], "_illustrative")
+    for key in ("_illustrative", "_external"):
+        if isinstance(result.get(key), list):
+            result[key] = identifier(result[key], key)
     return result, errors
 
 

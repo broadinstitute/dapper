@@ -1,0 +1,103 @@
+{
+ "a": "proc-ets2-methods-35-a",
+ "b": "proc-ets2-methods-35-b",
+ "steps": [
+  4,
+  4
+ ],
+ "activities": [
+  1,
+  1
+ ],
+ "technique": {
+  "a": 2,
+  "b": 2,
+  "shared": 2,
+  "jaccard": 1.0,
+  "shared_items": [
+   "OBI:0000274 (adding a material entity into a target)",
+   "OBI:0000659 (specimen collection process)"
+  ],
+  "only_a": [],
+  "only_b": [],
+  "by_label": {
+   "shared": 2,
+   "either": 2,
+   "jaccard": 1.0
+  }
+ },
+ "entity": {
+  "a": 3,
+  "b": 2,
+  "shared": 2,
+  "jaccard": 0.67,
+  "shared_items": [
+   "CHEBI:28262 (dimethyl sulfoxide)",
+   "CHEBI:88249 (PD 0325901)"
+  ],
+  "only_a": [
+   "CL:0000235 (macrophage)"
+  ],
+  "only_b": [],
+  "by_label": {
+   "shared": 2,
+   "either": 3,
+   "jaccard": 0.67
+  }
+ },
+ "entity_with_role": {
+  "a": 3,
+  "b": 2,
+  "shared": 2,
+  "jaccard": 0.67,
+  "shared_items": [
+   "CHEBI:28262 (dimethyl sulfoxide) / OBI:0000214 (negative reference substance role)",
+   "CHEBI:88249 (PD 0325901) / OBI:0000847 (test substance role)"
+  ],
+  "only_a": [
+   "CL:0000235 (macrophage) / -"
+  ],
+  "only_b": []
+ },
+ "setting_kind": {
+  "a": 1,
+  "b": 1,
+  "shared": 1,
+  "jaccard": 1.0,
+  "shared_items": [
+   "EFO:0000724 (timepoint)"
+  ],
+  "only_a": [],
+  "only_b": [],
+  "by_label": {
+   "shared": 1,
+   "either": 1,
+   "jaccard": 1.0
+  }
+ },
+ "quantity": {
+  "a": 3,
+  "b": 3,
+  "shared": 3,
+  "jaccard": 1.0,
+  "shared_items": [
+   "CHEBI:88249 (PD 0325901) / 0.5 / UO:0000064 (micromolar)",
+   "EFO:0000724 (timepoint) / 4 / UO:0000033 (day)",
+   "EFO:0000724 (timepoint) / 6 / UO:0000033 (day)"
+  ],
+  "only_a": [],
+  "only_b": []
+ },
+ "runs_other_procedure": {
+  "a": 2,
+  "b": 2,
+  "shared": 2,
+  "jaccard": 1.0,
+  "shared_items": [
+   "urn:method:monocyte-derived-macrophage-differentiation",
+   "urn:method:rna-seq-analysis"
+  ],
+  "only_a": [],
+  "only_b": []
+ }
+}

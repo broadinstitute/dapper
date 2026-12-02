@@ -90,13 +90,13 @@ used_edges:
     object: dapper:File._3JZe1DxVscNlV_xFaAi9Aufb4IX4zhH
   - subject: dapper:Activity.2kQiPK8FZXe7LgmPIbN_ka1oWiHu4fxr
     predicate: prov:used
-    object: dapper:Claim._aXwG-4NRDIBlk98ykEtlBmH4hoIk-si
+    object: dapper:Claim.Voa68G_py6SWJdbAApTkGViZ-mN0_6k2
   - subject: dapper:Activity.2kQiPK8FZXe7LgmPIbN_ka1oWiHu4fxr
     predicate: prov:used
-    object: dapper:Claim.ewOGKQU79Yd_GY1MAAVvX-Rm1LC0rPGS
+    object: dapper:Claim.mS--bb8cPOJn1MuvC0qUgwtLEhMhwjy2
   - subject: dapper:Activity.2kQiPK8FZXe7LgmPIbN_ka1oWiHu4fxr
     predicate: prov:used
-    object: dapper:Claim.BhI5uYTE1oAP64OqpoXBeUrKOHUJI8BZ
+    object: dapper:Claim.hTW0zHVv6kDJg9iVbnQ6Zwe1koKado-v
   - subject: dapper:Activity.2kQiPK8FZXe7LgmPIbN_ka1oWiHu4fxr
     predicate: prov:used
     object: dapper:GeneSet.M_Jj5NEY9NOLFuhE4ODKtYqBicEjUHsY
@@ -114,7 +114,7 @@ was_generated_by_edges:
     predicate: prov:wasGeneratedBy
     object: dapper:Activity.8-ClM9JaU6JNhXiKl0Yabo0QJo4DQlO9
 propositions:
-  - id: dapper:Proposition.s4OR6bKt3loGfpHXHoyYpCZES-a4VD0X
+  - id: dapper:Proposition.EiGx-iN-5wS2mCmCDaX7m8jewmMpydox
     name: gene trait
     statement: Gene A is associated with Trait T.
     subject_entity: urn:example:gene:A
@@ -123,7 +123,7 @@ propositions:
     object_entity: urn:example:trait:T
     scope: Trait T; no tissue restriction is inferred from the gene-set input.
     proposition_kind: RESULT
-  - id: dapper:Proposition.pmKgIyCBsKR6JNwMx6QsMeRNs0_GjWjx
+  - id: dapper:Proposition.wm9Si-teYgPuW54PGeO70Atwb_5loN43
     name: geneset trait
     statement: GeneSet B predicts trait-relevant genes for Trait T.
     subject_entity: dapper:GeneSet.M_Jj5NEY9NOLFuhE4ODKtYqBicEjUHsY
@@ -132,7 +132,7 @@ propositions:
     object_entity: urn:example:trait:T
     scope: Trait T; annotation relevance, not a claim of biological mediation.
     proposition_kind: RESULT
-  - id: dapper:Proposition.qcjk4K3BpkM17zhrG8M-81LBzn5869eL
+  - id: dapper:Proposition.gbwNPVZ_T5AFDHCwstpXe-g0pMWO_10H
     name: geneset factor
     statement: GeneSet B is a possible readout of latent Factor C in the Trait T fit.
     subject_entity: dapper:GeneSet.M_Jj5NEY9NOLFuhE4ODKtYqBicEjUHsY
@@ -142,55 +142,55 @@ propositions:
     scope: Trait T; Factor C belongs only to the illustrative EAGGL fit identified by its URI. No named biological mechanism is asserted.
     proposition_kind: RESULT
 claim_scores:
-  - id: dapper:ClaimScore.0mUjkB0LB62dlhgFGhuT7b09fakowBLB
+  - id: dapper:ClaimScore.7KrlF4I_Suk6w0yuv5-gO7zRE2egal8O
     name: P1
     score_kind: POSTERIOR_PROBABILITY
     value: 0.82
     metric: illustrative_gene_trait_posterior
     interpretation: Illustrative posterior probability of Gene A being trait-relevant, conditional on the specified GWAS, annotation library and model. Not an actual PIGEAN estimate.
-  - id: dapper:ClaimScore.dczx0VcdLBdfSYNAmUG7uOEusIAs-HUN
+  - id: dapper:ClaimScore.xMQhu1vzBGDJTOVStc9b_E94fVnv7qMq
     name: P2
     score_kind: POSTERIOR_PROBABILITY
     value: 0.67
     metric: illustrative_geneset_trait_posterior
     interpretation: Illustrative posterior probability that GeneSet B is informative about trait-relevant genes, conditional on the GWAS, annotation library and model. The real beta_uncorrected effect is not this probability.
-  - id: dapper:ClaimScore.IhzFZe0OfcZvHC3YDQtFHMwHFWzKC6u2
+  - id: dapper:ClaimScore.pvc9dpaDOgzTIHHdq4Mrd9w3lWVzkZ4k
     name: P3
     score_kind: PROBABILITY
     value: 0.74
     metric: illustrative_geneset_factor_probability
     interpretation: Hypothetical probability that GeneSet B is a readout of Factor C, conditional on this fitted model and its inputs. Illustrates the user-proposed P3; it is not an EAGGL loading or a validated mechanism probability.
 claims:
-  - id: dapper:Claim._aXwG-4NRDIBlk98ykEtlBmH4hoIk-si
+  - id: dapper:Claim.Voa68G_py6SWJdbAApTkGViZ-mN0_6k2
     name: 'P1: Gene A is associated with Trait T.'
-    proposition: dapper:Proposition.s4OR6bKt3loGfpHXHoyYpCZES-a4VD0X
+    proposition: dapper:Proposition.EiGx-iN-5wS2mCmCDaX7m8jewmMpydox
     statement: Gene A is associated with Trait T. The illustrative assessment reports P1=0.82.
     has_score:
-      - dapper:ClaimScore.0mUjkB0LB62dlhgFGhuT7b09fakowBLB
+      - dapper:ClaimScore.7KrlF4I_Suk6w0yuv5-gO7zRE2egal8O
     was_generated_by: dapper:Activity.6SQEJDsLypZuIDqdT2ZgTLD0S4tRu8S7
     was_attributed_to:
       - urn:example:software:pigean
     was_derived_from:
       - dapper:File.NO2286x8JszxdBUImwDJCrayNQ2UCl0t
     source_locator: gene=Gene A; trait=Trait T; column=illustrative_gene_trait_posterior
-  - id: dapper:Claim.ewOGKQU79Yd_GY1MAAVvX-Rm1LC0rPGS
+  - id: dapper:Claim.mS--bb8cPOJn1MuvC0qUgwtLEhMhwjy2
     name: 'P2: GeneSet B predicts trait-relevant genes for Trait T.'
-    proposition: dapper:Proposition.pmKgIyCBsKR6JNwMx6QsMeRNs0_GjWjx
+    proposition: dapper:Proposition.wm9Si-teYgPuW54PGeO70Atwb_5loN43
     statement: GeneSet B predicts trait-relevant genes for Trait T. The illustrative assessment reports P2=0.67.
     has_score:
-      - dapper:ClaimScore.dczx0VcdLBdfSYNAmUG7uOEusIAs-HUN
+      - dapper:ClaimScore.xMQhu1vzBGDJTOVStc9b_E94fVnv7qMq
     was_generated_by: dapper:Activity.6SQEJDsLypZuIDqdT2ZgTLD0S4tRu8S7
     was_attributed_to:
       - urn:example:software:pigean
     was_derived_from:
       - dapper:File.NO2286x8JszxdBUImwDJCrayNQ2UCl0t
     source_locator: gene_set=GeneSet B; trait=Trait T; column=illustrative_geneset_trait_posterior
-  - id: dapper:Claim.BhI5uYTE1oAP64OqpoXBeUrKOHUJI8BZ
+  - id: dapper:Claim.hTW0zHVv6kDJg9iVbnQ6Zwe1koKado-v
     name: 'P3: GeneSet B is a possible readout of latent Factor C in the Trait T fit.'
-    proposition: dapper:Proposition.qcjk4K3BpkM17zhrG8M-81LBzn5869eL
+    proposition: dapper:Proposition.gbwNPVZ_T5AFDHCwstpXe-g0pMWO_10H
     statement: GeneSet B is a possible readout of latent Factor C in the Trait T fit. The illustrative assessment reports P3=0.74.
     has_score:
-      - dapper:ClaimScore.IhzFZe0OfcZvHC3YDQtFHMwHFWzKC6u2
+      - dapper:ClaimScore.pvc9dpaDOgzTIHHdq4Mrd9w3lWVzkZ4k
     was_generated_by: dapper:Activity.8-ClM9JaU6JNhXiKl0Yabo0QJo4DQlO9
     was_attributed_to:
       - urn:example:software:eaggl
@@ -210,25 +210,26 @@ _illustrative:
   - dapper:Activity.8-ClM9JaU6JNhXiKl0Yabo0QJo4DQlO9
   - dapper:Activity.2kQiPK8FZXe7LgmPIbN_ka1oWiHu4fxr
   - dapper:GeneSet.M_Jj5NEY9NOLFuhE4ODKtYqBicEjUHsY
-  - dapper:Proposition.s4OR6bKt3loGfpHXHoyYpCZES-a4VD0X
-  - dapper:ClaimScore.0mUjkB0LB62dlhgFGhuT7b09fakowBLB
-  - dapper:Claim._aXwG-4NRDIBlk98ykEtlBmH4hoIk-si
-  - dapper:Proposition.pmKgIyCBsKR6JNwMx6QsMeRNs0_GjWjx
-  - dapper:ClaimScore.dczx0VcdLBdfSYNAmUG7uOEusIAs-HUN
-  - dapper:Claim.ewOGKQU79Yd_GY1MAAVvX-Rm1LC0rPGS
-  - dapper:Proposition.qcjk4K3BpkM17zhrG8M-81LBzn5869eL
-  - dapper:ClaimScore.IhzFZe0OfcZvHC3YDQtFHMwHFWzKC6u2
-  - dapper:Claim.BhI5uYTE1oAP64OqpoXBeUrKOHUJI8BZ
-  - dapper:ScientificAccount.GLLg8gMF_rDIm--SoBXcwZo3yxILwQnJ
-  - dapper:Paragraph.jsAv9bPk6fNdyVVhBkWOq1Zqq44jvsAm
-  - dapper:Question.-8JLcK-ETeo0ucBiQ5BSWpGYErcpfVKF
+  - dapper:Proposition.EiGx-iN-5wS2mCmCDaX7m8jewmMpydox
+  - dapper:ClaimScore.7KrlF4I_Suk6w0yuv5-gO7zRE2egal8O
+  - dapper:Claim.Voa68G_py6SWJdbAApTkGViZ-mN0_6k2
+  - dapper:Proposition.wm9Si-teYgPuW54PGeO70Atwb_5loN43
+  - dapper:ClaimScore.xMQhu1vzBGDJTOVStc9b_E94fVnv7qMq
+  - dapper:Claim.mS--bb8cPOJn1MuvC0qUgwtLEhMhwjy2
+  - dapper:Proposition.gbwNPVZ_T5AFDHCwstpXe-g0pMWO_10H
+  - dapper:ClaimScore.pvc9dpaDOgzTIHHdq4Mrd9w3lWVzkZ4k
+  - dapper:Claim.hTW0zHVv6kDJg9iVbnQ6Zwe1koKado-v
+  - dapper:ScientificAccount.PTMQWlSGCapLsz5KKNiksAoJfeoCI_3X
+  - dapper:Paragraph.gU95oO82DXvbZ5CwMh16AvogVQmrxiNz
+  - dapper:Question.7c4Rc43z_psi47qPGxI3qTSvYdpMRN01
 scientific_accounts:
-  - id: dapper:ScientificAccount.GLLg8gMF_rDIm--SoBXcwZo3yxILwQnJ
+  - id: dapper:ScientificAccount.PTMQWlSGCapLsz5KKNiksAoJfeoCI_3X
     name: Gene A / Trait T via GeneSet B and Factor C
+    account_kind: REPORT
     component_claims:
-      - dapper:Claim._aXwG-4NRDIBlk98ykEtlBmH4hoIk-si
-      - dapper:Claim.ewOGKQU79Yd_GY1MAAVvX-Rm1LC0rPGS
-      - dapper:Claim.BhI5uYTE1oAP64OqpoXBeUrKOHUJI8BZ
+      - dapper:Claim.Voa68G_py6SWJdbAApTkGViZ-mN0_6k2
+      - dapper:Claim.mS--bb8cPOJn1MuvC0qUgwtLEhMhwjy2
+      - dapper:Claim.hTW0zHVv6kDJg9iVbnQ6Zwe1koKado-v
     was_generated_by: dapper:Activity.2kQiPK8FZXe7LgmPIbN_ka1oWiHu4fxr
     was_attributed_to:
       - urn:example:software:claim-assembler
@@ -237,18 +238,18 @@ scientific_accounts:
       - dapper:File._3JZe1DxVscNlV_xFaAi9Aufb4IX4zhH
       - dapper:GeneSet.M_Jj5NEY9NOLFuhE4ODKtYqBicEjUHsY
     framing:
-      - dapper:Question.-8JLcK-ETeo0ucBiQ5BSWpGYErcpfVKF
+      - dapper:Question.7c4Rc43z_psi47qPGxI3qTSvYdpMRN01
     context: We considered Gene A and GeneSet B using an illustrative PIGEAN analysis of GWAS summary statistics, followed by an EAGGL factor fit. GeneSet B contains Gene A. All numbers and commands in this account are hypothetical.
     assumptions:
       - The supplied gene-set annotations and GWAS inputs are appropriate for the fitted analytical models.
     closing_remarks: These claims provide an annotation-based explanation. They do not establish biological mediation or identify Factor C with a named biological mechanism. No joint probability is inferred.
 paragraphs:
-  - id: dapper:Paragraph.jsAv9bPk6fNdyVVhBkWOq1Zqq44jvsAm
+  - id: dapper:Paragraph.gU95oO82DXvbZ5CwMh16AvogVQmrxiNz
     name: Illustrative PIGEAN results paragraph
-    scientific_account: dapper:ScientificAccount.GLLg8gMF_rDIm--SoBXcwZo3yxILwQnJ
+    scientific_account: dapper:ScientificAccount.PTMQWlSGCapLsz5KKNiksAoJfeoCI_3X
     text: 'Which genes and gene-set annotations are associated with Trait T in this illustrative analysis? We considered Gene A and GeneSet B using an illustrative PIGEAN analysis of GWAS summary statistics, followed by an EAGGL factor fit. GeneSet B contains Gene A. All numbers and commands in this account are hypothetical. Assumption: The supplied gene-set annotations and GWAS inputs are appropriate for the fitted analytical models. Gene A is associated with Trait T. The illustrative assessment reports P1=0.82. Scope: Trait T; no tissue restriction is inferred from the gene-set input. Reported illustrative_gene_trait_posterior: 0.82 (posterior_probability). Illustrative posterior probability of Gene A being trait-relevant, conditional on the specified GWAS, annotation library and model. Not an actual PIGEAN estimate. GeneSet B predicts trait-relevant genes for Trait T. The illustrative assessment reports P2=0.67. Scope: Trait T; annotation relevance, not a claim of biological mediation. Reported illustrative_geneset_trait_posterior: 0.67 (posterior_probability). Illustrative posterior probability that GeneSet B is informative about trait-relevant genes, conditional on the GWAS, annotation library and model. The real beta_uncorrected effect is not this probability. GeneSet B is a possible readout of latent Factor C in the Trait T fit. The illustrative assessment reports P3=0.74. Scope: Trait T; Factor C belongs only to the illustrative EAGGL fit identified by its URI. No named biological mechanism is asserted. Reported illustrative_geneset_factor_probability: 0.74 (probability). Hypothetical probability that GeneSet B is a readout of Factor C, conditional on this fitted model and its inputs. Illustrates the user-proposed P3; it is not an EAGGL loading or a validated mechanism probability. These claims provide an annotation-based explanation. They do not establish biological mediation or identify Factor C with a named biological mechanism. No joint probability is inferred.'
     language: en
 questions:
-  - id: dapper:Question.-8JLcK-ETeo0ucBiQ5BSWpGYErcpfVKF
+  - id: dapper:Question.7c4Rc43z_psi47qPGxI3qTSvYdpMRN01
     name: Inquiry motivating the account
     text: Which genes and gene-set annotations are associated with Trait T in this illustrative analysis?

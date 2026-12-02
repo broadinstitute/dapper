@@ -7,13 +7,14 @@
   "properties": {
     "target_id": {
       "type": "string",
-      "pattern": "^dapper:(Claim|Question|KnowledgeGap)\\.[A-Za-z0-9_-]{32}$"
+      "pattern": "^dapper:(Claim|Question|KnowledgeGap|Hypothesis)\\.[A-Za-z0-9_-]{32}$"
     },
     "target_class": {
       "enum": [
         "Claim",
         "Question",
-        "KnowledgeGap"
+        "KnowledgeGap",
+        "Hypothesis"
       ]
     },
     "dapper_schema_version": {
@@ -294,7 +295,7 @@
         "properties": {
           "target_id": {
             "type": "string",
-            "pattern": "^dapper:(Claim|Question|KnowledgeGap)\\.[A-Za-z0-9_-]{32}$"
+            "pattern": "^dapper:(Claim|Question|KnowledgeGap|Hypothesis)\\.[A-Za-z0-9_-]{32}$"
           },
           "relation": {
             "enum": [
@@ -710,6 +711,22 @@
         "properties": {
           "target_id": {
             "pattern": "^dapper:KnowledgeGap\\."
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "target_class": {
+            "const": "Hypothesis"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "target_id": {
+            "pattern": "^dapper:Hypothesis\\."
           }
         }
       }

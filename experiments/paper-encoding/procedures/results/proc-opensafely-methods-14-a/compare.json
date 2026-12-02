@@ -1,0 +1,115 @@
+{
+ "a": "proc-opensafely-methods-14-a",
+ "b": "proc-opensafely-methods-14-b",
+ "steps": [
+  7,
+  6
+ ],
+ "activities": [
+  1,
+  1
+ ],
+ "technique": {
+  "a": 5,
+  "b": 4,
+  "shared": 3,
+  "jaccard": 0.5,
+  "shared_items": [
+   "OBI:0000673 (statistical hypothesis test)",
+   "OBI:0200088 (Kaplan Meier)",
+   "STATO:0000175 (confidence interval calculation)"
+  ],
+  "only_a": [
+   "OBI:0200111 (data visualization)",
+   "OBI:0200195 (proportional hazards model estimation)"
+  ],
+  "only_b": [
+   "STATO:0000119 (model parameter estimation)"
+  ],
+  "by_label": {
+   "shared": 3,
+   "either": 6,
+   "jaccard": 0.5
+  }
+ },
+ "entity": {
+  "a": 7,
+  "b": 7,
+  "shared": 6,
+  "jaccard": 0.75,
+  "shared_items": [
+   "EFO:0004318 (smoking behavior)",
+   "EFO:0004340 (body mass index)",
+   "PATO:0000047 (biological sex)",
+   "STATO:0000231 (95% confidence interval)",
+   "STATO:0000677 (hazard ratio)",
+   "urn:method:covariates"
+  ],
+  "only_a": [
+   "PATO:0000011 (age)"
+  ],
+  "only_b": [
+   "EFO:0000246 (age)"
+  ],
+  "by_label": {
+   "shared": 7,
+   "either": 7,
+   "jaccard": 1.0
+  }
+ },
+ "entity_with_role": {
+  "a": 7,
+  "b": 7,
+  "shared": 6,
+  "jaccard": 0.75,
+  "shared_items": [
+   "EFO:0004318 (smoking behavior) / -",
+   "EFO:0004340 (body mass index) / -",
+   "PATO:0000047 (biological sex) / -",
+   "STATO:0000231 (95% confidence interval) / -",
+   "STATO:0000677 (hazard ratio) / -",
+   "urn:method:covariates / -"
+  ],
+  "only_a": [
+   "PATO:0000011 (age) / -"
+  ],
+  "only_b": [
+   "EFO:0000246 (age) / -"
+  ]
+ },
+ "setting_kind": {
+  "a": 2,
+  "b": 2,
+  "shared": 2,
+  "jaccard": 1.0,
+  "shared_items": [
+   "ADJUSTED_FOR",
+   "STRATIFIED_BY"
+  ],
+  "only_a": [],
+  "only_b": [],
+  "by_label": {
+   "shared": 2,
+   "either": 2,
+   "jaccard": 1.0
+  }
+ },
+ "quantity": {
+  "a": 0,
+  "b": 0,
+  "shared": 0,
+  "jaccard": null,
+  "shared_items": [],
+  "only_a": [],
+  "only_b": []
+ },
+ "runs_other_procedure": {
+  "a": 0,
+  "b": 0,
+  "shared": 0,
+  "jaccard": null,
+  "shared_items": [],
+  "only_a": [],
+  "only_b": []
+ }
+}

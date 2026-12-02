@@ -1,0 +1,70 @@
+# Fictional follow-on work: no experiment was performed. Gene X is a placeholder.
+# One ScientificAccount that builds on the encoded article in example_account_collection.yaml WITHOUT
+# copying any of its records. The article's Hypothesis is this account's framing, and two of the
+# article's Claims are the evidence for a new proposition. Each is named by its id and listed under
+# `_external`; the records themselves stay in the article's document. Check that they are really there:
+#
+#   uv run lint/lint_provenance.py examples/example_followon_account.yaml --strict \
+#       --resolve-external examples/example_account_collection.yaml
+_external:
+  # the encoding that was read (collection_key gene-x-insulin, version 1)
+  - dapper:AccountCollection.aB2Kk3uysMy3kyUHT-Ll8w_qlIUWBZG9
+  # the article's hypothesis: "Gene X contributes to insulin secretion."
+  - dapper:Hypothesis.Wew3hK3dkYXtdGTZW1kxPh7tfrsYpCLZ
+  # the article's result: silenced cells released about 40% less insulin
+  - dapper:Claim.tmikjymJLO9NmzuUK9xEGNVHY9C90Jkk
+  # the article's speculation: Gene X may act in the secretory pathway
+  - dapper:Claim.2YiPNujicCg7x_SE93RQcnPbNbItcrky
+activities:
+  - id: dapper:Activity.odQZxiT5Xwu-huHMj4cDKOfSORffK8Zy
+    name: Follow-on reading of the encoded fictional article
+    activity_type: literature_synthesis
+    description: A reader took the encoded article's records as given and proposed the next thing to test; illustrative.
+propositions:
+  - id: dapper:Proposition.4_bAZlcR6J6P4Z50Vbjp6xh8pKp5ikDO
+    statement: Gene X is required for the release of insulin granules, not for making insulin.
+    proposition_kind: BIOLOGICAL_INTERPRETATION
+    scope: Cultured beta cells, as in the encoded article.
+claims:
+  - id: dapper:Claim.ohsHm0WbIAefOba-yL0HOVVBbGtBNBm3
+    proposition: dapper:Proposition.4_bAZlcR6J6P4Z50Vbjp6xh8pKp5ikDO
+    assertion_strength: SPECULATED
+    has_evidence:
+      - dapper:EvidenceItem.kLxlszM1O0BQVQf0gseVZADGu_fz9ECg
+    was_generated_by: dapper:Activity.odQZxiT5Xwu-huHMj4cDKOfSORffK8Zy
+    was_attributed_to:
+      - urn:example:follow-on-reader
+evidence_items:
+  - id: dapper:EvidenceItem.kLxlszM1O0BQVQf0gseVZADGu_fz9ECg
+    source_claims:
+      - dapper:Claim.tmikjymJLO9NmzuUK9xEGNVHY9C90Jkk
+      - dapper:Claim.2YiPNujicCg7x_SE93RQcnPbNbItcrky
+    target_proposition: dapper:Proposition.4_bAZlcR6J6P4Z50Vbjp6xh8pKp5ikDO
+    direction: SUPPORTS
+    context: Reasoning from two claims of one encoded article; no new data.
+    explanation: Less insulin in the supernatant with Gene X silenced is what a release defect predicts; the article itself points at the secretory pathway. Neither claim rules out reduced insulin production.
+    was_generated_by: dapper:Activity.odQZxiT5Xwu-huHMj4cDKOfSORffK8Zy
+    was_attributed_to:
+      - urn:example:follow-on-reader
+scientific_accounts:
+  - id: dapper:ScientificAccount.qkHrk7vYTV7LxZKZkkPJNIpZCV729Fiw
+    name: Where in secretion does Gene X act?
+    account_kind: APPRAISAL
+    framing:
+      - dapper:Hypothesis.Wew3hK3dkYXtdGTZW1kxPh7tfrsYpCLZ
+    context: Reading of the encoded article's records only. Narrows the article's hypothesis to the release step and names what the article's result leaves open.
+    component_claims:
+      - dapper:Claim.ohsHm0WbIAefOba-yL0HOVVBbGtBNBm3
+    was_generated_by: dapper:Activity.odQZxiT5Xwu-huHMj4cDKOfSORffK8Zy
+    was_attributed_to:
+      - urn:example:follow-on-reader
+used_edges:
+  - subject: dapper:Activity.odQZxiT5Xwu-huHMj4cDKOfSORffK8Zy
+    predicate: prov:used
+    object: dapper:AccountCollection.aB2Kk3uysMy3kyUHT-Ll8w_qlIUWBZG9
+_illustrative:
+  - dapper:Activity.odQZxiT5Xwu-huHMj4cDKOfSORffK8Zy
+  - dapper:Proposition.4_bAZlcR6J6P4Z50Vbjp6xh8pKp5ikDO
+  - dapper:Claim.ohsHm0WbIAefOba-yL0HOVVBbGtBNBm3
+  - dapper:EvidenceItem.kLxlszM1O0BQVQf0gseVZADGu_fz9ECg
+  - dapper:ScientificAccount.qkHrk7vYTV7LxZKZkkPJNIpZCV729Fiw

@@ -2,7 +2,7 @@
 
 ```
 uv run --with-requirements tests/requirements.txt pytest tests/ -q
-node --test tests/portal.test.cjs
+node --test tests/portal.test.cjs tests/paper.test.cjs
 ```
 
 Nothing to install first. The code under test — `converter/geneset_to_dapper.py`,

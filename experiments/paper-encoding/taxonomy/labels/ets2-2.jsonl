@@ -1,0 +1,151 @@
+{"sid": "ets2/p012/s01", "fn": ["METHOD", "AIM"], "strength": "-", "rel": "NONE", "to": [], "xpar": "USES", "note": ""}
+{"sid": "ets2/p012/s02", "fn": ["RESULT"], "strength": "A", "rel": "RESULT_OF", "to": [1], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p012/s03", "fn": ["INTERPRETATION"], "strength": "A", "rel": "CONCLUDES", "to": [2], "xpar": "RESTATES", "note": "torn on xpar: USES, since the PU.1-binding and accessibility findings are premises here too"}
+{"pid": "ets2/p012", "gist": "Reports allele-specific enhancer activity and concludes the causal variant's mechanism"}
+{"sid": "ets2/p013/s01", "fn": ["BACKGROUND", "GAP"], "strength": "A", "rel": "NONE", "to": [], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p013/s02", "fn": ["GAP"], "strength": "-", "rel": "CONCLUDES", "to": [1], "xpar": "NONE", "note": "torn with BACKGROUND: it reports the literature, but its job is to show the knowledge is unresolved"}
+{"sid": "ets2/p013/s03", "fn": ["METHOD", "AIM"], "strength": "-", "rel": "RESPONDS_TO", "to": [1, 2], "xpar": "USES", "note": ""}
+{"sid": "ets2/p013/s04", "fn": ["METHOD"], "strength": "-", "rel": "ELABORATES", "to": [3], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p013/s05", "fn": ["RESULT"], "strength": "A", "rel": "RESULT_OF", "to": [4], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p013/s06", "fn": ["RESULT", "INTERPRETATION"], "strength": "A", "rel": "NEXT", "to": [5], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p013/s07", "fn": ["RESULT"], "strength": "A", "rel": "CONTRASTS", "to": [6], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p013/s08", "fn": ["METHOD"], "strength": "-", "rel": "ELABORATES", "to": [7], "xpar": "NONE", "note": "torn with LIMITATION: it concedes a gap in the cytokine data, but reads as a design consequence"}
+{"sid": "ets2/p013/s09", "fn": ["AIM"], "strength": "-", "rel": "NEXT", "to": [7], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p013/s10", "fn": ["RESULT", "METHOD"], "strength": "A", "rel": "RESPONDS_TO", "to": [9], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p013/s11", "fn": ["METHOD"], "strength": "-", "rel": "NEXT", "to": [10], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p013/s12", "fn": ["RESULT", "INTERPRETATION"], "strength": "A", "rel": "RESULT_OF", "to": [11], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p013/s13", "fn": ["INTERPRETATION"], "strength": "S", "rel": "CONCLUDES", "to": [7, 10, 12], "xpar": "NONE", "note": ""}
+{"pid": "ets2/p013", "gist": "Frames ETS2's unclear role, then reports knockout experiments showing inflammatory functions need it"}
+{"sid": "ets2/p014/s01", "fn": ["INTERPRETATION"], "strength": "A", "rel": "NONE", "to": [], "xpar": "RESTATES", "note": ""}
+{"sid": "ets2/p014/s02", "fn": ["DISPLAY"], "strength": "-", "rel": "ELABORATES", "to": [1], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p014/s03", "fn": ["ADMIN"], "strength": "-", "rel": "ELABORATES", "to": [2], "xpar": "NONE", "note": "torn with METHOD: a tool-attribution line, closest to acknowledgement"}
+{"sid": "ets2/p014/s04", "fn": ["DISPLAY"], "strength": "-", "rel": "NEXT", "to": [2], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p014/s05", "fn": ["DISPLAY"], "strength": "-", "rel": "ELABORATES", "to": [4], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p014/s06", "fn": ["DISPLAY"], "strength": "-", "rel": "NEXT", "to": [4], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p014/s07", "fn": ["DISPLAY"], "strength": "-", "rel": "ELABORATES", "to": [6], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p014/s08", "fn": ["DISPLAY"], "strength": "-", "rel": "NEXT", "to": [6], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p014/s09", "fn": ["DISPLAY"], "strength": "-", "rel": "NEXT", "to": [6], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p014/s10", "fn": ["DISPLAY"], "strength": "-", "rel": "ELABORATES", "to": [9], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p014/s11", "fn": ["DISPLAY"], "strength": "-", "rel": "NEXT", "to": [9], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p014/s12", "fn": ["NAVIGATION"], "strength": "-", "rel": "ELABORATES", "to": [11], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p014/s13", "fn": ["DEFINITION"], "strength": "-", "rel": "ELABORATES", "to": [9], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p014/s14", "fn": ["DISPLAY"], "strength": "-", "rel": "NEXT", "to": [9], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p014/s15", "fn": ["DISPLAY"], "strength": "-", "rel": "ELABORATES", "to": [14], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p014/s16", "fn": ["DISPLAY"], "strength": "-", "rel": "NEXT", "to": [14], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p014/s17", "fn": ["DISPLAY"], "strength": "-", "rel": "ELABORATES", "to": [16], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p014/s18", "fn": ["DISPLAY"], "strength": "-", "rel": "ELABORATES", "to": [16], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p014/s19", "fn": ["DISPLAY"], "strength": "-", "rel": "NEXT", "to": [16], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p014/s20", "fn": ["DISPLAY"], "strength": "-", "rel": "ELABORATES", "to": [19], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p014/s21", "fn": ["DISPLAY"], "strength": "-", "rel": "ELABORATES", "to": [19], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p014/s22", "fn": ["DISPLAY"], "strength": "-", "rel": "ELABORATES", "to": [6, 9], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p014/s23", "fn": ["METHOD", "DISPLAY"], "strength": "-", "rel": "ELABORATES", "to": [4, 6, 9], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p014/s24", "fn": ["AVAILABILITY"], "strength": "-", "rel": "NONE", "to": [], "xpar": "NONE", "note": "torn with OTHER: a bare link label rather than a sentence"}
+{"pid": "ets2/p014", "gist": "Legend giving the panels and reading conventions for the ETS2-disruption figure"}
+{"sid": "ets2/p015/s01", "fn": ["DISPLAY"], "strength": "-", "rel": "NONE", "to": [], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p015/s02", "fn": ["DISPLAY"], "strength": "-", "rel": "ELABORATES", "to": [1], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p015/s03", "fn": ["DISPLAY"], "strength": "-", "rel": "ELABORATES", "to": [2], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p015/s04", "fn": ["DISPLAY"], "strength": "-", "rel": "NEXT", "to": [2], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p015/s05", "fn": ["DISPLAY"], "strength": "-", "rel": "ELABORATES", "to": [4], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p015/s06", "fn": ["DISPLAY"], "strength": "-", "rel": "NEXT", "to": [4], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p015/s07", "fn": ["DISPLAY"], "strength": "-", "rel": "NEXT", "to": [6], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p015/s08", "fn": ["DISPLAY"], "strength": "-", "rel": "ELABORATES", "to": [7], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p015/s09", "fn": ["DISPLAY"], "strength": "-", "rel": "NEXT", "to": [7], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p015/s10", "fn": ["DEFINITION"], "strength": "-", "rel": "ELABORATES", "to": [9], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p015/s11", "fn": ["DISPLAY"], "strength": "-", "rel": "NEXT", "to": [9], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p015/s12", "fn": ["METHOD", "DISPLAY"], "strength": "-", "rel": "ELABORATES", "to": [11], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p015/s13", "fn": ["AVAILABILITY"], "strength": "-", "rel": "NONE", "to": [], "xpar": "NONE", "note": ""}
+{"pid": "ets2/p015", "gist": "Legend for panels on the functional effects of deleting the chr21q22 enhancer"}
+{"sid": "ets2/p016/s01", "fn": ["METHOD", "AIM"], "strength": "-", "rel": "NONE", "to": [], "xpar": "USES", "note": ""}
+{"sid": "ets2/p016/s02", "fn": ["RESULT"], "strength": "A", "rel": "RESULT_OF", "to": [1], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p016/s03", "fn": ["RESULT"], "strength": "A", "rel": "ELABORATES", "to": [2], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p016/s04", "fn": ["METHOD", "AIM"], "strength": "-", "rel": "RESPONDS_TO", "to": [2], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p016/s05", "fn": ["RESULT", "INTERPRETATION"], "strength": "A", "rel": "RESULT_OF", "to": [4], "xpar": "USES", "note": "torn on order with INTERPRETATION first: the main clause is the inference, the enriched pathways the substance"}
+{"sid": "ets2/p016/s06", "fn": ["RESULT", "INTERPRETATION"], "strength": "A", "rel": "NEXT", "to": [5], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p016/s07", "fn": ["RESULT"], "strength": "A", "rel": "NEXT", "to": [6], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p016/s08", "fn": ["RESULT", "INTERPRETATION"], "strength": "A", "rel": "ELABORATES", "to": [2], "xpar": "NONE", "note": "torn on order with INTERPRETATION first: 'not due to' is the main clause"}
+{"sid": "ets2/p016/s09", "fn": ["RESULT"], "strength": "A", "rel": "NEXT", "to": [8], "xpar": "USES", "note": ""}
+{"sid": "ets2/p016/s10", "fn": ["INTERPRETATION"], "strength": "A", "rel": "CONCLUDES", "to": [2, 5, 9], "xpar": "USES", "note": ""}
+{"sid": "ets2/p016/s11", "fn": ["RESULT"], "strength": "A", "rel": "EVIDENCE_FOR", "to": [10], "xpar": "NONE", "note": ""}
+{"pid": "ets2/p016", "gist": "Reports transcriptomic and pathway analyses of ETS2 loss and concludes an essential role"}
+{"sid": "ets2/p017/s01", "fn": ["AIM"], "strength": "-", "rel": "NONE", "to": [], "xpar": "USES", "note": ""}
+{"sid": "ets2/p017/s02", "fn": ["METHOD"], "strength": "-", "rel": "RESPONDS_TO", "to": [1], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p017/s03", "fn": ["METHOD"], "strength": "-", "rel": "ELABORATES", "to": [2], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p017/s04", "fn": ["METHOD"], "strength": "-", "rel": "NEXT", "to": [3], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p017/s05", "fn": ["RESULT"], "strength": "A", "rel": "RESULT_OF", "to": [4], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p017/s06", "fn": ["METHOD", "AIM"], "strength": "-", "rel": "RESPONDS_TO", "to": [5], "xpar": "USES", "note": ""}
+{"sid": "ets2/p017/s07", "fn": ["RESULT"], "strength": "A", "rel": "RESULT_OF", "to": [6], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p017/s08", "fn": ["INTERPRETATION"], "strength": "A", "rel": "CONCLUDES", "to": [7], "xpar": "USES", "note": ""}
+{"pid": "ets2/p017", "gist": "Reports overexpression experiments showing ETS2 is sufficient to drive inflammatory programmes"}
+{"sid": "ets2/p018/s01", "fn": ["INTERPRETATION"], "strength": "A", "rel": "NONE", "to": [], "xpar": "RESTATES", "note": ""}
+{"sid": "ets2/p018/s02", "fn": ["DISPLAY"], "strength": "-", "rel": "ELABORATES", "to": [1], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p018/s03", "fn": ["ADMIN"], "strength": "-", "rel": "ELABORATES", "to": [2], "xpar": "NONE", "note": "torn with METHOD, as in the other legends"}
+{"sid": "ets2/p018/s04", "fn": ["DISPLAY"], "strength": "-", "rel": "NEXT", "to": [2], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p018/s05", "fn": ["DISPLAY"], "strength": "-", "rel": "ELABORATES", "to": [4], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p018/s06", "fn": ["DEFINITION"], "strength": "-", "rel": "ELABORATES", "to": [4], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p018/s07", "fn": ["DISPLAY"], "strength": "-", "rel": "NEXT", "to": [4], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p018/s08", "fn": ["DISPLAY"], "strength": "-", "rel": "ELABORATES", "to": [7], "xpar": "USES", "note": ""}
+{"sid": "ets2/p018/s09", "fn": ["DISPLAY"], "strength": "-", "rel": "ELABORATES", "to": [7], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p018/s10", "fn": ["DISPLAY"], "strength": "-", "rel": "NEXT", "to": [7], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p018/s11", "fn": ["DISPLAY"], "strength": "-", "rel": "ELABORATES", "to": [10], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p018/s12", "fn": ["DISPLAY"], "strength": "-", "rel": "ELABORATES", "to": [10], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p018/s13", "fn": ["DISPLAY"], "strength": "-", "rel": "NEXT", "to": [10], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p018/s14", "fn": ["DISPLAY"], "strength": "-", "rel": "ELABORATES", "to": [13], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p018/s15", "fn": ["DISPLAY", "DEFINITION"], "strength": "-", "rel": "ELABORATES", "to": [13], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p018/s16", "fn": ["DISPLAY"], "strength": "-", "rel": "NEXT", "to": [13], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p018/s17", "fn": ["DISPLAY"], "strength": "-", "rel": "ELABORATES", "to": [16], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p018/s18", "fn": ["AVAILABILITY"], "strength": "-", "rel": "NONE", "to": [], "xpar": "NONE", "note": ""}
+{"pid": "ets2/p018", "gist": "Legend for panels on ETS2 overexpression, disease signatures and genetic enrichment"}
+{"sid": "ets2/p019/s01", "fn": ["METHOD", "AIM"], "strength": "-", "rel": "NONE", "to": [], "xpar": "USES", "note": ""}
+{"sid": "ets2/p019/s02", "fn": ["RESULT"], "strength": "A", "rel": "RESULT_OF", "to": [1], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p019/s03", "fn": ["RESULT", "INTERPRETATION"], "strength": "A", "rel": "NEXT", "to": [2], "xpar": "NONE", "note": ""}
+{"pid": "ets2/p019", "gist": "Shows ETS2 overexpression reproduces disease macrophage signatures but not unrelated activation"}
+{"sid": "ets2/p020/s01", "fn": ["HYPOTHESIS"], "strength": "P", "rel": "NONE", "to": [], "xpar": "USES", "note": ""}
+{"sid": "ets2/p020/s02", "fn": ["BACKGROUND", "GAP"], "strength": "A", "rel": "NONE", "to": [], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p020/s03", "fn": ["METHOD", "AIM"], "strength": "-", "rel": "RESPONDS_TO", "to": [1], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p020/s04", "fn": ["BACKGROUND"], "strength": "A", "rel": "EVIDENCE_FOR", "to": [1], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p020/s05", "fn": ["RESULT", "METHOD"], "strength": "A", "rel": "RESPONDS_TO", "to": [3], "xpar": "USES", "note": ""}
+{"sid": "ets2/p020/s06", "fn": ["RESULT", "BACKGROUND"], "strength": "A", "rel": "ELABORATES", "to": [5], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p020/s07", "fn": ["RESULT"], "strength": "A", "rel": "NEXT", "to": [5], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p020/s08", "fn": ["METHOD", "AIM"], "strength": "-", "rel": "RESPONDS_TO", "to": [5], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p020/s09", "fn": ["METHOD"], "strength": "-", "rel": "ELABORATES", "to": [8], "xpar": "USES", "note": ""}
+{"sid": "ets2/p020/s10", "fn": ["METHOD"], "strength": "-", "rel": "ELABORATES", "to": [9], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p020/s11", "fn": ["RESULT"], "strength": "A", "rel": "RESULT_OF", "to": [8], "xpar": "NONE", "note": "torn with COMPARISON: it ranks this work's gene list against known pathways, but both enrichments were computed here"}
+{"sid": "ets2/p020/s12", "fn": ["RESULT"], "strength": "A", "rel": "NEXT", "to": [11], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p020/s13", "fn": ["INTERPRETATION"], "strength": "S", "rel": "CONCLUDES", "to": [11, 12], "xpar": "NONE", "note": ""}
+{"pid": "ets2/p020", "gist": "Tests and finds disease genetics strongly enriched in ETS2-regulated macrophage genes"}
+{"sid": "ets2/p021/s01", "fn": ["DISPLAY"], "strength": "-", "rel": "NONE", "to": [], "xpar": "NONE", "note": "torn with RESULT: the table title also asserts that these genes are downregulated"}
+{"pid": "ets2/p021", "gist": "Table title naming the IBD risk genes that the table lists"}
+{"sid": "ets2/p022/s01", "fn": ["DISPLAY"], "strength": "-", "rel": "NONE", "to": [], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p022/s02", "fn": ["DISPLAY"], "strength": "-", "rel": "ELABORATES", "to": [1], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p022/s03", "fn": ["DISPLAY"], "strength": "-", "rel": "NEXT", "to": [2], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p022/s04", "fn": ["DISPLAY", "DEFINITION"], "strength": "-", "rel": "NEXT", "to": [3], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p022/s05", "fn": ["DISPLAY", "DEFINITION"], "strength": "-", "rel": "NEXT", "to": [4], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p022/s06", "fn": ["BACKGROUND"], "strength": "A", "rel": "ELABORATES", "to": [5], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p022/s07", "fn": ["DISPLAY"], "strength": "-", "rel": "NEXT", "to": [5], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p022/s08", "fn": ["DISPLAY", "DEFINITION"], "strength": "-", "rel": "NEXT", "to": [7], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p022/s09", "fn": ["BACKGROUND"], "strength": "A", "rel": "ELABORATES", "to": [8], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p022/s10", "fn": ["DISPLAY", "DEFINITION"], "strength": "-", "rel": "NEXT", "to": [8], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p022/s11", "fn": ["DISPLAY"], "strength": "-", "rel": "NEXT", "to": [10], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p022/s12", "fn": ["RESULT"], "strength": "A", "rel": "CONCLUDES", "to": [3, 5, 8, 11], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p022/s13", "fn": ["METHOD"], "strength": "-", "rel": "ELABORATES", "to": [3], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p022/s14", "fn": ["METHOD"], "strength": "-", "rel": "ELABORATES", "to": [4, 5, 7, 8, 10, 11], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p022/s15", "fn": ["NAVIGATION"], "strength": "-", "rel": "ELABORATES", "to": [1], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p022/s16", "fn": ["DISPLAY"], "strength": "-", "rel": "NEXT", "to": [11], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p022/s17", "fn": ["DISPLAY"], "strength": "-", "rel": "NEXT", "to": [16], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p022/s18", "fn": ["DISPLAY"], "strength": "-", "rel": "ELABORATES", "to": [17], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p022/s19", "fn": ["AVAILABILITY"], "strength": "-", "rel": "NONE", "to": [], "xpar": "NONE", "note": ""}
+{"pid": "ets2/p022", "gist": "Legend for polygenic risk score panels and the SNPsea enrichment plots"}
+{"sid": "ets2/p023/s01", "fn": ["AIM"], "strength": "-", "rel": "NONE", "to": [], "xpar": "USES", "note": ""}
+{"sid": "ets2/p023/s02", "fn": ["GAP"], "strength": "-", "rel": "CONTRASTS", "to": [1], "xpar": "NONE", "note": "torn with LIMITATION: the obstacle faces anyone studying ETS2, not only this work"}
+{"sid": "ets2/p023/s03", "fn": ["METHOD", "AIM"], "strength": "-", "rel": "RESPONDS_TO", "to": [2], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p023/s04", "fn": ["RESULT"], "strength": "A", "rel": "RESULT_OF", "to": [3], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p023/s05", "fn": ["BACKGROUND"], "strength": "A", "rel": "ELABORATES", "to": [4], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p023/s06", "fn": ["HYPOTHESIS", "RESULT"], "strength": "P", "rel": "CONCLUDES", "to": [4, 5], "xpar": "USES", "note": ""}
+{"sid": "ets2/p023/s07", "fn": ["METHOD", "AIM"], "strength": "-", "rel": "RESPONDS_TO", "to": [6], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p023/s08", "fn": ["RESULT"], "strength": "A", "rel": "RESULT_OF", "to": [7], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p023/s09", "fn": ["RESULT"], "strength": "A", "rel": "ELABORATES", "to": [8], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p023/s10", "fn": ["INTERPRETATION"], "strength": "S", "rel": "CONCLUDES", "to": [8, 9], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p023/s11", "fn": ["METHOD", "AIM"], "strength": "-", "rel": "RESPONDS_TO", "to": [6], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p023/s12", "fn": ["RESULT"], "strength": "A", "rel": "RESULT_OF", "to": [11], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p023/s13", "fn": ["INTERPRETATION"], "strength": "A", "rel": "CONCLUDES", "to": [8, 12], "xpar": "NONE", "note": ""}
+{"pid": "ets2/p023", "gist": "Tests metabolic reprogramming as the mechanism and finds it insufficient to explain inflammation"}

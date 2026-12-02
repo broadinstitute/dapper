@@ -1,0 +1,94 @@
+{
+ "OBI:0000274": {
+  "found": true,
+  "label": "adding a material entity into a target",
+  "ontology": "obi",
+  "obsolete": false,
+  "definition": "is a process with the objective to place a material entity bearing the 'material to be added role' into a material bearing the 'target of material addition role'.",
+  "used_as": [
+   "step 2 technique"
+  ]
+ },
+ "CHEBI:88249": {
+  "found": true,
+  "label": "PD 0325901",
+  "ontology": "chebi",
+  "obsolete": false,
+  "definition": "A hydroxamic acid ester that is benzhydroxamic acid (<em>N</em>-hydroxybenzamide) in which the hydroxamic acid group has been converted to the corresponding 2,3-dihydroxypropyl ester and in which the benzene ring has been substituted at position 2 by a (2-fluoro-4-iodophenyl)amino group and at positions 3 and 4 by fluorines (the <i>R</i> enantiomer).",
+  "used_as": [
+   "step 2 entity"
+  ]
+ },
+ "OBI:0000847": {
+  "found": true,
+  "label": "test substance role",
+  "ontology": "obi",
+  "obsolete": false,
+  "definition": "A role born by a material entity and realized in a process where the substance is used as specified as the independent variable for an investigation",
+  "used_as": [
+   "step 2 role"
+  ]
+ },
+ "UO:0000064": {
+  "found": true,
+  "label": "micromolar",
+  "ontology": "uo",
+  "obsolete": false,
+  "definition": "A unit of molarity which is equal to one millionth of a molar or 10^[-6] M.",
+  "used_as": [
+   "step 2 has_unit"
+  ]
+ },
+ "CHEBI:28262": {
+  "found": true,
+  "label": "dimethyl sulfoxide",
+  "ontology": "chebi",
+  "obsolete": false,
+  "definition": "A 2-carbon sulfoxide in which the sulfur atom has two methyl substituents.",
+  "used_as": [
+   "step 2 entity"
+  ]
+ },
+ "OBI:0000214": {
+  "found": true,
+  "label": "negative reference substance role",
+  "ontology": "obi",
+  "obsolete": false,
+  "definition": "a reference role in which the characteristics or responses elicited by the substance playing the reference substance role are used to establish a \"no effect\" response",
+  "used_as": [
+   "step 2 role"
+  ]
+ },
+ "EFO:0000724": {
+  "found": true,
+  "label": "timepoint",
+  "ontology": "efo",
+  "obsolete": false,
+  "definition": "Time point at which a sample or observation is made or taken from a biomaterial as measured from some reference point.",
+  "used_as": [
+   "step 2 has_attribute_type",
+   "step 3 has_attribute_type"
+  ]
+ },
+ "UO:0000033": {
+  "found": true,
+  "label": "day",
+  "ontology": "uo",
+  "obsolete": false,
+  "definition": "A time unit which is equal to 24 hours.",
+  "used_as": [
+   "step 2 has_unit",
+   "step 3 has_unit"
+  ]
+ },
+ "OBI:0000659": {
+  "found": true,
+  "label": "specimen collection process",
+  "ontology": "obi",
+  "obsolete": false,
+  "definition": "A planned process with the objective to obtain a material entity for potential use as an input upon which measurements or observations are performed.",
+  "used_as": [
+   "step 3 technique"
+  ]
+ }
+}

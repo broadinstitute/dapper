@@ -1,0 +1,80 @@
+{"sid": "opensafely/p001/s01", "fn": ["BACKGROUND"], "strength": "A", "rel": "NONE", "to": [], "xpar": "RESTATES", "note": ""}
+{"sid": "opensafely/p001/s02", "fn": ["GAP"], "strength": "-", "rel": "CONCLUDES", "to": [1], "xpar": "RESTATES", "note": ""}
+{"pid": "opensafely/p001", "gist": "Opens with the pandemic's toll and the urgent need for new analytic approaches."}
+{"sid": "opensafely/p005/s01", "fn": ["BACKGROUND"], "strength": "A", "rel": "NONE", "to": [], "xpar": "NONE", "note": ""}
+{"sid": "opensafely/p005/s02", "fn": ["BACKGROUND"], "strength": "A", "rel": "NEXT", "to": [1], "xpar": "NONE", "note": ""}
+{"pid": "opensafely/p005", "gist": "Sets the scene with global and UK case and death counts over time."}
+{"sid": "opensafely/p006/s01", "fn": ["BACKGROUND"], "strength": "A", "rel": "NONE", "to": [], "xpar": "NONE", "note": ""}
+{"sid": "opensafely/p006/s02", "fn": ["BACKGROUND"], "strength": "A", "rel": "NEXT", "to": [1], "xpar": "NONE", "note": ""}
+{"sid": "opensafely/p006/s03", "fn": ["BACKGROUND", "GAP"], "strength": "A", "rel": "ELABORATES", "to": [2], "xpar": "NONE", "note": ""}
+{"sid": "opensafely/p006/s04", "fn": ["BACKGROUND"], "strength": "A", "rel": "ELABORATES", "to": [2], "xpar": "NONE", "note": ""}
+{"sid": "opensafely/p006/s05", "fn": ["BACKGROUND"], "strength": "A", "rel": "ELABORATES", "to": [2], "xpar": "NONE", "note": ""}
+{"sid": "opensafely/p006/s06", "fn": ["GAP"], "strength": "-", "rel": "NEXT", "to": [2], "xpar": "NONE", "note": ""}
+{"sid": "opensafely/p006/s07", "fn": ["BACKGROUND", "GAP"], "strength": "A", "rel": "NEXT", "to": [6], "xpar": "NONE", "note": ""}
+{"pid": "opensafely/p006", "gist": "Reviews what earlier studies found on risk factors and what remains unclear."}
+{"sid": "opensafely/p011/s01", "fn": ["RESULT"], "strength": "A", "rel": "NONE", "to": [], "xpar": "NONE", "note": ""}
+{"sid": "opensafely/p011/s02", "fn": ["BACKGROUND"], "strength": "A", "rel": "EVIDENCE_FOR", "to": [1], "xpar": "RESTATES", "note": "Torn with COMPARISON: implies agreement with s01, but only the prior work is in the sentence."}
+{"sid": "opensafely/p011/s03", "fn": ["INTERPRETATION"], "strength": "A", "rel": "CONCLUDES", "to": [1], "xpar": "NONE", "note": ""}
+{"pid": "opensafely/p011", "gist": "Reports the ethnicity finding, sets it beside prior work, and interprets it."}
+{"sid": "opensafely/p012/s01", "fn": ["RESULT", "COMPARISON"], "strength": "A", "rel": "NONE", "to": [], "xpar": "NONE", "note": ""}
+{"sid": "opensafely/p012/s02", "fn": ["INTERPRETATION"], "strength": "A", "rel": "ELABORATES", "to": [1], "xpar": "NONE", "note": "Torn with RESULT for the main clause (reports the adjustment outcome in words, no data); kept as p011 s03. Main clause asserted; trailing 'suggesting ... may' is P."}
+{"pid": "opensafely/p012", "gist": "Reports the deprivation gradient and infers that existing disease does not explain it."}
+{"sid": "opensafely/p013/s01", "fn": ["RESULT"], "strength": "A", "rel": "NONE", "to": [], "xpar": "NONE", "note": ""}
+{"sid": "opensafely/p013/s02", "fn": ["RESULT"], "strength": "A", "rel": "NEXT", "to": [1], "xpar": "NONE", "note": ""}
+{"sid": "opensafely/p013/s03", "fn": ["RESULT"], "strength": "A", "rel": "NEXT", "to": [2], "xpar": "NONE", "note": ""}
+{"sid": "opensafely/p013/s04", "fn": ["RESULT"], "strength": "A", "rel": "NEXT", "to": [3], "xpar": "NONE", "note": ""}
+{"sid": "opensafely/p013/s05", "fn": ["COMPARISON"], "strength": "A", "rel": "EVIDENCE_FOR", "to": [1, 2, 3, 4], "xpar": "NONE", "note": ""}
+{"sid": "opensafely/p013/s06", "fn": ["INTERPRETATION", "COMPARISON"], "strength": "A", "rel": "CONTRASTS", "to": [5], "xpar": "NONE", "note": "Torn on order: main clause states significance ('were notable'), but the substance is the disagreement with early data (COMPARISON)."}
+{"pid": "opensafely/p013", "gist": "Reports obesity and comorbidity associations and compares them with earlier studies."}
+{"sid": "opensafely/p014/s01", "fn": ["RESULT", "COMPARISON"], "strength": "A", "rel": "NONE", "to": [], "xpar": "NONE", "note": ""}
+{"sid": "opensafely/p014/s02", "fn": ["RESULT", "METHOD"], "strength": "A", "rel": "RESPONDS_TO", "to": [1], "xpar": "NONE", "note": "Coordinate clauses (explored / found); RESULT put first as the part the sentence could least do without."}
+{"sid": "opensafely/p014/s03", "fn": ["INTERPRETATION", "LIMITATION"], "strength": "P", "rel": "CONCLUDES", "to": [2], "xpar": "NONE", "note": "Torn on order: main clause is a speculated explanation ('could be consequences'); the caveat that the HR cannot be read causally (LIMITATION, asserted) may be the sentence's real job."}
+{"sid": "opensafely/p014/s04", "fn": ["METHOD", "RESULT"], "strength": "-", "rel": "RESPONDS_TO", "to": [3], "xpar": "NONE", "note": ""}
+{"sid": "opensafely/p014/s05", "fn": ["INTERPRETATION", "COMPARISON", "OUTLOOK"], "strength": "S", "rel": "CONCLUDES", "to": [4], "xpar": "NONE", "note": ""}
+{"pid": "opensafely/p014", "gist": "Reports a puzzling smoking result, probes it with further models, and interprets it."}
+{"sid": "opensafely/p024/s01", "fn": ["BACKGROUND"], "strength": "A", "rel": "NONE", "to": [], "xpar": "NONE", "note": ""}
+{"sid": "opensafely/p024/s02", "fn": ["INTERPRETATION"], "strength": "A", "rel": "EVIDENCE_FOR", "to": [1], "xpar": "RESTATES", "note": ""}
+{"sid": "opensafely/p024/s03", "fn": ["INTERPRETATION"], "strength": "A", "rel": "NEXT", "to": [2], "xpar": "RESTATES", "note": ""}
+{"sid": "opensafely/p024/s04", "fn": ["OUTLOOK"], "strength": "A", "rel": "CONCLUDES", "to": [3], "xpar": "NONE", "note": "Torn with GAP ('are urgently needed', with a reference); read as a recommendation."}
+{"sid": "opensafely/p024/s05", "fn": ["OUTLOOK"], "strength": "P", "rel": "ELABORATES", "to": [4], "xpar": "NONE", "note": ""}
+{"sid": "opensafely/p024/s06", "fn": ["OUTLOOK", "LIMITATION"], "strength": "A", "rel": "NEXT", "to": [4], "xpar": "NONE", "note": ""}
+{"pid": "opensafely/p024", "gist": "Draws policy implications from the findings and calls for protective action and further studies."}
+{"sid": "opensafely/p031/s01", "fn": ["METHOD"], "strength": "-", "rel": "NONE", "to": [], "xpar": "NONE", "note": ""}
+{"sid": "opensafely/p031/s02", "fn": ["BACKGROUND"], "strength": "A", "rel": "ELABORATES", "to": [1], "xpar": "NONE", "note": ""}
+{"sid": "opensafely/p031/s03", "fn": ["BACKGROUND"], "strength": "A", "rel": "ELABORATES", "to": [2], "xpar": "NONE", "note": ""}
+{"sid": "opensafely/p031/s04", "fn": ["BACKGROUND"], "strength": "A", "rel": "ELABORATES", "to": [2], "xpar": "NONE", "note": ""}
+{"sid": "opensafely/p031/s05", "fn": ["METHOD"], "strength": "-", "rel": "ELABORATES", "to": [1], "xpar": "NONE", "note": ""}
+{"sid": "opensafely/p031/s06", "fn": ["METHOD"], "strength": "-", "rel": "NEXT", "to": [5], "xpar": "NONE", "note": ""}
+{"sid": "opensafely/p031/s07", "fn": ["METHOD"], "strength": "-", "rel": "NEXT", "to": [6], "xpar": "NONE", "note": ""}
+{"sid": "opensafely/p031/s08", "fn": ["METHOD", "AVAILABILITY"], "strength": "-", "rel": "NEXT", "to": [7], "xpar": "NONE", "note": ""}
+{"pid": "opensafely/p031", "gist": "Describes the source records system and how the study dataset was built and handled."}
+{"sid": "opensafely/p032/s01", "fn": ["METHOD"], "strength": "-", "rel": "NONE", "to": [], "xpar": "NONE", "note": ""}
+{"sid": "opensafely/p032/s02", "fn": ["METHOD"], "strength": "-", "rel": "ELABORATES", "to": [1], "xpar": "NONE", "note": ""}
+{"sid": "opensafely/p032/s03", "fn": ["METHOD"], "strength": "-", "rel": "NEXT", "to": [2], "xpar": "NONE", "note": ""}
+{"sid": "opensafely/p032/s04", "fn": ["METHOD"], "strength": "-", "rel": "ELABORATES", "to": [3], "xpar": "NONE", "note": ""}
+{"pid": "opensafely/p032", "gist": "Defines who was included in the cohort and how long they were followed."}
+{"sid": "opensafely/p040/s01", "fn": ["METHOD"], "strength": "-", "rel": "NONE", "to": [], "xpar": "NONE", "note": ""}
+{"sid": "opensafely/p040/s02", "fn": ["BACKGROUND"], "strength": "A", "rel": "ELABORATES", "to": [1], "xpar": "NONE", "note": ""}
+{"sid": "opensafely/p040/s03", "fn": ["BACKGROUND"], "strength": "A", "rel": "ELABORATES", "to": [2], "xpar": "NONE", "note": ""}
+{"sid": "opensafely/p040/s04", "fn": ["BACKGROUND"], "strength": "A", "rel": "NEXT", "to": [2], "xpar": "NONE", "note": ""}
+{"sid": "opensafely/p040/s05", "fn": ["METHOD"], "strength": "-", "rel": "ELABORATES", "to": [1], "xpar": "NONE", "note": ""}
+{"sid": "opensafely/p040/s06", "fn": ["METHOD"], "strength": "-", "rel": "ELABORATES", "to": [5], "xpar": "NONE", "note": ""}
+{"sid": "opensafely/p040/s07", "fn": ["METHOD"], "strength": "-", "rel": "NEXT", "to": [6], "xpar": "NONE", "note": ""}
+{"sid": "opensafely/p040/s08", "fn": ["METHOD"], "strength": "-", "rel": "NEXT", "to": [7], "xpar": "NONE", "note": ""}
+{"sid": "opensafely/p040/s09", "fn": ["AVAILABILITY"], "strength": "-", "rel": "ELABORATES", "to": [5], "xpar": "NONE", "note": ""}
+{"pid": "opensafely/p040", "gist": "Explains how covariates were identified from coded records and how code lists were built."}
+{"sid": "opensafely/p042/s01", "fn": ["METHOD"], "strength": "-", "rel": "NONE", "to": [], "xpar": "NONE", "note": ""}
+{"sid": "opensafely/p042/s02", "fn": ["METHOD"], "strength": "-", "rel": "NEXT", "to": [1], "xpar": "NONE", "note": ""}
+{"sid": "opensafely/p042/s03", "fn": ["METHOD"], "strength": "-", "rel": "NEXT", "to": [1], "xpar": "USES", "note": ""}
+{"sid": "opensafely/p042/s04", "fn": ["METHOD"], "strength": "-", "rel": "NEXT", "to": [3], "xpar": "NONE", "note": ""}
+{"sid": "opensafely/p042/s05", "fn": ["METHOD"], "strength": "-", "rel": "NEXT", "to": [4], "xpar": "NONE", "note": ""}
+{"sid": "opensafely/p042/s06", "fn": ["METHOD"], "strength": "-", "rel": "ELABORATES", "to": [5], "xpar": "NONE", "note": ""}
+{"pid": "opensafely/p042", "gist": "Describes how missing data were handled in the main and sensitivity analyses."}
+{"sid": "opensafely/p045/s01", "fn": ["ADMIN"], "strength": "-", "rel": "NONE", "to": [], "xpar": "NONE", "note": "Considered OTHER: data-governance roles are not in ADMIN's list, but read as the same family as ethics approval and consent."}
+{"sid": "opensafely/p045/s02", "fn": ["METHOD", "ADMIN"], "strength": "-", "rel": "NEXT", "to": [1], "xpar": "NONE", "note": "Torn with ADMIN first: mostly says how the platform is secured and accessed (METHOD), framed as accreditation and compliance."}
+{"sid": "opensafely/p045/s03", "fn": ["ADMIN"], "strength": "-", "rel": "NEXT", "to": [2], "xpar": "NONE", "note": "Considered OTHER: data-protection compliance is not in ADMIN's list, but is the same family as ethics approval."}
+{"sid": "opensafely/p045/s04", "fn": ["BACKGROUND"], "strength": "A", "rel": "NEXT", "to": [3], "xpar": "NONE", "note": "Torn with ADMIN: a cited fact about a government action, true apart from this work, but here as the legal basis for the data use."}
+{"sid": "opensafely/p045/s05", "fn": ["ADMIN"], "strength": "-", "rel": "CONCLUDES", "to": [3, 4], "xpar": "NONE", "note": "Considered OTHER: legal basis for data linkage is not in ADMIN's list, but is the same family as ethics approval and consent."}
+{"sid": "opensafely/p045/s06", "fn": ["ADMIN", "BACKGROUND"], "strength": "-", "rel": "ELABORATES", "to": [4], "xpar": "NONE", "note": "Torn on order: first half is a general legal requirement (BACKGROUND), second half says practices were informed of this platform (ADMIN)."}
+{"sid": "opensafely/p045/s07", "fn": ["ADMIN"], "strength": "-", "rel": "NEXT", "to": [6], "xpar": "NONE", "note": ""}
+{"pid": "opensafely/p045", "gist": "States the data governance, security, legal basis and ethics approval for the work."}

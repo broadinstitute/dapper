@@ -42,18 +42,18 @@ edge_group_overrides:
 edge_endpoints:
   Used:
     subject: [Activity]
-    object: [File, C2M2File, Dataset, ResultCollection, Set, GeneSet, GeneProgram, Claim, ScientificAccount, CausalGraph, EvidenceItem, Paragraph, Proposition, ClaimScore, Nanopublication, Publication, Question, KnowledgeGap, Hypothesis]
+    object: [File, C2M2File, Dataset, ResultCollection, AccountCollection, Set, GeneSet, GeneProgram, Claim, ScientificAccount, CausalGraph, EvidenceItem, Paragraph, Proposition, ClaimScore, Nanopublication, Publication, Question, KnowledgeGap, Hypothesis]
   WasGeneratedBy:
-    subject: [Dataset, ResultCollection, Set, GeneSet, GeneProgram, CellState, File, C2M2File, Embedding, Claim, ScientificAccount, CausalGraph, EvidenceItem, Paragraph, NanopubProvenance, Question, KnowledgeGap, Hypothesis]
+    subject: [Dataset, ResultCollection, AccountCollection, Set, GeneSet, GeneProgram, CellState, File, C2M2File, Embedding, ValueLocator, Claim, ScientificAccount, CausalGraph, EvidenceItem, Paragraph, NanopubProvenance, Question, KnowledgeGap, Hypothesis]
     object: [Activity]
   WasDerivedFrom:
-    subject: [Dataset, ResultCollection, Set, GeneSet, GeneProgram, File, C2M2File, Claim, ScientificAccount, CausalGraph, EvidenceItem, Paragraph, NanopubProvenance, Question, KnowledgeGap, Hypothesis]
-    object: [Dataset, ResultCollection, Set, GeneSet, GeneProgram, File, C2M2File, DrsObject, Claim, ScientificAccount, CausalGraph, EvidenceItem, Paragraph, Proposition, ClaimScore, Nanopublication, Publication, Question, KnowledgeGap, Hypothesis]
+    subject: [Dataset, ResultCollection, AccountCollection, Set, GeneSet, GeneProgram, File, C2M2File, Claim, ScientificAccount, CausalGraph, EvidenceItem, Paragraph, NanopubProvenance, Question, KnowledgeGap, Hypothesis]
+    object: [Dataset, ResultCollection, AccountCollection, Set, GeneSet, GeneProgram, File, C2M2File, DrsObject, Claim, ScientificAccount, CausalGraph, EvidenceItem, Paragraph, Proposition, ClaimScore, Nanopublication, Publication, Question, KnowledgeGap, Hypothesis]
   HasDrsObject:
     subject: [Dataset]
     object: [DrsObject]
   HasFile:
-    subject: [Dataset]
+    subject: [Dataset, Publication]
     object: [File, C2M2File]
   DrsRepresentation:
     subject: [File, C2M2File]
@@ -62,22 +62,22 @@ edge_endpoints:
     subject: [Activity]
     object: [AgenticWorkspace]
   HasCreator:
-    subject: [Dataset, ResultCollection, Set, GeneSet, GeneProgram, CellState, Claim, ScientificAccount, CausalGraph, EvidenceItem, Paragraph, Question, KnowledgeGap, Hypothesis]
+    subject: [Dataset, ResultCollection, AccountCollection, Set, GeneSet, GeneProgram, CellState, Claim, ScientificAccount, CausalGraph, EvidenceItem, Paragraph, Question, KnowledgeGap, Hypothesis]
     object: [Person, Organization]
   HasContributor:
-    subject: [Dataset, ResultCollection, Set, GeneSet, GeneProgram, CellState, Claim, ScientificAccount, CausalGraph, EvidenceItem, Paragraph, Question, KnowledgeGap, Hypothesis]
+    subject: [Dataset, ResultCollection, AccountCollection, Set, GeneSet, GeneProgram, CellState, Claim, ScientificAccount, CausalGraph, EvidenceItem, Paragraph, Question, KnowledgeGap, Hypothesis]
     object: [Person, Organization]
   WasAttributedTo:
-    subject: [Dataset, ResultCollection, Set, GeneSet, GeneProgram, CellState, Claim, ScientificAccount, CausalGraph, EvidenceItem, Paragraph, NanopubProvenance, Question, KnowledgeGap, Hypothesis]
+    subject: [Dataset, ResultCollection, AccountCollection, Set, GeneSet, GeneProgram, CellState, Claim, ScientificAccount, CausalGraph, EvidenceItem, Paragraph, NanopubProvenance, Question, KnowledgeGap, Hypothesis]
     object: [Person, Organization]
   FundedBy:
-    subject: [Dataset, ResultCollection, Set, GeneSet, GeneProgram, CellState, Claim, ScientificAccount, CausalGraph, EvidenceItem, Paragraph, Question, KnowledgeGap, Hypothesis]
+    subject: [Dataset, ResultCollection, AccountCollection, Set, GeneSet, GeneProgram, CellState, Claim, ScientificAccount, CausalGraph, EvidenceItem, Paragraph, Question, KnowledgeGap, Hypothesis]
     object: [Award]
   IsDescribedBy:
-    subject: [Dataset, ResultCollection, Set, GeneSet, GeneProgram, CellState, Claim, ScientificAccount, CausalGraph, EvidenceItem, Paragraph, Question, KnowledgeGap, Hypothesis]
+    subject: [Dataset, ResultCollection, AccountCollection, Set, GeneSet, GeneProgram, CellState, Claim, ScientificAccount, CausalGraph, EvidenceItem, Paragraph, Question, KnowledgeGap, Hypothesis]
     object: [Publication]
   HasRecommendedCitation:
-    subject: [Dataset, ResultCollection, Set, GeneSet, GeneProgram, CellState, Claim, ScientificAccount, CausalGraph, EvidenceItem, Paragraph, Question, KnowledgeGap, Hypothesis]
+    subject: [Dataset, ResultCollection, AccountCollection, Set, GeneSet, GeneProgram, CellState, Claim, ScientificAccount, CausalGraph, EvidenceItem, Paragraph, Question, KnowledgeGap, Hypothesis]
     object: [RecommendedCitation]
   HasDataUseTerm:
     subject: [Dataset, Set, GeneSet, GeneProgram, CellState]
@@ -86,7 +86,7 @@ edge_endpoints:
     subject: [Activity]
     object: [LineageStep]
   HasMirrorProvenance:
-    subject: [Dataset, ResultCollection, Set, GeneSet, GeneProgram, CellState, Claim, ScientificAccount, CausalGraph, EvidenceItem, Paragraph, Question, KnowledgeGap, Hypothesis]
+    subject: [Dataset, ResultCollection, AccountCollection, Set, GeneSet, GeneProgram, CellState, Claim, ScientificAccount, CausalGraph, EvidenceItem, Paragraph, Question, KnowledgeGap, Hypothesis]
     object: [MirrorProvenance]
   PackagedAs:
     subject: [Dataset]
@@ -200,6 +200,32 @@ profiles:
         why: The account must identify its assembly or recording activity.
     activities_require_inputs: warning
     # Saved textual expressions point to their account, not the other way round.
+    reverse_context_predicates: [dapper:scientific_account]
+
+  account-collection:
+    title: Account collection (an encoded document)
+    description: >-
+      One version of the ScientificAccounts that express one publication, in
+      reading order, with the Paragraphs that carry their text and everything
+      those accounts reference. The member accounts are prov:hadMember members,
+      so they are not end results of their own; a document holding a single
+      account with no collection is still a `scientific-account`.
+    canonical_example: examples/example_account_collection.yaml
+    terminal:
+      class: AccountCollection
+      min: 1
+      max: 1
+    required_edges:
+      - group: was_generated_by_edges
+        object_class: Activity
+        min: 1
+        severity: error
+        why: >-
+          The collection must name the Activity that assembled it (the
+          extraction or authoring run), or the encoding cannot be traced to
+          the source text it was made from.
+    activities_require_inputs: warning
+    # Paragraphs point to their account, not the other way round.
     reverse_context_predicates: [dapper:scientific_account]
 
   result-collection:
