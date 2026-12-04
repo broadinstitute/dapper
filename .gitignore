@@ -15,3 +15,6 @@ dapp-out/
 # Graphify knowledge-graph output and config are local to each checkout.
 graphify-out/
 .graphifyignore
+
+# Browser-automation logs from local testing.
+.playwright-mcp/

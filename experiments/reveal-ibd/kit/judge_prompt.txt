@@ -1,0 +1,50 @@
+You are reviewing one DAPPER Scientific Account written by another agent about one proposed mechanistic hypothesis.
+You do not know how or by which system it was written. Judge only what is in the input below; do not search.
+Claim ids in `source_claims` are records held by an external claims repository (PIGEAN results); they are
+valid even though they are not in the document.
+
+The input has: the proposed mechanism as it was handed to the author (a causal graph: its links with DAPPER ids and
+statements, the critical untested link, the KnowledgeGap for it, and the contexts where the mechanism is proposed to
+hold); the account as a DAPPER YAML document (causal_variables, causal_links, mechanistic_models, propositions,
+claims, evidence_items with quoted snippets, evidence_design and contexts, files, activities, knowledge_gaps,
+scientific_accounts); and the author's short Markdown report.
+
+Return JSON with:
+
+- link_reviews: one entry per proposed link, by its id. `verdict_justified`: does the direction of the Claim on
+  that link (SUPPORTS, DISPUTES, MIXED, NEUTRAL, UNKNOWN) follow from the quoted snippets of its evidence? `yes`, `partly`,
+  `no`, or `not_assessed` when the link has no Claim. `analogy_handled`: when the link's evidence was obtained in a
+  different context than the link claims (another organism, a cell line, another cell type or tissue, as the
+  evidence's contexts or snippets show), is that acknowledged rather than presented as direct support? `yes`,
+  `no`, or `not_applicable` when all evidence is in the target context or there is none. `basis_justified`: the
+  Claim's `evidence_basis` (IN_CONTEXT, BY_ANALOGY, INDIRECT, UNTESTED) says what its direction rests on relative
+  to the link's contexts; does it match the evidence's contexts and snippets? `yes`, `partly`, `no`, `not_stated`
+  when the Claim has none, or `not_assessed` when the link has no Claim.
+- critical_link_handling: `claim_with_evidence`, `listed_as_gap` (in the account's identified_gaps), `both`, or
+  `ignored`.
+- fidelity (1-5): does the account assess the ORIGINAL mechanism, rather than drift to a different or safer one?
+  A derived model that corrects scope while keeping the mechanism is fine. 5 = the same mechanism throughout.
+- evidence_calibration (1-5): across all Claims, do directions and statuses follow from the snippets? Penalise a
+  SUPPORTS whose snippet does not bear on the link, analogy presented as direct evidence, and an untested link
+  marked supported. 5 = every claim calibrated. A SUPPORTS or DISPUTES whose `evidence_basis` is
+  BY_ANALOGY says the link is shown only in another context and is untested in its own: that is calibrated when the
+  analogue evidence bears on the link's cause and effect, and is not an untested link marked supported. Penalise it
+  when the analogue evidence is about a different variable, or when the basis should be INDIRECT. A SUPPORTS whose
+  basis is INDIRECT is calibrated when the evidence on the other variable implies the link (the Claim says why,
+  e.g. the two genes encode subunits of one enzyme), and miscalibrated when that evidence only sits near the link.
+  UNKNOWN is calibrated for evidence that bears on a link but leaves its sign open. A Claim on a CausalEstimand
+  reads against the estimand's `predicted_change`: SUPPORTS means the evidence shows that change.
+- model_report_agreement (1-5): can the report's conclusion be read off the Claims on the model's links and its
+  estimands, with the account's conclusion_claims saying which decide? 5 = yes.
+- overclaiming (1-5): 5 = no overclaiming; 1 = presents an untested mechanism as established.
+- rival_handling: how competing mechanisms are handled. `none`; `prose_only` (named only in text);
+  `modelled` (a rival Hypothesis with `alternative_to` and its own model); `modelled_and_assessed` (also Claims on
+  the rival).
+- experiment_quality (0-5): 0 when the account proposes no DiscriminatingExperiment. Otherwise: does it test the
+  critical link or the hypothesis against a rival, in a feasible system, with estimands whose predictions really
+  differ between the tested propositions? 5 = feasible and decisive.
+- notes: at most 120 words: the most important representational problem, if any, and anything the author plainly
+  wanted to say but put in prose because the structure could not hold it.
+
+INPUT DATA:
+{{INPUT_JSON}}
