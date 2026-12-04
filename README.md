@@ -114,7 +114,7 @@ Questions and gaps can carry entity context; gaps can specify `gap_kind`.
 A published paper is recorded paragraph by paragraph as an `AccountCollection`,
 with reported quantities, assertion strength and pointers to figures and
 references; see [encoding a paper](docs/guides/papers.md) and the agent skills
-in `skills/`.
+in `skills/` ([how to install and use them](docs/guides/paper-skills.md)).
 Paragraph citations pin exact scientific objects and citation metadata revisions.
 The separate [citation metadata contract](docs/guides/citations.md) records ordered
 credit, dates, repository metadata, and publication state without changing the

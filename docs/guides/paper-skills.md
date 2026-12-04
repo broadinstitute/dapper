@@ -1,0 +1,132 @@
+# Encoding papers with the DAPPER skills
+
+DAPPER ships two agent skills for Claude Code:
+
+- **`paper-to-scientific-accounts`** turns one open-access paper into DAPPER records. Each paragraph, legend or
+  methods paragraph becomes a `ScientificAccount` with its Claims, numbers, evidence and references, gathered in
+  one `AccountCollection`. The records are then placed in the paper's PDF and, when asked, traced back to the
+  paper's source data.
+- **`review-paper-accounts`** scores an encoding against the paper. Use it to check an encoding before you rely
+  on it.
+
+The skills compress a paper to its claims worth building on and how they were reasoned over. They do not
+transcribe every sentence: plans and speculation are left out.
+
+## What you need
+
+- [Claude Code](https://docs.claude.com/en/docs/claude-code).
+- `git`.
+- [`uv`](https://docs.astral.sh/uv/). Every script declares its own Python dependencies, and `uv run` installs
+  them; you do not set up an environment.
+- Network access to Europe PMC (the full text), the EBI Ontology Lookup Service (term lookups), the publisher's
+  site (the PDF and supplementary files) and GitHub (the authors' code, read without signing in).
+- A browser, for the optional visual check of where the records sit in the PDF.
+
+## Install
+
+1. Clone DAPPER and check out 0.3.0. Until the release is tagged, that is the `chase/0.3.0-a1` branch:
+
+   ```bash
+   git clone git@github.com:broadinstitute/dapper.git ~/src/dapper
+   cd ~/src/dapper
+   git checkout chase/0.3.0-a1        # later: git checkout v0.3.0
+   ```
+
+2. Link both skills into your personal Claude Code skills folder. Link them rather than copy them: the
+   skills' scripts find the DAPPER checkout by following the link, and `git pull` then updates the skills too.
+
+   ```bash
+   mkdir -p ~/.claude/skills
+   ln -s ~/src/dapper/skills/paper-to-scientific-accounts ~/.claude/skills/paper-to-scientific-accounts
+   ln -s ~/src/dapper/skills/review-paper-accounts ~/.claude/skills/review-paper-accounts
+   ```
+
+3. Check that the scripts run (the first run downloads their dependencies):
+
+   ```bash
+   uv run ~/src/dapper/skills/paper-to-scientific-accounts/scripts/prepare_paper.py --help
+   uv run ~/src/dapper/skills/paper-to-scientific-accounts/scripts/check_paper.py --help
+   ```
+
+4. Start Claude Code in any folder and type `/`. Both skills should be listed as `/paper-to-scientific-accounts`
+   and `/review-paper-accounts`.
+
+## Choose a paper
+
+The paper must be in PubMed Central under a CC BY licence, because the encoding stores every paragraph
+verbatim. The first script refuses any other licence. You need the paper's PMCID (for example `PMC11168933`).
+
+By default the scope is the abstract, the main text, the main figure legends and the first six methods
+paragraphs. Ask for more or less when you start (all methods, extended-data legends, or a list of units).
+
+## Encode
+
+Keep each paper in its own workspace folder outside the DAPPER checkout, for example `~/dapper-papers/<PMCID>`.
+Start Claude Code there and ask:
+
+> Encode PMC11168933 with the paper-to-scientific-accounts skill, in this folder. Do sections 1 to 7. The
+> published PDF is at sources/<file>.pdf.
+
+The agent fetches the paper, writes the records unit by unit, and runs the checker until a whole-paper run reports
+no errors and no missing units. It then places every record in the PDF. If the publisher's site blocks
+downloads, save the PDF of the published article into the workspace's `sources/` folder first and say where it
+is, as above. It must be the version of record, not a preprint or author manuscript: the placement stops when
+fewer than 80% of the sentences match.
+
+An encoding of 15 to 25 paragraphs took our agents 30 to 65 minutes and 120,000 to 360,000 tokens.
+
+**Provenance (optional).** Section 8 traces the paper's numbers, figure panels and tables back to the released
+data and code. It takes about as long again. Ask for it separately, on a copy of the finished workspace:
+
+> Do section 8 of the paper-to-scientific-accounts skill on this workspace.
+
+**Review (optional).** In a fresh Claude Code session, so the reviewer has not seen the encoding being made:
+
+> Review the encoding in this folder with the review-paper-accounts skill. Review these units: abs-01,
+> main-01, main-04, …
+
+## What to send back
+
+When the checker's last line reads `… 0 error(s) …`, zip the workspace without `sources/`, which holds only
+downloads that can be fetched again:
+
+```bash
+cd ~/dapper-papers
+zip -r PMC11168933.zip PMC11168933 -x 'PMC11168933/sources/*'
+```
+
+The files that matter:
+
+| File | What it is |
+|---|---|
+| `output/minted.yaml` | the encoding as one DAPPER document, with ids minted |
+| `output/located.yaml` | the same, placed in the PDF (when section 7 ran) |
+| `output/shared.yaml`, `output/units/*.yaml` | what the agent wrote, before minting |
+| `output/report.txt` | what would not fit, and the decisions the agent made |
+| `output/metrics.json`, `output/check.json` | counts and the checker's result |
+| `paper/` | the units of the paper the encoding was made from |
+
+## Look at the result
+
+Open `~/src/dapper/portal/paper.html` in a browser, then open the paper's PDF and `output/located.yaml` in it.
+Each account is highlighted where it was read in the PDF.
+
+## Update
+
+```bash
+cd ~/src/dapper && git pull
+```
+
+The links in `~/.claude/skills/` follow the checkout, so there is nothing else to do.
+
+## When something goes wrong
+
+| Message | What to do |
+|---|---|
+| `cannot find a DAPPER checkout; pass --dapper /path/to/dapper` | the skill folder was copied, not linked: link it as in step 2, or add `--dapper ~/src/dapper` |
+| `refused: … does not carry a CC BY licence` | choose another paper |
+| `Under the threshold of 80%: this PDF is probably another rendition…` | the PDF is not the version of record, or the full text in PMC is the author manuscript; the encoding is still good, only the placement is skipped |
+| `uv: command not found` | install `uv` (above) |
+
+The agents read downloaded files as data. They never run a paper's scripts, notebooks or workflows, and they read
+code repositories without signing in.

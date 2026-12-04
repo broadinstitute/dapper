@@ -32,7 +32,8 @@ Under the encoding's workspace:
   checker supplies.
 - `output/declined.json`: units the encoder declined, with reasons.
 - `output/check.json` and `output/metrics.json`: the mechanical layer.
-- The DAPPER checkout: `schema/*.yaml` define every class and field; `docs/guides/claims.md`,
+- The DAPPER checkout (`<DAPPER>`: two folders above this skill; if the skill folder is a link, above where it
+  points): `schema/*.yaml` define every class and field; `docs/guides/claims.md`,
   `docs/guides/papers.md` and `docs/guides/procedures.md` (steps, and which ontology terms fit) explain the model.
 - `output/located.yaml`, when the encoder located the encoding in the paper's PDF. Open `portal/paper.html`
   with it and the PDF to see each record at its words; the places are not scored.

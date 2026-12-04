@@ -33,7 +33,8 @@ to…"): they are not claims anyone can build on.
 
 Requires DAPPER 0.3.0-a1 with the paper-encoding classes (`AccountCollection`, `TextPointer`,
 `Claim.assertion_strength`, the `ClaimScore` quantity fields, `account_kind`, `ActivityStep`, page-region
-`ValueLocator`s). `<DAPPER>` below is the checkout that holds this skill. Before the first run, read
+`ValueLocator`s). `<DAPPER>` below is the checkout that holds this skill: when the skill folder is a link
+(installed under `~/.claude/skills/`), the checkout is two folders above where it points (`realpath` of this folder). Before the first run, read
 `references/patterns.md` here (the record patterns, with YAML) and `<DAPPER>/docs/guides/procedures.md` (how a
 methods paragraph becomes steps, and which ontologies to look in), and skim `<DAPPER>/docs/guides/papers.md` and
 `<DAPPER>/docs/guides/claims.md`. Look a field up in `<DAPPER>/schema/` when
