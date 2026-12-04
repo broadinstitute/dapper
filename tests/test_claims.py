@@ -313,3 +313,35 @@ def test_question_and_knowledge_gap_both_work_as_framing(claim_schema, account_e
     segments = render_account(account_example)
     assert any(s["role"] == "framing" and s["text"] == question["text"] for s in segments)
     assert not any(s["role"] == "knowledge_gap" for s in segments)
+
+
+# ---- a result reported without a point estimate (0.3.0-a1) -----------------------------------------------------
+@pytest.mark.parametrize("statistics", [{"p_value": 0.83}, {"sample_size": 18249, "sample_unit": "patients"},
+                                        {"statistical_test": "two-sided Wilcoxon signed-rank test", "p_value": 0.05,
+                                         "p_value_qualifier": "LESS_THAN", "sample_size": 7},
+                                        {"score_kind": "EFFECT_ESTIMATE", "metric": "hazard ratio", "interval_lower": 1.62,
+                                         "interval_upper": 1.88, "interval_type": "range of the hazard ratios of three groups"}])
+def test_a_score_may_report_statistics_without_a_value(claim_schema, statistics):
+    score = {"id": "urn:t:score", "interpretation": "Difference in phagocytosis between edited and unedited cells.", **statistics}
+    assert not errors(claim_schema, "ClaimScore", score), errors(claim_schema, "ClaimScore", score)
+
+
+def test_a_score_reports_something_and_a_value_keeps_its_kind_and_metric(claim_schema):
+    bare = {"id": "urn:t:score", "interpretation": "Difference in phagocytosis."}
+    assert errors(claim_schema, "ClaimScore", bare), "a score with no value needs a statistic"
+    assert errors(claim_schema, "ClaimScore", {**bare, "value": 1.2}), "a value needs score_kind and metric"
+    assert not errors(claim_schema, "ClaimScore", {**bare, "value": 1.2, "score_kind": "MEASUREMENT", "metric": "index"})
+
+
+def test_a_genetic_effect_estimate_still_needs_its_value(claim_schema):
+    estimate = {"id": "urn:t:ge", "score_kind": "EFFECT_ESTIMATE", "metric": "beta", "interpretation": "per allele",
+                "effect_scale": "BETA", "p_value": 1e-8}
+    assert errors(claim_schema, "GeneticEffectEstimate", estimate)
+
+
+def test_a_score_without_a_value_renders_as_its_statistics():
+    from scientific_claims import render_value
+    assert render_value({"p_value": 0.05, "p_value_qualifier": "LESS_THAN", "statistical_test": "Wilcoxon",
+                         "sample_size": 7, "sample_unit": "donors"}) == "P < 0.05, Wilcoxon; n = 7 donors"
+    assert render_value({"interval_lower": 1.62, "interval_upper": 1.88,
+                         "interval_type": "range of three groups' hazard ratios"}) == "range of three groups' hazard ratios 1.62 to 1.88"

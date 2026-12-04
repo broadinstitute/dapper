@@ -272,7 +272,7 @@ def test_the_steps_are_part_of_the_activitys_identity_in_order(doc, sv):
 
 
 def test_every_term_the_step_structure_reuses_is_declared(sv):
-    """The relations come from OBI and RO, the shapes from Biolink and PROV; DAPPER defines four setting kinds."""
+    """The relations come from OBI and RO, the shapes from Biolink and PROV; DAPPER defines five setting kinds."""
     meanings = {v.meaning for v in sv.get_enum("ParticipationEnum").permissible_values.values()}
     assert meanings == {"OBI:0000293", "OBI:0000299", "RO:0000057"}
     assert sv.get_class("QuantityValue").class_uri == "biolink:QuantityValue"
@@ -280,7 +280,7 @@ def test_every_term_the_step_structure_reuses_is_declared(sv):
     assert sv.induced_slot("role", "StepParticipant").slot_uri == "prov:hadRole"
     assert sv.induced_slot("has_part", "ActivityStep").slot_uri == "BFO:0000051"
     assert set(sv.get_enum("AnalysisSettingEnum").permissible_values) == {
-        "STRATIFIED_BY", "ADJUSTED_FOR", "ANALYSIS_THRESHOLD", "REPLICATE_COUNT"}
+        "STRATIFIED_BY", "ADJUSTED_FOR", "ANALYSIS_THRESHOLD", "REPLICATE_COUNT", "MATCHED_ON"}
 
 
 def test_a_citation_may_anchor_a_hypothesis(doc):

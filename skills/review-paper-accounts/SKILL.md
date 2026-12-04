@@ -3,11 +3,14 @@ name: review-paper-accounts
 description: Review and score how faithfully a published paper has been encoded as DAPPER ScientificAccounts (one account and Paragraph per paragraph or legend), and how well the records can be cited and built on. Use this whenever someone asks to check, review, audit, grade or score a paper-to-DAPPER extraction, a literature ScientificAccount encoding, or the output of the paper-to-scientific-accounts skill, including comparing two encodings of the same paper or judging whether a DAPPER schema change helped.
 ---
 
-# Review a paper encoding for faithfulness (checklist 3)
+# Review a paper encoding for faithfulness (checklist 4)
 
 You are reviewing an encoding you did not write. One published paper was split into units (paragraphs and
 legends), and each unit was recorded as DAPPER records: a `Paragraph` holding the unit's exact text, and usually a
-`ScientificAccount` with its framing, context, claims and evidence. Your job is to say, with evidence, how much
+`ScientificAccount` of a stated kind: PREMISE, REPORT and APPRAISAL accounts argue, with framing, context, claims
+and evidence; a PROCEDURE account (a methods paragraph) describes an Activity by its ordered steps, a
+DISPLAY account (a legend) describes its figure or table, and a MODEL account (a model's description)
+describes the Activity that is the model's computation by its stages. Your job is to say, with evidence, how much
 of what the paper says the records carry, how much the records say that the paper does not, and whether someone
 else could cite and build on them.
 
@@ -29,8 +32,10 @@ Under the encoding's workspace:
   checker supplies.
 - `output/declined.json`: units the encoder declined, with reasons.
 - `output/check.json` and `output/metrics.json`: the mechanical layer.
-- The DAPPER checkout: `schema/*.yaml` define every class and field; `docs/guides/claims.md` and
-  `docs/guides/papers.md` explain the model.
+- The DAPPER checkout: `schema/*.yaml` define every class and field; `docs/guides/claims.md`,
+  `docs/guides/papers.md` and `docs/guides/procedures.md` (steps, and which ontology terms fit) explain the model.
+- `output/located.yaml`, when the encoder located the encoding in the paper's PDF. Open `portal/paper.html`
+  with it and the PDF to see each record at its words; the places are not scored.
 - The instructions the encoder followed, if you are told which (usually
   `skills/paper-to-scientific-accounts/SKILL.md`). You need them for one thing only: to tell a fault the
   instructions produced (`convention`) from one the encoder made on its own.
@@ -46,11 +51,15 @@ uv run <DAPPER>/skills/paper-to-scientific-accounts/scripts/check_paper.py --wor
 ```
 
 Run it yourself rather than trusting a stored result: a one-unit check or a later edit can leave stale files.
+It rewrites the files under `output/` it derives (the minted document, metrics, check results) from the
+encoder's own files, which it never changes. Use the checker from the folder of the encoding skill you were
+pointed at, and score with `--review <path>` when your review is not at `review/review.json`.
 Read `output/check.json` (errors, coverage) and `output/metrics.json` (record counts, how many propositions are
 structured, the label of every ontology term used). Do not repeat what it checks (verbatim paragraph text,
 quotes found in the paper, references in the reference list, terms that exist). You still judge what it cannot:
 whether a term that exists is the *right* term, and whether a reference that is in the list is the one the unit
-cites for that statement.
+cites for that statement. A term whose prefix is not in `metrics.json` `terms_checked` was not looked up by the
+checker: look it up yourself before you count it as typed.
 
 If the check reports errors, record them in `mechanical_errors` and review the units anyway.
 
@@ -66,23 +75,43 @@ longer see what the paragraph contained that they left out.
 Number the items. Each has one type, the most specific that applies; one sentence often yields several items.
 Two reviewers should arrive at nearly the same list, so count by these rules:
 
+- **Not items**: plans and proposals for future work ("we will…", "future work should…") and speculation the
+  paper does not draw from its results ("X might also…", "it is tempting to…"). The encoding leaves them out on
+  purpose: it keeps the claims worth building on and how they were reasoned over. A hypothesis the paper tests
+  and a gap it states remain items. Writing a plan, or speculation the paper does not draw from its results, as a
+  Claim is a `misfiled` commission (minor).
+
 - **pointer**: exactly one item per entry of the unit's `pointers` in `paper/units.json` (`anchors` in an older
   workspace). Do not split or merge them: "refs 1–4" is however many entries the markup gives.
 - **quantity**: a value with its unit and bound is one item. Its interval, its P value (with the test) and its n
   are each a further item, because each can be kept or lost on its own.
 - **assertion**: split conjunctions and lists whose members are separate facts ("associated with A, B and C" is
   three). A scope word that only names the subject is not a separate item.
-- **method**: one per step a result depends on, not per reagent. A legend's display conventions ("bars show
-  mean and s.e.m.") are method items.
+- **method**: one per action that has its own participants or settings, not per reagent ("cells were
+  detached, replated and treated with 30 µM of a drug" is three, because each verb has its own object or
+  setting). Actions joined without participants or settings of their own are one item ("RNA was extracted and
+  sequenced as described" is one: it runs a procedure described elsewhere). "As described previously" is part
+  of its method item, not a pointer item, unless the markup gives it a pointer. A supplier or catalogue number
+  is a method item of its own; its typed place is the participant's `supplier` or `catalog_number`. Ethics
+  approval and consent have no typed place (`typed_place: none`, cause `schema`). In a methods unit each material, cell type,
+  tool or control it names is part of its method item; its amounts, durations, temperatures and thresholds are
+  `quantity` items. A legend's display conventions ("bars show mean and s.e.m.") are method items.
+- **In a legend**: a title that states a finding ("Gene X silencing lowers insulin release"), and a panel
+  description that states a result ("upregulated gene sets were not enriched"), are `assertion` items, typed
+  when the legend's Paragraph cites the Claim that carries them. A title that only names a topic ("Effect of
+  MEK inhibition on ETS2-regulated genes") is no item. An analysis a legend names (a test, a tool, a
+  comparison) is a `method` item whose typed place is a step of the Activity that made the panel; in the
+  account's `context` only, it is `text` with cause `convention` (the encoding skill keeps panel descriptions
+  there).
 
 | Type | One item is | Its typed place in DAPPER |
 |---|---|---|
 | `framing` | a question, gap, aim or hypothesis the unit sets out | a Question, KnowledgeGap or Hypothesis in the account's `framing`, or a gap in `identified_gaps` |
 | `assertion` | one fact that could be true or false | its own Proposition's `statement`, assessed by a Claim |
-| `method` | one thing that was done that a result depends on (an assay, a comparison, a cohort, a model) | an Activity (its description or typed fields), or a `METHOD` Proposition with a Claim |
+| `method` | one thing that was done that a result depends on (an assay, a comparison, a cohort, a model) | in a methods unit, a step of the Activity its PROCEDURE account describes: a `technique` term (or `has_part` naming the Activity it runs), each participant an `entity` identifier with its `role`, quoted by a STEP pointer; in an arguing unit, the Activity its Claims name in `was_generated_by` |
 | `qualifier` | a hedge or strength marker ("may", "suggests", "we demonstrate"), a scope restriction (species, cell type, condition, cohort), or a negation, attached to an assertion | `Claim.assertion_strength`; scope in `contexts` (or `scope` when no context kind exists for it); a negation in the Proposition's own wording (`negated` applies to a structured triple) |
-| `quantity` | a number that qualifies an assertion; or its interval, its P value, its n | a ClaimScore field (`value` with `unit` and `value_qualifier`; `interval_*`; `p_value`; `sample_size`) |
-| `pointer` | an in-text pointer to a reference, figure panel, table, supplementary item or section | a TextPointer on the Paragraph, **and** what the pointer is for: an EvidenceItem `reference` on the right Proposition, a `used` edge from an Activity, or the figure in the Claim's `was_derived_from` with its panel |
+| `quantity` | a number that qualifies an assertion; or its interval, its P value, its n; in a methods unit, an amount or setting of a step | a ClaimScore field (`value` with `unit` and `value_qualifier`; `interval_*`; `p_value`; `sample_size`); a result given only an n, a test or a P value is a ClaimScore without `value` carrying them, and a span of estimates ("ranged from 1.62 to 1.88") one whose interval is the span; for a step, a `QuantityValue` with a UO `has_unit` on its participant or setting |
+| `pointer` | an in-text pointer to a reference, figure panel, table, supplementary item or section | a TextPointer on the Paragraph, **and** what the pointer is for: an EvidenceItem `reference` on the right Proposition, a `used` edge from an Activity, or the panel in the Claim's `was_derived_from` (a Panel record, or the figure with the panel in `source_locator`) |
 | `link` | one connection the unit states between assertions: "therefore", "consistent with", "to test whether", "this explains" | an EvidenceItem that links the source Claim to the target Proposition with a direction, or a framing a Claim answers |
 
 The table describes DAPPER with the paper-encoding classes. If the schema you are reviewing against lacks a
@@ -104,12 +133,27 @@ For each item give `carried`:
 
 - `typed`: it is in its typed place (the table above), with the same meaning. A pointer is `typed` only when
   both halves hold: the Paragraph carries the pointer, and a record says what it is for.
+- For a method item in a methods unit: `typed` when its step has a technique term (or runs another Activity) and
+  every participant the text identifies on that step has an identifier (a step that runs another Activity still
+  lists the material it acts on, when the text names it); `partial` when a label stands where a term was
+  available (`technique_label`, `entity_label`, `value_label`: say which in `lost`); `text` when it is only in a
+  prose field. When no term exists (you searched OLS and found none), a label is `partial` with
+  `typed_place: none` and cause `schema` (the scorer pairs them); say in `checked` which field would hold the
+  term and where you searched. A legend's display conventions have no typed place
+  (`typed_place: none`): the DISPLAY account's `context` carries them as `text`. How a legend says a panel's
+  numbers were computed (a test, how an interval was obtained, a comparison, an adjustment) is a method item:
+  its typed place is a step of the Activity the panel's Claims name, quoted from the legend.
 - `text`: it survives only as words inside some other prose field of the records (a number inside a statement, a
   hedge inside a statement, a reference named in `context`, the account's `context` for a method). Readable, not
   usable by a program. An assertion that exists only as a clause inside another Proposition's statement is
   `text`: it cannot be cited, disputed or reused alone.
 - `partial`: carried with loss; say what was lost in `lost`.
 - `missing`: in no record.
+
+A pointer to a source-data or supplementary data file is for provenance, which the encoding skill traces in a
+separate pass (its section 8): when the encoding you review has no trace, score such a pointer `partial` with
+cause `convention`, `typed_place` the Panel's or File's `source_data` (where a trace would put it), `lost:
+  provenance not traced`.
 
 `Paragraph.text`, a citation's `exact_text` and a `snippet` are copies of the paper. They never count as
 carrying an item: otherwise every encoding would score full marks.
@@ -128,8 +172,9 @@ For every item that is not `typed`, fill `typed_place` and `cause`:
 
 ### 2d. Commission: what do the records say that the unit does not?
 
-Go through every record the unit introduces. (A shared record is judged once, under the first unit you review
-that uses it, against all the units that use it.) Record each instance of:
+Go through every record the unit introduces or uses. A record used by more than one unit is judged once, under
+the first reviewed unit that uses it, against all the units that use it, wherever it is filed (in
+`shared.yaml`, or in the file of a unit you were not asked to review). Record each instance of:
 
 | Type | Meaning |
 |---|---|
@@ -137,7 +182,7 @@ that uses it, against all the units that use it.) Record each instance of:
 | `weaker` | weaker than the unit: a demonstrated result recorded as a hypothesis |
 | `scope` | scope or context the paper does not state for it, or wider or narrower than stated. Correctly resolving "this locus" from an earlier unit is not a fault |
 | `number` | a number that is wrong, or not in the paper |
-| `identifier` | an identifier whose label is not the thing named, or is broader or narrower than what is named |
+| `identifier` | an identifier whose label is not the thing named, or is broader or narrower than what is named. In a step, check each technique, role, setting kind and unit against its definition, not its label (a sampling `timepoint` used for when a drug was added is wrong) |
 | `attribution` | own finding recorded as prior work or the reverse; the wrong reference; the wrong experiment |
 | `link` | an evidential or causal link, or a direction, that the unit does not state |
 | `invented` | any other content with no basis in the paper |
@@ -157,7 +202,8 @@ misleads is still `major`.
 
 A problem that repeats mechanically across many records (every snippet, every claim) is one entry in the
 top-level `systematic` list, with the reviewed units it touches and the record count. Do not copy it into each
-unit. It counts once per reviewed unit, whatever the number of records.
+unit. It counts once per reviewed unit, whatever the number of records. An omission that repeats the same way
+(scope left in wording, every time) is not `systematic`: list it under the units' `encoder_errors`, grouped.
 
 A dropped hedge is both a `qualifier` item marked `missing` and a `stronger` commission. Record both: they
 measure different things.
@@ -182,6 +228,36 @@ made it easy.
 - `S5` What the account marks as concluded or left open (`conclusion_claims`, `closing_remarks`,
   `identified_gaps`) is what the unit concludes or leaves open. `"na"` when the unit concludes nothing and
   leaves nothing open and the account marks nothing.
+- `S6` The `account_kind` is what the unit does: PREMISE (what was known and missing), REPORT (this paper's
+  work and results), APPRAISAL (what findings mean, their limits, what next), PROCEDURE (how work was done, by
+  steps, no Claims), DISPLAY (what a figure or table shows, no Claims), MODEL (what a model built for the work
+  is, by its stages, no Claims) (2). A defensible neighbour for a unit
+  that does two things, with the rest noted as could-not-express (1). Wrong: a methods paragraph recorded as
+  Claims, a legend that argues, a discussion of other studies recorded as this paper's report (0).
+
+**PROCEDURE, DISPLAY and MODEL units** hold no Claims. Score them by this table, which covers every criterion; a
+MODEL unit is scored as a PROCEDURE unit, its stages standing for steps (a stage with no technique term but a
+label is `partial`, as a step is); `A4` and `R4` are na for a model's stages unless the unit names cells,
+organisms or materials, and `R6` asks whether the evaluation Activities the result Claims name use the model's
+Activity:
+
+| Criterion | PROCEDURE (methods) | DISPLAY (legend) |
+|---|---|---|
+| `S1` `S3` `S4` `S5` | na | na |
+| `S2` | `context`, when given, holds no results (na when there is none) | `context` holds what the panels show, in the legend's words, and no results of its own |
+| `S6` | as for any unit | as for any unit; a legend that also states a result is still DISPLAY (2), its result belongs to a REPORT Claim |
+| `E1` `E3` `E4` `E5` | na | na |
+| `E2` | a cited tool, protocol or dataset is a participant or the Activity a step runs | each reference the legend cites is used for what it is cited for; na when it cites none |
+| `E6` | na unless the unit points at a panel or table | na |
+| `Q1`–`Q5` | the steps' amounts and settings, with UO units | the numbers the legend gives, on the scores of the Claims it shows; na when it gives none |
+| `A1` `A3` | na | na |
+| `A2` | the account and Paragraph attribution | the same |
+| `A4` | the cells, organism and conditions are those the unit states | the same, for the Claims it cites |
+| `R1` `R2` | na | na |
+| `R3` | every step term is the thing done or named, by its definition | the identifiers on the Claims it cites; na when it names no entity |
+| `R4` | cell types, organisms and materials are participants with identifiers, not words | na |
+| `R5` | every step the unit states is quoted by a STEP pointer | every Claim the legend restates (title or panel) is cited, and every computation it states is a quoted step; na when it restates and states neither |
+| `R6` | the Activity is the shared one the result Claims name | it cites the same Claims the results units hold; na when it cites none |
 
 **E, evidence**
 - `E1` Each of the paper's own results names the experiment or analysis that produced it.
@@ -236,13 +312,17 @@ sizes and tests is a loss, whoever is at fault.
 
 ## Step 3: the paper as a whole
 
-Skip a criterion (`"na"`) when fewer than half the main-text units are in scope.
+Judge the paper-level criteria over every unit in the encoding's scope, not only your review sample, however
+much of the paper the scope covers: an encoding of part of a paper is judged as that part. Mark a check `"na"`
+only when no unit in scope has what it needs (`C2` when no discussion unit is in scope, `C4` when no legend or
+methods unit is), and say why.
 
 **C, coherence across units**
 - `C1` Findings stated in the abstract are the same records as in the results, or are linked to them.
 - `C2` Interpretations in the discussion cite, as evidence, the result Claims they rest on.
 - `C3` Entities, variables, experiments and questions that recur across units are single shared records.
-- `C4` Figure legends and methods are connected to the Claims they support (the same Activity, or a pointer).
+- `C4` Figure legends and methods are connected to the Claims they support: a PROCEDURE account describes the
+  same Activity the result Claims name in `was_generated_by`, and a legend anchors the Claims it restates.
 
 **B, buildability.** Take the three findings the abstract states most prominently. For each, answer in
 `key_findings`: which Claim id states it, or `none`; is it self-contained and scoped; can its evidence (the
@@ -250,8 +330,9 @@ experiment, the numbers, the figure) be reached from it. Then:
 - `B1` Each key finding is one Claim id, not several unlinked ones.
 - `B2` Each is self-contained and scoped, so it could be cited alone.
 - `B3` Each one's evidence is reachable from the Claim.
-- `B4` The questions, gaps, limitations and proposed next steps the paper leaves are Questions, KnowledgeGaps or
-  Hypotheses that a later account could take as its framing.
+- `B4` The questions, gaps and limitations the paper leaves are Questions, KnowledgeGaps or Hypotheses that a
+  later account could take as its framing (limitations also in `closing_remarks`). Plans and proposed next steps
+  are left out by design and do not count against it.
 
 Then group what you found:
 

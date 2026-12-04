@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # /// script
 # requires-python = ">=3.10"
-# dependencies = ["pyyaml", "rdflib", "linkml-runtime", "linkml", "ruamel.yaml"]
+# dependencies = ["pyyaml", "rdflib", "linkml-runtime", "linkml", "ruamel.yaml", "openpyxl"]
 # ///
 """Check a paper encoding: merge it, mint it, lint it, and measure what a script can measure.
 
@@ -13,14 +13,19 @@ Reads `paper/` (written by prepare_paper.py) and the encoder's `output/`:
     output/units/<unit>.yaml     one file per encoded unit: one ScientificAccount, one Paragraph, their records
     output/declined.json         [{"unit": ..., "reason": ..., "attempted": ...}]
     output/could_not_express.json
+    output/provenance.yaml       records the provenance trace adds (Datasets, Files, Activities, edges); optional
+    output/provenance.json       the trace's ledger: one entry per item of provenance.skeleton.json; optional
 
 Writes `output/minted.yaml` (the whole paper as one DAPPER document), `output/id_map.json`,
-`output/check.json` (findings) and `output/metrics.json`. Exit status is 0 when there are no errors.
+`output/check.json` (findings), `output/metrics.json` and `output/provenance.skeleton.json` (every typed number
+and every figure panel or table a claim points at: what a provenance trace accounts for). Exit status is 0 when
+there are no errors.
 
 What it supplies, so the encoder does not write it (with a DAPPER that has AccountCollection):
   the publication, authors, fetched file and activities; the AccountCollection of the accounts in reading
-  order; each Paragraph's pointers (from the paper's markup) and, for a legend, the figure it describes;
-  and on each Claim anchored to a span that points at a figure, table or supplementary item, that item in
+  order; each Paragraph's pointers (from the paper's markup), plus a STEP pointer for each `step_spans`
+  entry the encoder quotes; for a legend, the figure or table its DISPLAY account describes; and on each
+  Claim anchored to a span that points at a figure, table or supplementary item, that item in
   `was_derived_from` with the panel in `source_locator`.
 
 What it checks:
@@ -32,6 +37,10 @@ What it checks:
   references  every cited PMID or DOI is the paper itself or in its reference list
   terms       every ontology term exists and is current (skipped with --offline)
   convention  no snippet beside a cited reference; references a claim's span cites are named by some record
+  provenance  each ledger entry names an item of the skeleton and records that exist; a value said to be in a
+              source file is read from that file and must equal the score's value
+  kind        every account has an account_kind, and the kind fits the unit (a methods paragraph is a
+              PROCEDURE, a legend a DISPLAY); every step of a procedure is quoted from its paragraph
 """
 from __future__ import annotations
 
@@ -76,7 +85,8 @@ EXTRA_PREFIXES = {
 }
 OLS_ONTOLOGY = {"NCBITaxon": "ncbitaxon", "UBERON": "uberon", "CL": "cl", "MONDO": "mondo", "EFO": "efo",
                 "CLO": "clo", "GO": "go", "HP": "hp", "CHEBI": "chebi", "OBI": "obi", "SO": "so", "PR": "pr",
-                "NCIT": "ncit", "RO": "ro"}
+                "NCIT": "ncit", "RO": "ro", "PATO": "pato", "UO": "uo", "STATO": "stato", "IAO": "iao", "COB": "cob",
+                "BFO": "bfo", "EUPATH": "eupath"}
 PROSE_FIELDS = ("statement", "explanation", "context", "closing_remarks", "text", "gap_description", "description",
                 "scope", "interpretation")
 
@@ -128,6 +138,8 @@ def merge(ws: Path, only: str | None, out: Check) -> tuple[dict, dict[str, str]]
     files = [ws / "paper" / "fixed_records.yaml"]
     if (ws / "output" / "shared.yaml").exists():
         files.append(ws / "output" / "shared.yaml")
+    if (ws / "output" / "provenance.yaml").exists():
+        files.append(ws / "output" / "provenance.yaml")
     # A one-unit check still reads every unit file: a Claim may cite, or be evidence for, a record of
     # another unit. What it reports is narrowed to the one unit afterwards.
     files += sorted((ws / "output" / "units").glob("*.yaml"))
@@ -213,6 +225,615 @@ def supply_defaults(doc: dict, extractor: str) -> None:
     doc["prefixes"] = {**EXTRA_PREFIXES, **(doc.get("prefixes") or {})}
 
 
+# The account kind a unit of each kind usually is. Abstract and main-text units can be any arguing kind.
+KIND_OF_UNIT = {"methods": "PROCEDURE", "figure-legend": "DISPLAY", "table-legend": "DISPLAY",
+                "extended-legend": "DISPLAY"}
+ARGUING = ("PREMISE", "REPORT", "APPRAISAL")
+
+
+def check_kinds(ws: Path, doc: dict, out: Check) -> None:
+    """Every account says what kind of account it is, and the kind fits the unit that expresses it."""
+    units = {u["id"]: u for u in json.loads((ws / "paper" / "units.json").read_text())}
+    # by now a location reads "main-07: <section>"; the unit id is before the colon
+    unit_of = {p.get("scientific_account"): units.get(str(p.get("location") or "").split(":")[0])
+               for p in doc.get("paragraphs") or []}
+    for a in doc.get("scientific_accounts") or []:
+        unit = unit_of.get(a.get("id")) or {}
+        expected = KIND_OF_UNIT.get(unit.get("kind"))
+        kind = a.get("account_kind")
+        if not kind:
+            hint = expected or "PREMISE (earlier work), REPORT (this paper's results) or APPRAISAL (what they mean)"
+            out.add("error", "kind", a.get("id"), f"account_kind is required; for {unit.get('id', 'this unit')} "
+                    f"({unit.get('kind', '?')}) it is {hint}")
+        elif expected and kind != expected:
+            out.add("warning", "kind", a.get("id"), f"{unit.get('id')} is a {unit.get('kind')} unit, which is a "
+                    f"{expected} account, not {kind}. Keep {kind} only if the unit really argues rather than "
+                    "describes, and say why in report.txt")
+        elif not expected and kind not in ARGUING + ("MODEL",) and unit.get("kind") in ("abstract", "main"):
+            out.add("warning", "kind", a.get("id"), f"{unit.get('id')} is a {unit.get('kind')} unit; a {kind} "
+                    "account there is unusual")
+        if unit.get("kind") == "back-matter":
+            out.add("warning", "kind", a.get("id"), f"{unit.get('id')} is back matter ({unit.get('section')}); "
+                    "decline it, and record any accession it gives on the Dataset it names")
+
+
+def supply_step_pointers(doc: dict, out: Check) -> None:
+    """Turn each `step_spans: [{activity, step, exact_text}]` the encoder quotes into a STEP TextPointer."""
+    activities = {a["id"]: a for a in doc.get("activities") or [] if a.get("id")}
+    for p in doc.get("paragraphs") or []:
+        spans = p.pop("step_spans", None)
+        if not spans:
+            continue
+        text = p.get("text") or ""
+        for i, s in enumerate(spans):
+            where = f"{p.get('id')}.step_spans[{i}]"
+            if not isinstance(s, dict):
+                out.add("error", "anchor", where, "each step span is {activity, step, exact_text}")
+                continue
+            activity, step, quote = s.get("activity"), s.get("step"), s.get("exact_text")
+            if activity not in activities:
+                out.add("error", "anchor", where, f"activity {activity!r} is not an Activity of this encoding")
+                continue
+            n_steps = len(activities[activity].get("steps") or [])
+            if type(step) is not int or not 1 <= step <= n_steps:
+                out.add("error", "anchor", where, f"step must be a step number of {activity}, from 1 to {n_steps}")
+                continue
+            if not isinstance(quote, str) or not quote:
+                out.add("error", "anchor", where, "give exact_text: the words of the unit that state this step")
+                continue
+            first = text.find(quote)
+            if first < 0:
+                quote = " ".join(quote.split())
+                first = text.find(quote)
+            if first < 0 or text.find(quote, first + 1) >= 0:
+                out.add("error", "anchor", where, f"exact_text must occur exactly once in {p.get('location')}: "
+                        f"{quote[:70]!r}")
+                continue
+            p.setdefault("pointers", []).append({"pointer_kind": "STEP", "target": activity, "locator": str(step),
+                                                 "start": first, "end": first + len(quote), "exact_text": quote})
+        if p.get("pointers"):
+            p["pointers"].sort(key=lambda x: (x.get("start", 0), x.get("end", 0)))
+
+
+def check_procedures(doc: dict, out: Check) -> None:
+    """Every step of an Activity a PROCEDURE or MODEL account describes is quoted from some paragraph."""
+    quoted = {(x.get("target"), x.get("locator")) for p in doc.get("paragraphs") or []
+              for x in p.get("pointers") or [] if x.get("pointer_kind") == "STEP"}
+    activities = {a["id"]: a for a in doc.get("activities") or [] if a.get("id")}
+    for a in doc.get("scientific_accounts") or []:
+        if a.get("account_kind") not in ("PROCEDURE", "MODEL"):
+            continue
+        for target in a.get("describes") or []:
+            steps = (activities.get(target) or {}).get("steps") or []
+            if target in activities and not steps:
+                out.add("error", "kind", a.get("id"), f"{target} has no steps: a {a['account_kind']} account describes "
+                        "an Activity by its steps (docs/guides/procedures.md)")
+            missing = [str(n) for n in range(1, len(steps) + 1) if (target, str(n)) not in quoted]
+            if missing:
+                out.add("warning", "anchor", a.get("id"), f"step(s) {', '.join(missing)} of {target} are not quoted "
+                        "from any paragraph: add a step_spans entry for each step the unit states")
+
+
+# ---- provenance: how far each number, panel and table can be followed back to data ----------------------------
+LEVELS = {
+    3: "the value is in a deposited source file, read and confirmed by the checker",
+    2: "its input data are openly deposited and the workflow that made it is reconstructed",
+    1: "some of it is traceable: data deposited (open or on application) or the workflow, not both",
+    0: "traced, and nothing is traceable",
+}
+# AccessLevelEnum (schema/core.yaml): what counts as open for level 2. OPEN and RESTRICTED are the round-4 ledger's
+# words, read as public and controlled.
+OPEN_ACCESS = ("public", "registered")
+ACCESS = OPEN_ACCESS + ("controlled", "embargoed", "in_place", "mixed")
+LEGACY_ACCESS = {"OPEN": "public", "RESTRICTED": "controlled"}
+# SourceDataStatusEnum (schema/core.yaml): what a search for a display's data found.
+SOURCE_DATA_STATUS = ("RELEASED", "NOT_OPEN", "ON_REQUEST", "NO_SOURCE_DATA")
+BOUNDS = ("GREATER_THAN", "AT_LEAST", "LESS_THAN", "AT_MOST")
+# A paper's own figures and tables, by the name the checker gives their Files: "Fig. 2", "Extended Data Table 1".
+DISPLAY_NAME = re.compile(r"^(?:(?:Extended Data|Supplementary)\s+)?(?:Fig\.?|Figure|Table)\s*S?\d+[A-Za-z]?$", re.I)
+# EDAM:format_3857, the Common Workflow Language
+CWL = ("EDAM:format_3857", "http://edamontology.org/format_3857", "http://identifiers.org/edam/format_3857")
+
+
+def provenance_skeleton(doc: dict, units: dict) -> list[dict]:
+    """Every item a provenance trace accounts for: each ClaimScore of a Claim, and each figure panel or table a
+    Claim was derived from. Built from the records, so the trace cannot choose its own denominator. A Claim
+    derived from a Panel record names the panel; one derived from a figure's File names its panels in
+    `source_locator` ("Fig. 2b; Fig. 2c"). Every figure and table of the paper is also an item (kind `display`),
+    whether or not a Claim uses it: a trace says where its data are, or that it found none."""
+    claims = doc.get("claims") or []
+    scores = {x["id"]: x for x in doc.get("claim_scores") or [] if x.get("id")}
+    unit_of_claim = {}
+    accounts = {a["id"]: a for a in doc.get("scientific_accounts") or [] if a.get("id")}
+    for p in doc.get("paragraphs") or []:
+        uid = str(p.get("location") or "").split(":")[0]
+        for cid in (accounts.get(p.get("scientific_account")) or {}).get("component_claims") or []:
+            unit_of_claim.setdefault(cid, uid)
+    files = {f["id"]: f for f in doc.get("files") or [] if str(f.get("id", "")).startswith("urn:paper:item-")}
+    panels = {x["id"]: x for x in doc.get("panels") or [] if x.get("id")}
+    items, seen = [], set()
+
+    def add(key: str, item: dict, claim: str) -> None:
+        if key not in seen:
+            seen.add(key)
+            items.append({"item": key, **item, "claims": [claim], "unit": unit_of_claim.get(claim)})
+            return
+        for it in items:
+            if it["item"] == key and claim not in it["claims"]:
+                it["claims"].append(claim)
+
+    for c in claims:
+        for sid in c.get("has_score") or []:
+            x = scores.get(sid)
+            if x and sid not in seen:
+                seen.add(sid)
+                items.append({"item": f"score:{sid}", "kind": "number", "claim": c["id"], "unit": unit_of_claim.get(c["id"]),
+                              "value": x.get("value"), "units": x.get("unit"), "metric": x.get("metric"),
+                              "statistics": {k: x[k] for k in ("p_value", "sample_size", "interval_lower", "interval_upper")
+                                             if x.get(k) is not None} or None,
+                              "shown_in": c.get("source_locator")})
+        labels = [label.strip() for label in str(c.get("source_locator") or "").split(";") if label.strip()]
+        covered = set()  # labels a Panel record of this Claim already stands for
+        for fid in c.get("was_derived_from") or []:
+            panel = panels.get(fid)
+            if panel:
+                figure = files.get(panel.get("part_of")) or {}
+                label = f"{figure.get('name') or panel.get('part_of')}{panel.get('panel_label', '')}"
+                covered.add(label.replace(" ", ""))
+                add(f"panel:{fid}", {"kind": "panel", "panel": fid, "file": panel.get("part_of"), "label": label}, c["id"])
+        for fid in c.get("was_derived_from") or []:
+            f = files.get(fid)
+            if not f or fid in panels:
+                continue
+            name = f.get("name") or fid
+            kind = "table" if "table" in name.lower() else "panel" if "fig" in name.lower() else "supplementary"
+            mine = [label for label in labels if label.startswith(name)]
+            if mine and all(label.replace(" ", "") in covered for label in mine):
+                continue
+            for label in [label for label in mine if label.replace(" ", "") not in covered] or [name]:
+                if label == name and DISPLAY_NAME.match(name):
+                    continue  # the whole figure or table: its `display` item accounts for it
+                add(f"{kind}:{label}", {"kind": kind, "file": fid, "label": label}, c["id"])
+    users: dict[str, list[str]] = {}
+    for c in claims:
+        for fid in c.get("was_derived_from") or []:
+            target = (panels.get(fid) or {}).get("part_of") or fid
+            users.setdefault(target, []).append(c["id"])
+    for fid, f in files.items():
+        name = str(f.get("name") or "")
+        if DISPLAY_NAME.match(name):
+            items.append({"item": f"display:{fid}", "kind": "display", "file": fid, "label": name,
+                          "display": "table" if "table" in name.lower() else "figure",
+                          "claims": sorted(set(users.get(fid, []))), "unit": None})
+    return items
+
+
+def _same_number(found, value, qualifier, approximate: bool = False) -> bool:
+    """Whether a located value is the reported number, allowing for how the paper rounded it (and a percentage
+    reported from a fraction). An approximate bound ("less than around 30") allows 10% beyond the bound."""
+    try:
+        got = float(str(found).replace(",", "").replace("−", "-").strip().rstrip("%"))
+        want = float(value)
+    except (TypeError, ValueError):
+        return False
+    text = repr(value) if isinstance(value, float) else str(value)
+    decimals = len(text.split(".")[1]) if "." in text else 0
+    tolerance = 0.5 * 10 ** -decimals
+    if qualifier == "APPROXIMATELY" or (approximate and qualifier in BOUNDS):
+        tolerance = max(tolerance, abs(want) * 0.1)
+    if qualifier in ("GREATER_THAN", "AT_LEAST"):
+        return got >= want - tolerance or got * 100 >= want - tolerance
+    if qualifier in ("LESS_THAN", "AT_MOST"):
+        return got <= want + tolerance or got * 100 <= want + tolerance
+    return abs(got - want) <= tolerance or abs(got * 100 - want) <= tolerance
+
+
+def _score_numbers(score: dict) -> list[tuple[str, object, str | None]]:
+    """The numbers a located value may be: a score's value when it has one, and only then; for a score with no
+    point estimate, its statistics. A P value reported as a bound is matched as the number printed, not as any
+    number within the bound, except a printed zero ("0.0000") whose precision puts it below the bound."""
+    if score.get("value") is not None:
+        qualifier = score.get("value_qualifier")
+        if score.get("value_approximate") and qualifier in BOUNDS:
+            qualifier = (qualifier, True)
+        return [("value", score["value"], qualifier)]
+    out = []
+    for key in ("interval_lower", "interval_upper", "sample_size"):
+        if score.get(key) is not None:
+            out.append((key, score[key], None))
+    if score.get("p_value") is not None:
+        bound = score.get("p_value_qualifier") in ("LESS_THAN", "AT_MOST")
+        out.append(("p_value", score["p_value"], "PRINTED_ZERO_BELOW" if bound else None))
+    return out
+
+
+def _read_source(ws: Path, source: dict, ids: dict, number: bool, where: str, out: Check):
+    """Read what a ledger's value_source points at, under sources/. For a number it names a ValueLocator record
+    (a byte span of a text file, or a cell of a workbook) and returns (value_text, True) when the file holds it
+    there; the round-4 form {sheet, cell} is still read, with a warning. For a panel or table it names the
+    file, and the sheet of a workbook, that hold the plotted or tabulated data: (text, True) when the sheet, the
+    table's first cell or the cell given holds something; a file that is not a table needs the cell."""
+    import locate_in_data as lid  # tools/, on the path
+    rel = Path(str(source.get("path") or ""))
+    file_path = (ws / rel).resolve()
+    if not str(file_path).startswith(str((ws / "sources").resolve())) or not file_path.exists():
+        out.add("error", "provenance", where, "value_source.path must be a file under sources/ in the workspace, as fetched")
+        return None, False
+    if source.get("file_record") and source["file_record"] not in ids:
+        out.add("error", "provenance", where, f"value_source.file_record {source['file_record']} is no record")
+        return None, False
+    workbook = file_path.suffix.lower() in lid.WORKBOOK_SUFFIXES
+    locator_id = source.get("locator")
+    if locator_id:
+        group, locator = ids.get(locator_id, (None, None))
+        if group != "value_locators":
+            out.add("error", "provenance", where, f"value_source.locator {locator_id!r} is not a ValueLocator of the trace")
+            return None, False
+        try:
+            problem = lid.check(locator, file_path)
+        except Exception as exc:
+            problem = f"cannot be read: {exc}"
+        if problem:
+            out.add("error", "provenance", where, f"{locator_id}: {problem}, not {locator.get('value_text')!r}")
+            return None, False
+        return locator.get("value_text"), True
+    if number:
+        out.add("warning", "provenance", where, "a number's value_source names a ValueLocator (tools/locate_in_data.py) "
+                "in value_source.locator; sheet and cell alone are the round-4 form")
+    try:
+        if source.get("cell"):
+            found = lid.read_cell(file_path, source.get("sheet"), source["cell"]) if workbook else lid.locate(
+                file_path, cell=source["cell"], delimiter=None if file_path.suffix.lower() in lid.TEXT_SUFFIXES
+                else "\t")["value_text"]
+        elif number:
+            out.add("error", "provenance", where, "a number's value_source names a ValueLocator")
+            return None, False
+        elif workbook:
+            import openpyxl
+            book = openpyxl.load_workbook(file_path, read_only=True, data_only=True)
+            if source.get("sheet") not in book.sheetnames:
+                raise ValueError(f"no sheet {source.get('sheet')!r} (sheets: {', '.join(book.sheetnames[:12])})")
+            found = next((v for row in book[source["sheet"]].iter_rows(values_only=True) for v in row
+                          if v not in (None, "")), None)
+        elif file_path.suffix.lower() in lid.TEXT_SUFFIXES:
+            found = lid.locate(file_path, cell="A1")["value_text"]  # a table: its first cell holds something
+        else:
+            out.add("error", "provenance", where, "a panel's or table's value_source is a workbook (with its sheet) or "
+                    "a .csv or .tsv file; for another file give the cell that starts its data")
+            return None, False
+    except Exception as exc:
+        out.add("error", "provenance", where, f"value_source cannot be read: {exc}")
+        return None, False
+    if found in (None, ""):
+        out.add("error", "provenance", where, f"{rel} {source.get('sheet') or ''}!{source.get('cell') or ''} holds nothing")
+        return None, False
+    return found, True
+
+
+def _matches(found, value, qualifier) -> bool:
+    if qualifier == "PRINTED_ZERO_BELOW":
+        # "P < 0.001" read where the output prints 0.0000: a zero at d decimals is below 0.5e-d, which is below
+        # the bound. Any other printed number must be the bound itself.
+        text = str(found).strip()
+        if re.fullmatch(r"0\.0+", text) and 0.5 * 10 ** -(len(text) - 2) < float(value):
+            return True
+        return _same_number(found, value, None)
+    if isinstance(qualifier, tuple):
+        return _same_number(found, value, qualifier[0], approximate=qualifier[1])
+    return _same_number(found, value, qualifier)
+
+
+def _bytes_of(ws: Path, record: dict | None) -> Path | None:
+    """The fetched bytes of a File record under sources/: its location or filename, relative to the workspace or
+    to sources/, or the one file of that name under sources/."""
+    if not record:
+        return None
+    root = (ws / "sources").resolve()
+    for key in ("location", "filename"):
+        value = record.get(key)
+        if not value or "://" in str(value):
+            continue
+        for candidate in (ws / str(value), ws / "sources" / str(value)):
+            candidate = candidate.resolve()
+            if str(candidate).startswith(str(root)) and candidate.is_file():
+                return candidate
+    if record.get("filename"):
+        hits = [p for p in root.rglob(str(record["filename"])) if p.is_file()]
+        if len(hits) == 1:
+            return hits[0]
+    return None
+
+
+def _read_derivation(ws: Path, derivation_id: str, ids: dict, where: str, out: Check):
+    """Recompute a ValueDerivation of the trace from its files: (result, True), or (None, False) with an error."""
+    import locate_in_data as lid  # tools/, on the path
+    group, derivation = ids.get(derivation_id, (None, None))
+    if group != "value_derivations":
+        out.add("error", "provenance", where, f"value_source.derivation {derivation_id!r} is not a ValueDerivation of "
+                "the trace")
+        return None, False
+    locators = {r_id: r for r_id, (g, r) in ids.items() if g == "value_locators"}
+
+    def path_of(file_id):
+        group, record = ids.get(file_id, (None, None))
+        return _bytes_of(ws, record) if group == "files" else None
+
+    derivations = {r_id: r for r_id, (g, r) in ids.items() if g == "value_derivations"}
+    result, problem = lid.check_derivation(derivation, locators, path_of, derivations)
+    if problem:
+        out.add("error", "provenance", where, f"{derivation_id}: {problem}")
+        return None, False
+    return result, True
+
+
+def check_pipelines(ws: Path, doc: dict, out: Check) -> dict:
+    """Each Activity that ran a Pipeline: the Pipeline and its definition file exist in the workspace, and for a
+    CWL definition every `port` an edge names is one of the workflow's inputs (for what the Activity used) or
+    outputs (for what it generated). The definition is read, never run."""
+    ids = {r.get("id"): (g, r) for g, r in records(doc)}
+    summary = {"pipelines": 0, "by_origin": {}, "activities": 0, "ports_checked": 0}
+    for pipeline in doc.get("pipelines") or []:
+        summary["pipelines"] += 1
+        origin = pipeline.get("origin") or "?"
+        summary["by_origin"][origin] = summary["by_origin"].get(origin, 0) + 1
+    for activity in doc.get("activities") or []:
+        pid = activity.get("pipeline")
+        if not pid:
+            continue
+        where = activity.get("id")
+        summary["activities"] += 1
+        group, pipeline = ids.get(pid, (None, None))
+        if group != "pipelines":
+            out.add("error", "pipeline", where, f"pipeline {pid!r} is not a Pipeline record")
+            continue
+        group, definition = ids.get(pipeline.get("definition"), (None, None))
+        if group != "files":
+            out.add("error", "pipeline", pid, f"definition {pipeline.get('definition')!r} is not a File record")
+            continue
+        path = None
+        for key in ("location", "filename"):
+            value = definition.get(key)
+            if value and "://" not in str(value):
+                candidate = (ws / str(value)).resolve()
+                if str(candidate).startswith(str(ws.resolve())) and candidate.is_file():
+                    path = candidate
+                    break
+        if path is None:
+            out.add("error", "pipeline", pid, "the definition File's location must be the definition file's path in "
+                    "the workspace (output/pipelines/<name>.cwl, or under sources/ for the authors' own)")
+            continue
+        if definition.get("sha256"):
+            import hashlib
+            if hashlib.sha256(path.read_bytes()).hexdigest() != definition["sha256"]:
+                out.add("error", "pipeline", pid, f"{path.name} is not the bytes the definition File's sha256 names")
+        used = [(e.get("object"), e.get("port")) for e in doc.get("used_edges") or []
+                if e.get("subject") == activity.get("id") and e.get("port")]
+        made = [(e.get("subject"), e.get("port")) for e in doc.get("was_generated_by_edges") or []
+                if e.get("object") == activity.get("id") and e.get("port")]
+        if pipeline.get("workflow_language") not in CWL:
+            if used or made:
+                out.add("warning", "pipeline", pid, "ports are checked against CWL definitions only")
+            continue
+        try:
+            cwl = yaml.safe_load(path.read_text())
+        except Exception as exc:
+            out.add("error", "pipeline", pid, f"{path.name} is not YAML: {exc}")
+            continue
+        if isinstance(cwl, dict) and "$graph" in cwl:
+            graph = cwl["$graph"]
+            cwl = next((x for x in graph if str(x.get("id", "")).lstrip("#") == "main"), graph[0] if graph else {})
+
+        def port_ids(section) -> set[str]:
+            value = (cwl or {}).get(section) or {}
+            names = value.keys() if isinstance(value, dict) else [x.get("id") for x in value if isinstance(x, dict)]
+            return {str(n).split("#")[-1].split("/")[-1] for n in names if n}
+
+        if not isinstance(cwl, dict) or cwl.get("class") not in ("Workflow", "CommandLineTool", "ExpressionTool"):
+            out.add("error", "pipeline", pid, f"{path.name} is not a CWL Workflow or CommandLineTool")
+            continue
+        inputs, outputs = port_ids("inputs"), port_ids("outputs")
+        for entity, port in used:
+            summary["ports_checked"] += 1
+            if port not in inputs:
+                out.add("error", "pipeline", where, f"{entity} fills port {port!r}, which is not an input of "
+                        f"{path.name} ({', '.join(sorted(inputs)) or 'none'})")
+        for entity, port in made:
+            summary["ports_checked"] += 1
+            if port not in outputs:
+                out.add("error", "pipeline", where, f"{entity} is port {port!r}, which is not an output of "
+                        f"{path.name} ({', '.join(sorted(outputs)) or 'none'})")
+    return summary
+
+
+def check_provenance(ws: Path, doc: dict, skeleton: list[dict], out: Check) -> dict | None:
+    """Validate output/provenance.json against the skeleton and the records; return what it shows."""
+    path = ws / "output" / "provenance.json"
+    if not path.exists():
+        return None
+    try:
+        ledger = json.loads(path.read_text())
+        assert isinstance(ledger, list)
+    except Exception as exc:
+        out.add("error", "provenance", "provenance.json", f"cannot be read as a JSON list: {exc}")
+        return None
+    items = {it["item"]: it for it in skeleton}
+    ids = {r.get("id"): (g, r) for g, r in records(doc)}
+    scores = {x["id"]: x for x in doc.get("claim_scores") or [] if x.get("id")}
+    level_of: dict[str, int] = {}
+    read_by = {"byte span": 0, "workbook cell": 0, "sheet and cell (round-4 form)": 0, "computed from cells": 0,
+               "data file of a panel or table": 0}
+    source_data: dict[str, dict[str, int]] = {}
+    for i, e in enumerate(ledger):
+        where = f"provenance.json[{i}]"
+        key = e.get("item") if isinstance(e, dict) else None
+        if key not in items:
+            out.add("error", "provenance", where, f"item {key!r} is not in provenance.skeleton.json; trace the items "
+                    "the checker lists")
+            continue
+        where = f"{where} {key}"
+        level = 0
+        verified = False
+        source = e.get("value_source")
+        number = items[key]["kind"] == "number"
+        if source and source.get("derivation"):
+            if not number:
+                out.add("error", "provenance", where, "a derivation computes a number; a panel or table names its file")
+                found, read = None, False
+            else:
+                found, read = _read_derivation(ws, source["derivation"], ids, where, out)
+            if read:
+                score = scores.get(key.split(":", 1)[1]) or {}
+                numbers = _score_numbers(score)
+                if any(_matches(found, v, q) for _, v, q in numbers):
+                    verified = True
+                    if source["derivation"] not in (score.get("value_derivations") or []):
+                        score.setdefault("value_derivations", []).append(source["derivation"])
+                    read_by["computed from cells"] += 1
+                else:
+                    out.add("error", "provenance", where, f"the derivation gives {found!r}, none of the score's "
+                            f"numbers ({', '.join(f'{k} {v}' for k, v, _ in numbers) or 'it reports none'})")
+        elif source:
+            found, read = _read_source(ws, source, ids, number, where, out)
+            if read and number:
+                score = scores.get(key.split(":", 1)[1]) or {}
+                numbers = _score_numbers(score)
+                if any(_matches(found, v, q) for _, v, q in numbers):
+                    verified = True
+                    # what the trace read becomes part of the record: the score names its locator, not part of its id
+                    if source.get("locator") and source["locator"] not in (score.get("value_locators") or []):
+                        score.setdefault("value_locators", []).append(source["locator"])
+                    loc = (ids.get(source.get("locator")) or (None, {}))[1]
+                    read_by["byte span" if loc.get("byte_start") is not None else "workbook cell" if loc.get("cell")
+                            else "sheet and cell (round-4 form)"] += 1
+                else:
+                    out.add("error", "provenance", where, f"the located value {found!r} is none of the score's numbers "
+                            f"({', '.join(f'{k} {v}' for k, v, _ in numbers) or 'it reports none'})")
+            elif read:
+                verified = True
+                read_by["data file of a panel or table"] += 1
+                # a Panel record keeps where its data are (not part of its id)
+                panel = (ids.get(items[key].get("panel")) or (None, None))[1]
+                if panel is not None and source.get("file_record"):
+                    if source["file_record"] not in (panel.get("source_data") or []):
+                        panel.setdefault("source_data", []).append(source["file_record"])
+                    if source.get("sheet"):
+                        panel["source_data_sheet"] = source["sheet"]
+        if not number:
+            status = _source_data_status(e, items[key], ids, verified, where, out)
+            if status:
+                row = source_data.setdefault(items[key]["kind"], {s: 0 for s in SOURCE_DATA_STATUS})
+                row[status] += 1
+        data = e.get("data") or []
+        open_data = restricted = False
+        for d in data:
+            record = d.get("record") if isinstance(d, dict) else None
+            if record not in ids or ids[record][0] not in ("datasets", "files"):
+                out.add("error", "provenance", where, f"data record {record!r} must be a Dataset or File of the encoding")
+                continue
+            # a Dataset says its own access; a File (no access_level) takes the ledger's
+            access = ids[record][1].get("access_level") or LEGACY_ACCESS.get(d.get("access"), d.get("access"))
+            if access not in ACCESS:
+                out.add("error", "provenance", where, f"the access of {record} must be one of {', '.join(ACCESS)}: "
+                        "set access_level on the Dataset, or `access` here for a File")
+                continue
+            open_data |= access in OPEN_ACCESS
+            restricted |= access not in OPEN_ACCESS
+        workflow = e.get("workflow") or {}
+        reconstructed = False
+        activity = workflow.get("activity")
+        if activity:
+            if activity not in ids or ids[activity][0] != "activities":
+                out.add("error", "provenance", where, f"workflow.activity {activity!r} is not an Activity of the encoding")
+            else:
+                quoted = any(x.get("pointer_kind") == "STEP" and x.get("target") == activity
+                             for p in doc.get("paragraphs") or [] for x in p.get("pointers") or [])
+                code = workflow.get("code") or {}
+                pinned = bool(code.get("url") and re.fullmatch(r"[0-9a-f]{7,40}", str(code.get("commit") or "")))
+                if code and not pinned:
+                    out.add("error", "provenance", where, "workflow.code needs the url and the commit hash it was read at")
+                # the authors' own workflow file, read at a commit, is pinned code; a reconstruction is not
+                pipeline = (ids.get(ids[activity][1].get("pipeline")) or (None, {}))[1]
+                authored = (pipeline.get("origin") == "AUTHORS" and bool(pipeline.get("repo_url"))
+                            and bool(re.fullmatch(r"[0-9a-f]{7,40}", str(pipeline.get("code_version") or ""))))
+                reconstructed = (bool(ids[activity][1].get("steps")) and quoted) or pinned or authored
+        if verified:
+            level = 3
+        elif open_data and not restricted and reconstructed:
+            level = 2  # every input open: one open input beside controlled ones does not make the item rebuildable
+        elif open_data or restricted or reconstructed:
+            level = 1
+        elif not source and not data and not activity and not normalise(e.get("untraceable_reason")) \
+                and not normalise(e.get("source_data_searched")):
+            out.add("error", "provenance", where, "an entry with nothing traced needs `untraceable_reason`: what was "
+                    "looked for and not found")
+        level_of[key] = level
+    by_kind: dict[str, dict[str, int]] = {}
+    for it in skeleton:
+        row = by_kind.setdefault(it["kind"], {"items": 0, "not_attempted": 0, "L0": 0, "L1": 0, "L2": 0, "L3": 0})
+        row["items"] += 1
+        if it["item"] in level_of:
+            row[f"L{level_of[it['item']]}"] += 1
+        else:
+            row["not_attempted"] += 1
+    displays = [it for it in skeleton if it["kind"] == "display"]
+    unlabelled = [it["label"] for it in displays if it["item"] not in level_of]
+    if level_of and unlabelled:
+        out.add("warning", "provenance", "provenance.json", f"{len(unlabelled)} figure(s) or table(s) of the paper have "
+                f"no entry, so no source-data finding: {', '.join(unlabelled[:8])}{' ...' if len(unlabelled) > 8 else ''}")
+    return {"levels": LEVELS, "by_kind": by_kind, "level_3_read_by": read_by, "source_data": source_data}
+
+
+def _source_data_status(e: dict, item: dict, ids: dict, verified: bool, where: str, out: Check) -> str | None:
+    """What the search for a display's or panel's data found, recorded on its File or Panel (not their ids)."""
+    status = e.get("source_data_status")
+    searched = normalise(e.get("source_data_searched"))
+    if status and status not in SOURCE_DATA_STATUS:
+        out.add("error", "provenance", where, f"source_data_status must be one of {', '.join(SOURCE_DATA_STATUS)}")
+        return None
+    if verified:
+        if status and status != "RELEASED":
+            out.add("error", "provenance", where, f"the data were read in a released file, so the status is RELEASED, "
+                    f"not {status}")
+        status = "RELEASED"
+    elif status == "RELEASED":
+        out.add("error", "provenance", where, "RELEASED needs a value_source the checker can read (the file, and the "
+                "sheet of a workbook)")
+        return None
+    elif status and not searched:
+        out.add("error", "provenance", where, f"{status} needs source_data_searched: where the search looked")
+        return None
+    elif not status:
+        if item["kind"] == "display":
+            out.add("error", "provenance", where, "a figure or table names its data (value_source) or says why there "
+                    "are none a reader can get (source_data_status, with source_data_searched)")
+        return None
+    target = None
+    if item["kind"] == "display" or (item["kind"] in ("supplementary", "table") and not item.get("panel")):
+        # a whole figure or table, or a supplementary item: the status is the File's
+        target = (ids.get(item["file"]) or (None, None))[1]
+    else:
+        target = (ids.get(item.get("panel")) or (None, None))[1]
+        record = e.get("panel_record")
+        if target is None and record:
+            group, panel = ids.get(record, (None, None))
+            figure = (ids.get((panel or {}).get("part_of")) or (None, {}))[1]
+            label = f"{figure.get('name') or ''}{(panel or {}).get('panel_label', '')}".replace(" ", "")
+            if group != "panels" or label != str(item.get("label", "")).replace(" ", ""):
+                out.add("error", "provenance", where, f"panel_record {record!r} must be a Panel of {item.get('label')!r}")
+            else:
+                target = panel
+    if target is not None:
+        target["source_data_status"] = status
+        if searched and status != "RELEASED":
+            target["source_data_searched"] = e.get("source_data_searched").strip()
+        source = e.get("value_source") or {}
+        if verified and source.get("file_record") and source["file_record"] not in (target.get("source_data") or []):
+            target.setdefault("source_data", []).append(source["file_record"])
+            if source.get("sheet"):
+                target["source_data_sheet"] = source["sheet"]
+    return status
+
+
 def supply_paper_structure(ws: Path, doc: dict, version: str, out: Check) -> None:
     """Pointers, what legends describe, figure provenance on claims, and the collection of the accounts."""
     units = {u["id"]: u for u in json.loads((ws / "paper" / "units.json").read_text())}
@@ -229,8 +850,12 @@ def supply_paper_structure(ws: Path, doc: dict, version: str, out: Check) -> Non
         p.setdefault("pointers", deepcopy(unit.get("pointers") or []))
         if not p["pointers"]:
             del p["pointers"]
-        if unit.get("item") and unit["item"] not in (p.get("describes") or []):
-            p["describes"] = (p.get("describes") or []) + [unit["item"]]
+        account = next((a for a in doc.get("scientific_accounts") or [] if a.get("id") == p.get("scientific_account")), {})
+        if unit.get("item") and account.get("account_kind") == "DISPLAY" and not account.get("describes"):
+            account["describes"] = [unit["item"]]
+        for target in [unit.get("item")] + list(account.get("describes") or []):
+            if target and target not in (p.get("describes") or []):
+                p["describes"] = (p.get("describes") or []) + [target]
         for c in p.get("citations") or []:
             if c.get("target_id") not in claims or type(c.get("start")) is not int or type(c.get("end")) is not int:
                 continue
@@ -246,10 +871,16 @@ def supply_paper_structure(ws: Path, doc: dict, version: str, out: Check) -> Non
                     entry = (pointer["target"], label.strip())
                     if entry not in shown.setdefault(c["target_id"], []):
                         shown[c["target_id"]].append(entry)
+    panel_records = {x.get("id"): x for x in doc.get("panels") or [] if x.get("id")}
     for cid, entries in shown.items():
         claim = claims[cid]
         derived = list(claim.get("was_derived_from") or [])
-        for target, _ in entries:
+        # labels a Panel the Claim already derives from stands for ("Fig. 2" + "b"): the figure's File is not added
+        covered = {(x.get("part_of"), (names.get(x.get("part_of"), "") + str(x.get("panel_label", ""))).replace(" ", ""))
+                   for x in (panel_records.get(d) for d in derived) if x}
+        for target, label in entries:
+            if (target, label.replace(" ", "")) in covered:
+                continue
             if target not in derived:
                 derived.append(target)
         claim["was_derived_from"] = derived
@@ -295,6 +926,16 @@ def coverage_statement(meta: dict, units: dict, paragraphs: list[dict]) -> str:
 
 def check_conventions(doc: dict, out: Check) -> None:
     """Faults a script can see that the schema allows."""
+    for c in doc.get("claims") or []:
+        if c.get("assertion_strength") == "SPECULATED":
+            out.add("error", "convention", c.get("id"), "the encoding leaves speculation and plans out: a hedged "
+                    "conclusion the paper draws from its results is SUGGESTED, with its hedge word kept in the "
+                    "statement; drop anything else")
+    for x in doc.get("claim_scores") or []:
+        if x.get("value_approximate") and x.get("value_qualifier") not in BOUNDS:
+            out.add("error", "convention", x.get("id"), "value_approximate marks an approximate bound (\"less than "
+                    "around 30\"): give it with GREATER_THAN, AT_LEAST, LESS_THAN or AT_MOST; \"around 30\" alone is "
+                    "APPROXIMATELY")
     own = {PUBLICATION} | {p.get(k) for p in doc.get("publications") or [] if p.get("id") == PUBLICATION
                            for k in ("doi",)} | {f"PMID:{p.get('pmid')}" for p in doc.get("publications") or []
                                                  if p.get("id") == PUBLICATION}
@@ -382,6 +1023,10 @@ def complete_paragraphs(ws: Path, doc: dict, out: Check) -> None:
                         f"{quote[:70]!r}. Copy the words from the unit's text")
                 continue
             if "start" in c:
+                if type(c["start"]) is not int or text[c["start"]:c["start"] + len(quote)] != quote:
+                    out.add("error", "anchor", where, f"exact_text is not at start {c['start']} of {p.get('location')}; "
+                            f"it first occurs at {first}")
+                    continue
                 first = c["start"]
             elif text.find(quote, first + 1) >= 0:
                 out.add("error", "anchor", where, f"exact_text occurs more than once in {p.get('location')}; "
@@ -533,6 +1178,22 @@ def curies_in(record: dict) -> list[tuple[str, str]]:
             for k, v in c.items():
                 if k != "context_type" and isinstance(v, str) and ":" in v:
                     found.append((f"contexts.{k}", v))
+    # an Activity's technique and every term inside its steps: what was done, to what, in which role, how much
+    terms = ("technique", "entity", "role", "has_attribute_type", "has_qualitative_value", "has_unit")
+
+    def walk(value, where: str) -> None:
+        if isinstance(value, dict):
+            for k, v in value.items():
+                if k in terms and isinstance(v, str) and ":" in v and not v.startswith(("urn:", "dapper:")):
+                    found.append((f"{where}.{k}", v))
+                else:
+                    walk(v, f"{where}.{k}" if k not in ("participants", "attributes", "has_quantitative_value") else f"{where}.{k}")
+        elif isinstance(value, list):
+            for i, v in enumerate(value):
+                walk(v, f"{where}[{i + 1}]")
+    if isinstance(record.get("technique"), str):
+        found.append(("technique", record["technique"]))
+    walk(record.get("steps") or [], "steps")
     return found
 
 
@@ -588,6 +1249,7 @@ def metrics_of(doc: dict, status: dict, origin: dict[str, str], labels: dict, un
         component = [claims[c] for c in a.get("component_claims") or [] if c in claims]
         per_unit[uid] = {
             "kind": (units.get(uid) or {}).get("kind"),
+            "account_kind": a.get("account_kind"),
             "characters": len((units.get(uid) or {}).get("text", "")),
             "claims": len(component),
             "claims_with_evidence": sum(1 for c in component if c.get("has_evidence")),
@@ -596,6 +1258,24 @@ def metrics_of(doc: dict, status: dict, origin: dict[str, str], labels: dict, un
             "framing": len(a.get("framing") or []),
             "identified_gaps": len(a.get("identified_gaps") or []),
         }
+    steps = [s for x in doc.get("activities") or [] for s in x.get("steps") or []]
+    participants = [q for s in steps for q in s.get("participants") or []]
+    settings = [q for s in steps for q in s.get("attributes") or []]
+    procedures = {
+        "accounts": sum(1 for a in accounts if a.get("account_kind") == "PROCEDURE"),
+        "activities_with_steps": sum(1 for x in doc.get("activities") or [] if x.get("steps")),
+        "steps": len(steps),
+        "steps_with_technique_term": sum(1 for s in steps if s.get("technique")),
+        "steps_running_another_activity": sum(1 for s in steps if s.get("has_part")),
+        "steps_with_label_only": sum(1 for s in steps if s.get("technique_label") and not s.get("technique")),
+        "participants": len(participants),
+        "participants_with_identifier": sum(1 for q in participants if q.get("entity")),
+        "participants_with_role": sum(1 for q in participants if q.get("role")),
+        "settings": len(settings),
+        "settings_typed": sum(1 for q in settings if not q.get("value_label")),
+        "step_pointers": sum(1 for p in doc.get("paragraphs") or [] for x in p.get("pointers") or []
+                             if x.get("pointer_kind") == "STEP"),
+    }
     ev = list(evidence.values())
     kinds: dict[str, dict[str, int]] = {}
     for uid, state in status.items():
@@ -605,6 +1285,9 @@ def metrics_of(doc: dict, status: dict, origin: dict[str, str], labels: dict, un
         "coverage": {"in_scope": len(status), **{s: sum(1 for v in status.values() if v == s)
                                                for s in ("encoded", "declined", "missing")}},
         "coverage_by_kind": kinds,
+        "accounts_by_kind": {k: sum(1 for a in accounts if (a.get("account_kind") or "none") == k)
+                             for k in sorted({a.get("account_kind") or "none" for a in accounts})},
+        "procedures": procedures,
         "records": count,
         "propositions": {"total": len(propositions), "structured": len(structured),
                          "with_about_entities": sum(1 for p in propositions if p.get("about_entities")),
@@ -676,7 +1359,15 @@ def main() -> int:
     status = coverage(ws, doc, args.unit, out)
     if modern:
         supply_paper_structure(ws, doc, args.version, out)
+        supply_step_pointers(doc, out)
+        check_kinds(ws, doc, out)
+        check_procedures(doc, out)
         check_conventions(doc, out)
+    skeleton = provenance_skeleton(doc, units) if modern else []
+    provenance = check_provenance(ws, doc, skeleton, out) if not args.unit else None
+    pipelines = check_pipelines(ws, doc, out) if modern else None
+    if provenance is not None and pipelines and pipelines["pipelines"]:
+        provenance["pipelines"] = pipelines
     supply_defaults(doc, args.extractor)
     prune_fixed(doc)
     check_quotes(ws, doc, out)
@@ -713,6 +1404,9 @@ def main() -> int:
             report = lp.lint(target, vocab, sv, lp.build_validator(root / "schema" / "dapper.yaml"),
                              profile_name="account-collection" if modern else "scientific-account")
             for f in report.findings:
+                # The lint profile runs the same content checks as above; report each problem once.
+                if f.check == "scientific-content":
+                    continue
                 # 0.3.0-a1's scientific-account profile allows one account per document; a paper has many.
                 if f.check == "terminal" and "ScientificAccount" in f.message and "at most 1" in f.message:
                     out.add("note", "lint:terminal", "document", "the scientific-account profile allows one "
@@ -739,9 +1433,11 @@ def main() -> int:
             (ws / "output" / "minted.yaml").write_text(yaml.safe_dump(minted, sort_keys=False, allow_unicode=True,
                                                                       width=120))
             (ws / "output" / "id_map.json").write_text(json.dumps(mapping, indent=2) + "\n")
-            (ws / "output" / "metrics.json").write_text(json.dumps(
-                metrics_of(minted, status, {mapping.get(k, k): v for k, v in origin.items()}, labels, units),
-                indent=2, ensure_ascii=False) + "\n")
+            metrics = metrics_of(minted, status, {mapping.get(k, k): v for k, v in origin.items()}, labels, units)
+            if provenance is not None:
+                metrics["provenance"] = provenance
+            (ws / "output" / "metrics.json").write_text(json.dumps(metrics, indent=2, ensure_ascii=False) + "\n")
+            (ws / "output" / "provenance.skeleton.json").write_text(json.dumps(skeleton, indent=1, ensure_ascii=False) + "\n")
     if args.unit:
         # Keep what names a record of this unit, of shared.yaml or of no file; drop other units' business.
         mine = {rid for rid, file in origin.items() if file in (f"{args.unit}.yaml", "shared.yaml")}

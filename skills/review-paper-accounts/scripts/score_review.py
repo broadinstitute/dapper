@@ -38,7 +38,7 @@ CAUSES = ("encoder", "schema", "convention")
 # Why an item is not in a typed place. `tooling`: the schema has the place but the checker or linter refuses it.
 ITEM_CAUSES = ("encoder", "schema", "tooling", "convention")
 UNIT_CRITERIA = {
-    "S": ("S1", "S2", "S3", "S4", "S5"),
+    "S": ("S1", "S2", "S3", "S4", "S5", "S6"),
     "E": ("E1", "E2", "E3", "E4", "E5", "E6"),
     "Q": ("Q1", "Q2", "Q3", "Q4", "Q5"),
     "A": ("A1", "A2", "A3", "A4"),
@@ -97,6 +97,8 @@ def validate(review: dict, scope: list[str] | None) -> list[str]:
                     value = criteria.get(name)
                     if name == "E6" and str(review.get("checklist_version")) == "1":
                         continue  # checklist 1 judged the figure pointer inside E1
+                    if name == "S6" and str(review.get("checklist_version")) in ("1", "2", "3"):
+                        continue  # the account kind is judged from checklist 4
                     if value not in (0, 1, 2, "na"):
                         problems.append(f"{uid}: criterion {name} must be 0, 1, 2 or \"na\"")
                     elif value in (0, 1) and not ((u.get("notes") or {}).get(name) or "").strip():
@@ -243,6 +245,10 @@ def score(review: dict) -> dict:
                         for g in paper.get("schema_gaps") or []],
         "encoder_errors": [{"error": g.get("error"), "units": len(g.get("units") or []), "items": g.get("items")}
                            for g in paper.get("encoder_errors") or []],
+        "convention_problems": [{"problem": g.get("problem") or g.get("convention") or g.get("error") or g.get("gap"),
+                                 "units": len(g.get("units") or []), "items": g.get("items")}
+                                for g in paper.get("convention_problems") or []],
+        "mechanical_errors": len(review.get("mechanical_errors") or []),
         "units": units,
     }
 
@@ -293,6 +299,14 @@ def scorecard(s: dict) -> str:
         lines.append("encoder errors:")
         for g in s["encoder_errors"]:
             lines.append(f"  [{g['units']} unit(s), {g['items']} item(s)] {g['error']}")
+    if s.get("convention_problems"):
+        lines.append("")
+        lines.append("problems the encoder's instructions caused:")
+        for g in s["convention_problems"]:
+            lines.append(f"  [{g['units']} unit(s), {g['items']} item(s)] {g['problem']}")
+    if s.get("mechanical_errors"):
+        lines.append("")
+        lines.append(f"the checker reported {s['mechanical_errors']} error(s) on this encoding (see mechanical_errors)")
     return "\n".join(lines)
 
 

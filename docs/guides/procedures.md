@@ -112,12 +112,14 @@ Cell Ontology. A term from any other ontology needs its prefix declared in the d
 | Software | no general ontology was found; use the DAPPER Publication of the tool when the text cites one, otherwise a label. `IAO:0000129` version number is the setting for its version | |
 | A dataset or file | a DAPPER Dataset or File record | |
 | A role | OBI | OBI:0000214 negative reference substance role (a negative or vehicle control), OBI:0000064 positive reference substance role, OBI:0000086 reagent role, OBI:0000847 test substance role, OBI:0000067 evaluant role; EFO:0002091 biological replicate, EFO:0002090 technical replicate |
-| A setting | EFO, PATO, OBI, IAO | EFO:0000724 timepoint (the time a sample or observation is taken; a near miss for the time something is added or applied, for which no term has been found), PATO:0001309 duration, PATO:0000033 concentration of, PATO:0000146 temperature, OBI:0000984 dose, IAO:0000129 version number |
+| A setting | EFO, PATO, OBI, IAO | EFO:0000724 timepoint (the time a sample or observation is taken; for the time something is added or applied, EUPATH:0023051 time treatment started, below), PATO:0001309 duration, PATO:0000033 concentration of, PATO:0000146 temperature, OBI:0000984 dose, IAO:0000129 version number |
 | A unit | Units Ontology | UO:0000063 millimolar, UO:0000064 micromolar, UO:0000032 hour, UO:0000033 day, UO:0000189 count unit, UO:0000187 percent |
 
 Some terms are the nearest fit, not an exact one. In the trial, two encoders used `timepoint` for the day a
-drug was added and a reviewer rejected it; use it for a sampling or observation time, and record another time
-with `value_label` until a term is found. Two of the role terms are near misses too. `test substance role` is "the substance used as
+drug was added and a reviewer rejected it; use it for a sampling or observation time. Another time has no
+setting kind yet, and a setting needs one (`value_label` is a value, not a kind), so leave it out of the step
+and say so where the encoding reports what it could not express, until a term is found.
+Two of the role terms are near misses too. `test substance role` is "the substance used as
 the independent variable": use it for a drug, a stimulus or a perturbing reagent, and leave the role out for a
 perturbation that is not a substance. `evaluant role` is what an assay produces data about; there is no general
 term for the thing a processing step acts on, so a `HAS_INPUT` participant there carries no role.
@@ -131,7 +133,7 @@ specimen collection process or OBI:0600043 genetic transformation.
 
 ### Settings DAPPER defines
 
-Four kinds of setting had no term in OBI, STATO, EFO or NCIT when searched (two or three queries per ontology,
+Five kinds of setting had no term in OBI, STATO, EFO or NCIT when searched (two or three queries per ontology,
 not exhaustive). They are values of `setting`, and each is to be replaced by a term when one is found.
 
 | `setting` | Meaning | Nearest term, and why it does not fit |
@@ -140,6 +142,12 @@ not exhaustive). They are values of `setting`, and each is to be replaced by a t
 | `ADJUSTED_FOR` | a variable a model was adjusted for | OBI:0000750 study design independent variable is wider; NCIT's confounding variable is a claim the text may not make |
 | `ANALYSIS_THRESHOLD` | a cutoff an analysis applied (r² > 0.5, adjusted P < 0.05) | OBI:0000172 is specific to flow cytometry |
 | `REPLICATE_COUNT` | how many replicates | the kinds of replicate have EFO terms; the count does not |
+| `MATCHED_ON` | a variable compared groups were matched on (one setting per variable, the variable in `has_qualitative_value`) | OBI:0500005 matched pairs design and NCIT:C142604 name the design, not the variable |
+
+The time something was added ("2 h after stimulation") has a term: EUPATH:0023051 time treatment started.
+EFO:0000724 timepoint is for when a sample or observation was taken. A participant's `supplier` and
+`catalog_number` (NCIT:C99286) say where a reagent came from, as printed; a reagent with an RRID is identified
+by it in `entity`.
 
 ## How fine to cut
 
@@ -184,6 +192,7 @@ an Activity names the Datasets and Files it read.
 | `APPRAISAL` | what findings mean, their limits, what next | Claims whose evidence names other Claims |
 | `PROCEDURE` | how work was done | `describes` one or more Activities; no Claims |
 | `DISPLAY` | what a figure or table shows | `describes` its File; no Claims |
+| `MODEL` | what a model or system built for the work is | `describes` the Activity that is its computation (its stages as steps) and any File of its code or weights; no Claims |
 
 An account has component Claims or `describes` something, never both, and the checks refuse the fields a kind
 must not have. A paragraph that reports a small result inside its methods is two accounts; a Paragraph still

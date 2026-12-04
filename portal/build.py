@@ -145,6 +145,13 @@ INLINE_LINKS = {
     # Evidence grounded at the file boundary: file -> locator -> evidence.
     "value_locators": ("dapper:value_locators", "in"),
     "file": ("dapper:file", "in"),
+    # A figure's panel is part of the figure; its source data flow into it.
+    "part_of": ("dcterms:isPartOf", "out"),
+    "source_data": ("dapper:source_data", "in"),
+    "pipeline": ("schema:instrument", "out"),
+    "definition": ("dapper:definition", "out"),
+    "value_derivations": ("dapper:value_derivations", "in"),
+    "operands": ("dapper:operands", "in"),
 }
 
 # Predicates of references nested inside a causal graph's inline `links`.
@@ -163,6 +170,9 @@ FAMILY = {
     "Embedding": "data",
     "ResultCollection": "data",
     "ValueLocator": "data",
+    "Panel": "data",
+    "ValueDerivation": "data",
+    "Pipeline": "process",
     "Activity": "process",
     "MechanisticModel": "claim",
     "Claim": "claim",

@@ -61,6 +61,40 @@ enums:
           The direction was explicitly recorded as unknown: the evidence bears
           on the proposition but leaves which way open, such as a link whose
           sign the evidence does not settle.
+  IntervalKindEnum:
+    description: >-
+      What a score's interval is: the kinds a reader would otherwise have to
+      guess from `interval_type`'s words, above all whether the ends bound
+      one estimate or are the lowest and highest of several. Added in
+      0.3.0-a1.
+    permissible_values:
+      CONFIDENCE_INTERVAL:
+        meaning: STATO:0000196
+        description: A confidence interval around the value (interval_type gives its level, "95%").
+      CREDIBLE_INTERVAL:
+        meaning: STATO:0000455
+        description: A Bayesian credible interval around the value.
+      INTERQUARTILE_RANGE:
+        close_mappings:
+          - STATO:0000164
+        description: >-
+          The first and third quartiles. STATO's interquartile range is their
+          difference, one number; here the two ends are given.
+      OBSERVED_RANGE:
+        related_mappings:
+          - STATO:0000150
+          - STATO:0000151
+        description: >-
+          The smallest and largest observation (STATO minimum and maximum
+          observed value). STATO's range (STATO:0000035) is their difference,
+          one number; here the two ends are given.
+      ESTIMATE_RANGE:
+        description: >-
+          The lowest and highest of several estimates, one per group or
+          analysis ("hazard ratios from 1.62 to 1.88 for Black, South Asian
+          and mixed ethnicity"). Not an interval around one estimate: the
+          score has no value, and interval_type names the estimates. No
+          vocabulary has this; STATO's range is of observations.
   ClaimScoreKindEnum:
     description: Mathematical meaning of a reported value, independent of its magnitude.
     permissible_values:
@@ -84,9 +118,10 @@ enums:
   AccountKindEnum:
     description: >-
       What a ScientificAccount is an account of. The first three argue: they
-      hold Claims. The last two describe a thing and hold none. The kinds come
-      from labelling every sentence of three papers for what it does
-      (experiments/paper-encoding/taxonomy).
+      hold Claims. The last three describe a thing and hold none. The kinds
+      come from labelling every sentence of three papers for what it does
+      (experiments/paper-encoding/taxonomy); MODEL was added in 0.3.0-a1 for
+      the main text of a paper that presents a model.
     permissible_values:
       PREMISE:
         description: >-
@@ -108,6 +143,18 @@ enums:
         description: >-
           What a figure or table shows. The account `describes` its File and
           holds no Claims.
+      MODEL:
+        description: >-
+          What a model or system built for the work is and how its parts fit
+          together: a neural network's architecture, the structure of a
+          statistical or simulation model, a software pipeline's design. The
+          account `describes` the Activity that is the model's computation,
+          whose `steps` are its stages in order (the precedent is BioCompute's
+          pipeline steps), and may describe the File of its code or weights;
+          it holds no Claims. What the model achieves is a REPORT, and why it
+          was built so an APPRAISAL. Not an ExplanatoryModel, which is a
+          scientific account of how something works in the world; not a
+          PROCEDURE, which says how the work was done.
   AssertionStrengthEnum:
     description: >-
       How strongly the asserting agent commits to a Claim's proposition, as
@@ -380,16 +427,6 @@ slots:
       diseases, cell types, compounds, datasets, software). Entity context
       only: the list asserts no relation between its members. Omit rather than
       invent an identifier.
-  value_locators:
-    is_a: relationship
-    mixins: [hashable]
-    slot_uri: dapper:value_locators
-    range: ValueLocator
-    inlined: false
-    multivalued: true
-    description: >-
-      Places in files where a record's value or text is found. Each class
-      says what the locators locate and whether they are part of its identity.
   explanatory_model:
     is_a: relationship
     slot_uri: dapper:explanatory_model
@@ -734,25 +771,60 @@ classes:
       One explicitly typed quantitative assessment. A Claim links the score to
       its proposition and provenance. Values are not interchangeable across
       metrics, and a factor loading must not be relabeled as a probability.
+      A score usually reports a value. A result reported without one ("n = 7,
+      P < 0.05", "p = 0.83", "across 18,249 patients") is a score with no
+      value that carries the statistics given: a p-value, a test, a sample
+      size, an interval. A span of several estimates ("hazard ratios ranged
+      from 1.62 to 1.88 across three groups") is a score with no value whose
+      interval is that span. Without a value, score_kind and metric are given
+      only when the source names them, and at least one statistic is given.
+      STATO calls each such number a statistic (STATO:0000039); OBI:0000175
+      is p-value. Since 0.3.0-a1 `value` is optional.
+    close_mappings:
+      - STATO:0000039
+    slots:
+      - value_locators
+      - value_derivations
+    slot_usage:
+      value_derivations:
+        mixins: [unhashable]
+        description: >-
+          How the score's value is computed from values read in deposited
+          files, when no single cell holds it (a sum, a mean, a percentage of
+          two counts). Not part of the score's identity, as value_locators.
+      value_locators:
+        mixins: [unhashable]
+        description: >-
+          Where the score's numbers are found in deposited files: the value,
+          or for a score with no value one of its statistics, each read by a
+          ValueLocator (a byte span of a text file, a cell of a workbook).
+          Not part of the score's identity: finding a number in a file says
+          nothing new about what the paper reported, and must not give a
+          deposited encoding new ids. Added in 0.3.0-a1.
     attributes:
       score_kind:
         is_a: literal
         mixins: [hashable]
         range: ClaimScoreKindEnum
-        required: true
-        description: Mathematical kind of the value.
+        description: >-
+          Mathematical kind of the value. Required with a value; without one,
+          the kind of the quantity the statistics are about, only when the
+          source makes it plain (a range of hazard ratios is EFFECT_ESTIMATE).
       value:
         is_a: literal
         mixins: [hashable]
         range: float
-        required: true
-        description: Reported numeric value on the metric's scale.
+        description: >-
+          Reported numeric value on the metric's scale. Omitted when the
+          source reports the result without a point estimate.
       metric:
         is_a: literal
         mixins: [hashable]
-        required: true
         pattern: '\S'
-        description: Exact source metric or output-column name; never inferred from the value.
+        description: >-
+          Exact source metric or output-column name; never inferred from the
+          value. Required with a value; without one, given only when the
+          source names it.
       interpretation:
         is_a: literal
         mixins: [hashable]
@@ -762,6 +834,8 @@ classes:
           What is estimated, its scale, and (for probabilities) the event and
           conditioning data/model. A posterior for a latent variable is not
           automatically a probability that a biological mechanism is true.
+          Without a value, what the statistics are about ("difference in
+          phagocytosis index between edited and unedited macrophages").
       unit:
         is_a: literal
         mixins: [hashable]
@@ -777,7 +851,18 @@ classes:
         description: >-
           Set when the source gives a bound or an approximation: "over
           fourfold" is value 4, unit fold, GREATER_THAN. Omission means the
-          value is exact as reported.
+          value is exact as reported. A bound that is itself approximate
+          ("less than around 30") is the bound with value_approximate.
+      value_approximate:
+        is_a: literal
+        mixins: [hashable]
+        range: boolean
+        slot_uri: dapper:value_approximate
+        description: >-
+          True when a bound is itself approximate: "less than around 30" is
+          value 30, LESS_THAN, value_approximate true. Only with a bound
+          (GREATER_THAN, AT_LEAST, LESS_THAN, AT_MOST); "around 30" alone is
+          APPROXIMATELY. Added in 0.3.0-a1.
       interval_lower:
         is_a: literal
         mixins: [hashable]
@@ -797,7 +882,18 @@ classes:
         description: >-
           What the interval is, as reported: "95% confidence interval",
           "interquartile range", "range". Expected with interval_lower and
-          interval_upper.
+          interval_upper. For a score with no value whose interval is the span
+          of several estimates, say so and name them ("range of the hazard
+          ratios for Black, South Asian and mixed ethnicity"). Set interval_kind
+          ESTIMATE_RANGE for such a span.
+      interval_kind:
+        is_a: literal
+        mixins: [hashable]
+        range: IntervalKindEnum
+        slot_uri: dapper:interval_kind
+        description: >-
+          What kind of interval it is. ESTIMATE_RANGE marks a span of several
+          estimates, which has no value. Added in 0.3.0-a1.
       standard_error:
         is_a: literal
         mixins: [hashable]
@@ -836,7 +932,37 @@ classes:
         mixins: [hashable]
         slot_uri: dapper:sample_unit
         description: What sample_size counts when not individuals ("donors", "independent experiments", "protein domains").
+    any_of:
+      - slot_conditions: {value: {required: true}}
+      - slot_conditions: {p_value: {required: true}}
+      - slot_conditions: {sample_size: {required: true}}
+      - slot_conditions: {statistical_test: {required: true}}
+      - slot_conditions: {interval_lower: {required: true}}
+      - slot_conditions: {interval_upper: {required: true}}
+      - slot_conditions: {standard_error: {required: true}}
     rules:
+      - preconditions:
+          slot_conditions:
+            interval_kind:
+              equals_string: ESTIMATE_RANGE
+        postconditions:
+          slot_conditions:
+            value:
+              value_presence: ABSENT
+            interval_lower:
+              required: true
+            interval_upper:
+              required: true
+      - preconditions:
+          slot_conditions:
+            value:
+              value_presence: PRESENT
+        postconditions:
+          slot_conditions:
+            score_kind:
+              required: true
+            metric:
+              required: true
       - preconditions:
           slot_conditions:
             score_kind:
@@ -1124,7 +1250,8 @@ classes:
         slot_uri: dapper:describes
         description: >-
           What a describing account is an account of, in order: the Activities
-          of a PROCEDURE account, the File of a DISPLAY account. An account has
+          of a PROCEDURE account, the File of a DISPLAY account, the Activity
+          (and any File) of a MODEL account. An account has
           component Claims or describes something, not both.
       context:
         is_a: literal

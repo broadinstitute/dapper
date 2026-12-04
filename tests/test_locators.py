@@ -46,7 +46,9 @@ def test_a_located_paragraph_passes_the_content_checks(doc):
 
 
 @pytest.mark.parametrize("change, message", [
-    (lambda v, p: v.update(byte_start=0, byte_length=4), "a byte span or page regions, not both"),
+    (lambda v, p: v.update(byte_start=0, byte_length=4), "one of a byte span, a cell or page regions"),
+    (lambda v, p: v.update(sheet="Fig. 1", cell="B2"), "one of a byte span, a cell or page regions"),
+    (lambda v, p: v.update(cell="B2"), "sheet and cell go together"),
     (lambda v, p: v.update(byte_start=0), "byte_start and byte_length go together"),
     (lambda v, p: (v.pop("regions"), v.pop("spans")), "needs a byte span"),
     (lambda v, p: v.update(not_located=True), "not_located has no regions"),
@@ -197,3 +199,115 @@ def test_a_pdf_of_another_text_is_refused(tmp_path):
 def test_the_paper_viewer_is_built_from_its_sources():
     r = subprocess.run([sys.executable, str(REPO_ROOT / "portal/build_paper.py"), "--check"], capture_output=True, text=True)
     assert r.returncode == 0, r.stdout
+
+
+# ---- values in data files: a cell of a CSV, TSV or workbook, a line of a log (0.3.0-a1) ------------------------
+sys.path.insert(0, str(REPO_ROOT / "tools"))
+import locate_in_data as lid  # noqa: E402
+
+
+def test_cell_and_line_addresses_convert_between_the_standards():
+    """A1 'C12' is RFC 7111 'cell=12,3'; line 120 is RFC 5147 'line=119,120'."""
+    for cell, rc in [("A1", (1, 1)), ("C12", (12, 3)), ("Z9", (9, 26)), ("AA10", (10, 27)), ("XFD1048576", (1048576, 16384))]:
+        assert lid.a1_to_row_col(cell) == rc and lid.row_col_to_a1(*rc) == cell
+    with pytest.raises(ValueError):
+        lid.a1_to_row_col("c12")
+
+
+def test_a_number_inside_a_formatted_cell_or_a_log_line_is_a_byte_span(tmp_path):
+    table = tmp_path / "table2.csv"
+    table.write_text('group,"HR (95% CI)"\r\nBlack,"1.62 (1.40-1.88)"\nSouth Asian,1.48\n')
+    loc = lid.locate(table, cell="B2", part="1.62")
+    assert loc["value_text"] == "1.62" and loc["selector"] == "cell=2,2" and loc["media_type"] == "text/csv"
+    assert table.read_bytes()[loc["byte_start"]:loc["byte_start"] + loc["byte_length"]] == b"1.62"
+    assert lid.check(loc, table) is None
+    assert lid.locate(table, cell="B3")["value_text"] == "1.48"
+    with pytest.raises(ValueError, match="occurs 3 times"):
+        lid.locate(table, cell="B2", part="1.")
+    log = tmp_path / "cox.log"
+    log.write_text("stcox ...\n  global test |  chi2 = 0.05  Prob>chi2 = 0.83\n")
+    loc = lid.locate(log, line=2, part="0.83")
+    assert loc["selector"] == "line=1,2" and loc["media_type"] == "text/plain" and lid.check(loc, log) is None
+    log.write_text("stcox ...\n  global test |  chi2 = 0.05  Prob>chi2 = 0.38\n")
+    assert "hold '0.38'" in lid.check(loc, log)
+
+
+def test_a_workbook_cell_is_located_by_sheet_and_cell(tmp_path, sv):
+    openpyxl = pytest.importorskip("openpyxl")
+    path = tmp_path / "source_data.xlsx"
+    book = openpyxl.Workbook()
+    sheet = book.active
+    sheet.title = "Fig. 2b"
+    sheet["C3"], sheet["D3"], sheet["E3"] = 0.888, "1.59 (1.53-1.65)", 42.0
+    book.save(path)
+    assert lid.locate(path, sheet="Fig. 2b", cell="C3") == {"value_text": "0.888", "sheet": "Fig. 2b", "cell": "C3"}
+    assert lid.locate(path, sheet="Fig. 2b", cell="E3")["value_text"] == "42"
+    part = lid.locate(path, sheet="Fig. 2b", cell="D3", part="1.53")
+    assert part == {"value_text": "1.53", "sheet": "Fig. 2b", "cell": "D3", "text_start": 6, "text_end": 10}
+    assert lid.check(part, path) is None
+    record = {"id": "urn:t:loc", "file": "urn:t:file", **part}
+    assert check_value_locator_problems(record) == []
+    assert compute_id(record, "ValueLocator", sv) != compute_id({**record, "cell": "D4"}, "ValueLocator", sv)
+    for change, message in [({"text_end": 11}, "text_end - text_start"), ({"byte_start": 1, "byte_length": 4}, "one of a byte span"),
+                            ({"sheet": None}, "sheet and cell go together")]:
+        broken = {k: v for k, v in {**record, **change}.items() if v is not None}
+        assert any(message in m for m in check_value_locator_problems(broken)), (change, check_value_locator_problems(broken))
+
+
+def check_value_locator_problems(record):
+    from scientific_claims import check_value_locator
+    return [m for _, m in check_value_locator(record["id"], record)]
+
+
+def test_a_number_computed_from_cells_is_derived_and_checked(tmp_path):
+    import locate_in_data as lid
+    table = tmp_path / "counts.csv"
+    table.write_text('group,n,total\na,10,"1,350"\nb,20,30\nc,,40\n')
+    out = lid.derive(table, "SUM", ranges=["B2:B4"])
+    assert out["result"] == 30 and out["ranges"] == [{"cell_range": "B2:B4", "value_count": 2, "selector": "cell=2,2-4,2", "media_type": "text/csv"}]
+    pct = lid.derive(table, "PERCENTAGE", cells=["B2", "C2"])
+    assert abs(pct["result"] - 100 * 10 / 1350) < 1e-12 and [i["value_text"] for i in pct["operands"]] == ["10", "1,350"]
+    locators = {f"l{i}": {**loc, "file": "f"} for i, loc in enumerate(pct["operands"])}
+    derivation = {"operation": "PERCENTAGE", "operands": list(locators), "result": pct["result"]}
+    assert lid.check_derivation(derivation, locators, lambda f: table) == (pct["result"], None)
+    block = {"operation": "SUM", "ranges": [{"file": "f", "cell_range": "B2:B4", "value_count": 3}]}
+    assert "holds 2 values" in lid.check_derivation(block, {}, lambda f: table)[1]
+    with pytest.raises(ValueError, match="exactly two"):
+        lid.compute("RATIO", ["1", "2", "3"])
+
+
+def test_a_derivation_operand_may_be_part_of_a_formatted_cell(tmp_path):
+    table = tmp_path / "t.csv"
+    table.write_text('a,b\nx,"1.59 (1.53-1.65)"\ny,"2.00 (1.9-2.1)"\n')
+    out = lid.derive(table, "SUM", cells=["B2=1.59", "B3=2.00"])
+    assert [o["value_text"] for o in out["operands"]] == ["1.59", "2.00"] and out["result"] == pytest.approx(3.59)
+
+
+def test_a_range_of_a_tab_delimited_text_file_is_checked_with_its_delimiter(tmp_path):
+    table = tmp_path / "snps.txt"
+    table.write_text("snp\tp\nrs1\t0.1\nrs2\t0.2\nrs3\t0.3\n")
+    out = lid.derive(table, "COUNT", ranges=["A2:A4"], delimiter="\t")
+    assert out["ranges"][0]["media_type"] == "text/tab-separated-values" and out["result"] == 3
+    derivation = {**out, "ranges": [{**out["ranges"][0], "file": "urn:t:f"}]}
+    result, problem = lid.check_derivation(derivation, {}, lambda _: table)
+    assert problem is None and result == 3
+
+
+def test_a_derivation_may_be_computed_from_another_derivation(tmp_path):
+    table = tmp_path / "t.csv"
+    table.write_text("group,n\na,30\nb,10\nall,200\n")
+    total = lid.derive(table, "SUM", cells=["B2", "B3"])
+    share = lid.derive(table, "PERCENTAGE", cells=["derived:urn:t:sum=40", "B4"])
+    assert share["operands"][0] == "urn:t:sum" and share["result"] == pytest.approx(20.0)
+    locators = {}
+    for i, loc in enumerate(total["operands"] + [share["operands"][1]]):
+        locators[f"urn:t:l{i}"] = {**loc, "id": f"urn:t:l{i}", "file": "urn:t:f"}
+    sum_record = {**total, "id": "urn:t:sum", "operands": ["urn:t:l0", "urn:t:l1"]}
+    share_record = {**share, "id": "urn:t:pct", "operands": ["urn:t:sum", "urn:t:l2"]}
+    derivations = {"urn:t:sum": sum_record, "urn:t:pct": share_record}
+    result, problem = lid.check_derivation(share_record, locators, lambda _: table, derivations)
+    assert problem is None and result == pytest.approx(20.0)
+    looped = {**sum_record, "operands": ["urn:t:pct"]}
+    result, problem = lid.check_derivation(share_record, locators, lambda _: table,
+                                           {"urn:t:sum": looped, "urn:t:pct": share_record})
+    assert result is None and "depends on this one" in problem

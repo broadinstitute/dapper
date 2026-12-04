@@ -570,3 +570,16 @@ def test_the_portal_reads_the_same_groups_as_the_minter():
     from build import NODE_GROUPS
 
     assert NODE_GROUPS == DOC_GROUPS
+
+
+def test_an_id_that_starts_a_longer_id_is_not_a_reference_to_it():
+    """`urn:draft:claim-1` inside `urn:draft:claim-14` is no reference: a paper encoding hit a false cycle
+    (claim-1 -> evidence -> claim-14, read as claim-1) once a unit had ten claims."""
+    from dapper_identity import _mentions, _referenced_ids
+    ids = {"urn:draft:claim-1", "urn:draft:claim-14", "dapper:Claim.abc"}
+    assert _referenced_ids("urn:draft:claim-14", ids) == {"urn:draft:claim-14"}
+    assert _referenced_ids(["urn:draft:claim-14", "urn:draft:claim-1"], ids) == {"urn:draft:claim-14", "urn:draft:claim-1"}
+    assert _mentions("see urn:draft:claim-1.", "urn:draft:claim-1"), "a sentence's full stop ends an id"
+    assert not _mentions("see urn:draft:claim-1.x", "urn:draft:claim-1")
+    assert _mentions("https://example.org/doc.yaml#dapper:Claim.abc", "dapper:Claim.abc")
+    assert not _mentions("xdapper:Claim.abc", "dapper:Claim.abc")

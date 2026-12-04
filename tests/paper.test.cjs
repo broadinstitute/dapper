@@ -123,3 +123,20 @@ test('the built page inlines the resolver it was tested with', () => {
   assert.ok(!/src=["']https?:/.test(html), 'the page fetches no script from the network');
   assert.ok(html.includes('isEvalSupported: false'), 'the bundled PDF.js predates the fix for CVE-2024-4367; the mitigation stays on');
 });
+
+test('a score reads as its value, or as the statistics it reports without one', () => {
+  assert.equal(R.scoreText({ value: 40, unit: '%', value_qualifier: 'APPROXIMATELY', metric: 'reduction' }), '~ 40 % (reduction)');
+  assert.equal(R.scoreText({ value: 30, value_qualifier: 'LESS_THAN', value_approximate: true, metric: 'patients' }), '< ~30 (patients)');
+  assert.equal(R.scoreText({ value: 1.59, interval_lower: 1.53, interval_upper: 1.65, p_value: 0.001, p_value_qualifier: 'LESS_THAN' }),
+    '1.59 (1.53–1.65), P < 0.001');
+  assert.equal(R.scoreText({ p_value: 0.05, p_value_qualifier: 'LESS_THAN', sample_size: 7, sample_unit: 'donors',
+    statistical_test: 'two-sided Wilcoxon test' }), 'P < 0.05, n = 7 donors, two-sided Wilcoxon test');
+  assert.equal(R.scoreText({ interval_lower: 1.62, interval_upper: 1.88, metric: 'hazard ratio' }), '1.62–1.88 (hazard ratio)');
+});
+
+test('a panel is named by its figure and its label', () => {
+  const d = { files: [{ id: 'fig2', name: 'Fig. 2' }], panels: [{ id: 'p', part_of: 'fig2', panel_label: 'b' }] };
+  const g = R.buildGraph(d);
+  assert.equal(R.labelOf(g, 'p'), 'Fig. 2b');
+  assert.equal(g.nodes.get('p').type, 'Panel');
+});

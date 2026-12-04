@@ -20,6 +20,7 @@
 .k-APPRAISAL   { --tone: #db2777; --tint: #fdf2f8; --pen: #f9a8d4; }
 .k-PROCEDURE   { --tone: #059669; --tint: #ecfdf5; --pen: #6ee7b7; }
 .k-DISPLAY     { --tone: #ea580c; --tint: #fff7ed; --pen: #fdba74; }
+.k-MODEL       { --tone: #7c3aed; --tint: #f5f3ff; --pen: #c4b5fd; }
 .k-UNSPECIFIED { --tone: #52525b; --tint: #f4f4f5; --pen: #d4d4d8; }
 
 * { box-sizing: border-box; }
@@ -395,10 +396,24 @@ a.ext:hover { text-decoration-color: currentColor; }
   function scoreText(score) {
     if (!score) return '';
     const bound = { GREATER_THAN: '> ', AT_LEAST: '≥ ', LESS_THAN: '< ', AT_MOST: '≤ ', APPROXIMATELY: '~ ' }[score.value_qualifier] || '';
-    let out = bound + score.value + (score.unit ? ' ' + score.unit : '');
-    if (score.interval_lower != null && score.interval_upper != null) out += ' (' + score.interval_lower + '–' + score.interval_upper + ')';
-    if (score.p_value != null) out += ', P ' + (score.p_value_qualifier === 'LESS_THAN' ? '< ' : '= ') + score.p_value;
-    if (score.sample_size != null) out += ', n = ' + score.sample_size + (score.sample_unit ? ' ' + score.sample_unit : '');
+    // "less than around 30": a bound that is itself approximate
+    const approx = score.value_approximate && /^(GREATER|AT_LEAST|LESS|AT_MOST)/.test(score.value_qualifier || '') ? '~' : '';
+    // A score may report statistics without a point estimate ("n = 7, P < 0.05"), or a span of estimates.
+    const parts = [];
+    const hasValue = score.value != null;
+    if (hasValue) parts.push(bound + approx + score.value + (score.unit ? ' ' + score.unit : ''));
+    if (score.interval_lower != null && score.interval_upper != null) {
+      const span = score.interval_lower + '–' + score.interval_upper + (!hasValue && score.unit ? ' ' + score.unit : '');
+      parts.push(hasValue ? '(' + span + ')' : span);
+    }
+    const stats = [];
+    if (score.p_value != null) {
+      const sign = { LESS_THAN: '< ', AT_MOST: '≤ ', GREATER_THAN: '> ', AT_LEAST: '≥ ' }[score.p_value_qualifier] || '= ';
+      stats.push('P ' + sign + score.p_value);
+    }
+    if (score.sample_size != null) stats.push('n = ' + score.sample_size + (score.sample_unit ? ' ' + score.sample_unit : ''));
+    if (!hasValue && score.statistical_test) stats.push(score.statistical_test);
+    const out = [parts.join(' '), ...stats].filter(Boolean).join(', ');
     return score.metric ? out + ' (' + score.metric + ')' : out;
   }
 
@@ -512,7 +527,7 @@ a.ext:hover { text-decoration-color: currentColor; }
     datasets: 'Dataset', claims: 'Claim', propositions: 'Proposition', claim_scores: 'ClaimScore', evidence_items: 'EvidenceItem',
     questions: 'Question', hypotheses: 'Hypothesis', knowledge_gaps: 'KnowledgeGap', scientific_accounts: 'ScientificAccount',
     paragraphs: 'Paragraph', value_locators: 'ValueLocator', account_collections: 'AccountCollection', causal_links: 'CausalLink',
-    causal_variables: 'CausalVariable', genotype_variables: 'GenotypeVariable',
+    causal_variables: 'CausalVariable', genotype_variables: 'GenotypeVariable', panels: 'Panel',
   };
   function typeOfGroup(group) {
     return GROUP_TYPES[group] || String(group).replace(/s$/, '').split('_').map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join('');
@@ -573,6 +588,7 @@ a.ext:hover { text-decoration-color: currentColor; }
       case 'Paragraph': return (r.location || '').replace(/^[a-z]+-\d+:\s*/, '') || (r.text || '').slice(0, 80) || id;
       case 'Person': return r.name || [r.given_name, r.family_name].filter(Boolean).join(' ') || id;
       case 'ValueLocator': { const f = graph.nodes.get(r.file); return 'Place in ' + (f ? f.record.filename || f.record.name || 'a file' : 'a file'); }
+      case 'Panel': { const f = graph.nodes.get(r.part_of); return (f ? f.record.name || f.record.filename || 'Figure' : 'Panel ') + (r.panel_label || ''); }
       default: return r.name || r.title || r.statement || r.text || r.gap_description || r.description || r.filename || r.citation || id;
     }
   }
@@ -674,6 +690,7 @@ a.ext:hover { text-decoration-color: currentColor; }
     APPRAISAL: '<path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="M7 21h10"/><path d="M12 3v18"/><path d="M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2"/>',
     PROCEDURE: '<path d="M10 12h11"/><path d="M10 18h11"/><path d="M10 6h11"/><path d="M4 10h2"/><path d="M4 6h1v4"/><path d="M6 18H4c0-1 2-2 2-3s-1-1.5-2-1"/>',
     DISPLAY: '<rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/>',
+    MODEL: '<rect x="16" y="16" width="6" height="6" rx="1"/><rect x="2" y="16" width="6" height="6" rx="1"/><rect x="9" y="2" width="6" height="6" rx="1"/><path d="M5 16v-3a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v3"/><path d="M12 12V8"/>',
     UNSPECIFIED: '<rect width="18" height="18" x="3" y="3" rx="2"/>',
     // record types
     claim: '<path d="M16 3a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2 1 1 0 0 1 1 1v1a2 2 0 0 1-2 2 1 1 0 0 0-1 1v2a1 1 0 0 0 1 1 6 6 0 0 0 6-6V5a2 2 0 0 0-2-2z"/><path d="M5 3a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2 1 1 0 0 1 1 1v1a2 2 0 0 1-2 2 1 1 0 0 0-1 1v2a1 1 0 0 0 1 1 6 6 0 0 0 6-6V5a2 2 0 0 0-2-2z"/>',
@@ -701,8 +718,8 @@ a.ext:hover { text-decoration-color: currentColor; }
     if (slot.tagName === 'SPAN' && !slot.className) slot.replaceWith(svg); else slot.prepend(svg);
   }
 
-  const KINDS = ['PREMISE', 'REPORT', 'APPRAISAL', 'PROCEDURE', 'DISPLAY', 'UNSPECIFIED'];
-  const KIND_WORDS = { PREMISE: 'Premise', REPORT: 'Report', APPRAISAL: 'Appraisal', PROCEDURE: 'Procedure', DISPLAY: 'Display', UNSPECIFIED: 'No kind' };
+  const KINDS = ['PREMISE', 'REPORT', 'APPRAISAL', 'PROCEDURE', 'DISPLAY', 'MODEL', 'UNSPECIFIED'];
+  const KIND_WORDS = { PREMISE: 'Premise', REPORT: 'Report', APPRAISAL: 'Appraisal', PROCEDURE: 'Procedure', DISPLAY: 'Display', MODEL: 'Model', UNSPECIFIED: 'No kind' };
   const TYPES = ['claim', 'question', 'gap', 'hypothesis', 'step'];
   const TYPE_WORDS = { claim: 'Claim', question: 'Question', gap: 'Knowledge gap', hypothesis: 'Hypothesis', step: 'Step' };
   const STATUSES = ['valued', 'hedged', 'experiment', 'cites', 'unlocated'];
@@ -1155,7 +1172,7 @@ a.ext:hover { text-decoration-color: currentColor; }
   const TYPE_ICON = { Claim: 'claim', Question: 'question', KnowledgeGap: 'gap', Hypothesis: 'hypothesis', Activity: 'experiment',
     Publication: 'book', Person: 'user', Organization: 'user', File: 'fileText', Dataset: 'database', Proposition: 'proposition',
     ClaimScore: 'valued', EvidenceItem: 'cites', Paragraph: 'pilcrow', ValueLocator: 'mapPin', AccountCollection: 'library',
-    CausalLink: 'arrowRight', CausalVariable: 'variable', GenotypeVariable: 'variable' };
+    CausalLink: 'arrowRight', CausalVariable: 'variable', GenotypeVariable: 'variable', Panel: 'DISPLAY' };
   const TYPE_NAMES = { ClaimScore: 'Score', EvidenceItem: 'Evidence', KnowledgeGap: 'Knowledge gap', ScientificAccount: 'Account',
     ValueLocator: 'Place in a file', AccountCollection: 'Account collection' };
   const typeWord = (t) => TYPE_NAMES[t] || t.replace(/([a-z])([A-Z])/g, '$1 $2').replace(/ ([A-Z])/g, (m, c) => ' ' + c.toLowerCase());
@@ -1407,7 +1424,7 @@ a.ext:hover { text-decoration-color: currentColor; }
 
   // ---- search over every record of the file, not only what the accounts list -----------------------------
   const SEARCH_ORDER = ['ScientificAccount', 'Claim', 'Question', 'Hypothesis', 'KnowledgeGap', 'Proposition', 'EvidenceItem', 'ClaimScore',
-    'CausalLink', 'CausalVariable', 'GenotypeVariable', 'Activity', 'Dataset', 'Publication', 'File', 'Person', 'Organization', 'Paragraph',
+    'CausalLink', 'CausalVariable', 'GenotypeVariable', 'Activity', 'Dataset', 'Publication', 'File', 'Panel', 'Person', 'Organization', 'Paragraph',
     'AccountCollection'];
   const NOT_SEARCHED = new Set(['ValueLocator']);   // a locator's text is its paragraph's
   /** Every string and number a record holds (but not the ids it names), lower-cased, with its type and name. */
@@ -1493,7 +1510,8 @@ a.ext:hover { text-decoration-color: currentColor; }
 
   // ---- one record's page -----------------------------------------------------------------------------------
   const PRIMARY = { ScientificAccount: 'context', EvidenceItem: 'explanation', ClaimScore: 'interpretation', ValueLocator: 'value_text',
-                    KnowledgeGap: 'gap_description', Activity: 'description', Dataset: 'description', File: 'description' };
+                    KnowledgeGap: 'gap_description', Activity: 'description', Dataset: 'description', File: 'description',
+                    Panel: 'description' };
   const HIDDEN = new Set(['id', 'steps', 'regions', 'spans', 'citations', 'pointers', 'text']);
   // what a record names, in the order a reader wants it: the structure first, then where it is, then provenance
   const OUT_ORDER = ['framing', 'component claims', 'conclusion claims', 'identified gaps', 'describes', 'citations', 'pointers',

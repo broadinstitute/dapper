@@ -1,5 +1,5 @@
 {
-  "checklist_version": "3",
+  "checklist_version": "4",
   "paper": "PMC0000000",
   "mechanical_errors": [],
   "units": [
@@ -65,6 +65,7 @@
         "S3": 2,
         "S4": 2,
         "S5": 2,
+        "S6": 2,
         "E1": 2,
         "E2": 2,
         "E3": 0,
@@ -111,17 +112,17 @@
           "carried": "missing",
           "by": "",
           "lost": "the whole procedure",
-          "typed_place": "Activity.description",
+          "typed_place": "ActivityStep (technique, participants) of the Activity a PROCEDURE account describes",
           "cause": "encoder"
         }
       ],
       "commission": [],
       "criteria": {},
       "decline": {
-        "account_warranted": "no",
-        "account_how": "",
+        "account_warranted": "yes",
+        "account_how": "a PROCEDURE account describing the ROS assay Activity by its steps (prestimulation, quantification)",
         "content_has_place": "yes",
-        "place": "an Activity record; nothing expresses it as a paragraph"
+        "place": "the Activity's steps, quoted by STEP pointers on the Paragraph"
       }
     }
   ],

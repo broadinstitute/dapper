@@ -144,6 +144,7 @@ rules:
       - APPRAISAL
       - PROCEDURE
       - DISPLAY
+      - MODEL
       # Structured activity steps (core.yaml).
       - HAS_INPUT
       - HAS_OUTPUT
@@ -152,5 +153,25 @@ rules:
       - ADJUSTED_FOR
       - ANALYSIS_THRESHOLD
       - REPLICATE_COUNT
+      - MATCHED_ON
+      # 0.3.0-a1 provenance pass: intervals, derivations, source data, pipelines.
+      - CONFIDENCE_INTERVAL
+      - CREDIBLE_INTERVAL
+      - INTERQUARTILE_RANGE
+      - OBSERVED_RANGE
+      - ESTIMATE_RANGE
+      - SUM
+      - MEAN
+      - MEDIAN
+      - MINIMUM
+      - MAXIMUM
+      - PRODUCT
+      - PERCENTAGE
+      - RELEASED
+      - NOT_OPEN
+      - ON_REQUEST
+      - NO_SOURCE_DATA
+      - AUTHORS
+      - RECONSTRUCTED
   canonical_prefixes:
     level: warning

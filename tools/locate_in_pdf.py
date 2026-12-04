@@ -294,6 +294,7 @@ def locate(args) -> int:
                 else:
                     spans.append({"start": a, "end": b, "not_located": True})
                     spans_missing += 1
+                    print(f"  not located: {paragraph.get('location')} [{a}:{b}] {text[a:b][:70]!r}")
         if spans:
             locator["spans"] = spans
         locators.append(locator)
@@ -343,6 +344,9 @@ def locate(args) -> int:
 
 
 def verify(args) -> int:
+    if not args.document.exists():
+        print(f"{args.document} does not exist: nothing was located, so there is nothing to verify")
+        return 1
     doc = yaml.safe_load(args.document.read_text())
     files = {f["id"]: f for f in doc.get("files") or []}
     locators = [v for v in doc.get("value_locators") or [] if v.get("regions") or v.get("spans") or v.get("not_located")]

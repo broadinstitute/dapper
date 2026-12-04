@@ -61,11 +61,13 @@ def _schema():
 
 
 @lru_cache(maxsize=None)
-def _accepts(expected: str, actual: str | None) -> bool:
+def _accepts(expected: str | tuple, actual: str | None) -> bool:
     """A reference to `expected` accepts it or any subclass (a CausalLink is a
-    Proposition; a MechanisticModel is an ExplanatoryModel)."""
+    Proposition; a MechanisticModel is an ExplanatoryModel). A tuple accepts any of its classes."""
     if actual is None:
         return False
+    if isinstance(expected, tuple):
+        return any(_accepts(e, actual) for e in expected)
     if actual == expected:
         return True
     return expected in _schema().class_ancestors(actual)
@@ -343,6 +345,12 @@ def check_scientific_content(nodes: dict[str, tuple[str, dict]]) -> list[tuple[s
                          "explanatory_model": "ExplanatoryModel", "measured_variables": "CausalVariable"},
         "Paragraph": {"scientific_account": "ScientificAccount", "value_locators": "ValueLocator"},
         "ValueLocator": {"file": "File"},
+        "Panel": {"part_of": "File", "source_data": "File"},
+        "File": {"source_data": "File"},
+        "ClaimScore": {"value_locators": "ValueLocator", "value_derivations": "ValueDerivation"},
+        "ValueDerivation": {"operands": ("ValueLocator", "ValueDerivation")},
+        "Pipeline": {"definition": "File"},
+        "Activity": {"pipeline": "Pipeline"},
         "AccountCollection": {"members": "ScientificAccount", "was_revision_of": "AccountCollection"},
     }
     for nid, (cls, node) in nodes.items():
@@ -353,7 +361,9 @@ def check_scientific_content(nodes: dict[str, tuple[str, dict]]) -> list[tuple[s
             for ref in refs:
                 actual = class_of(ref, nodes)
                 if not _accepts(expected, actual):
-                    problems.append((f"{nid}.{field}", f"{ref} must resolve to {expected}; found {actual or 'no local record'}"))
+                    problems.append((f"{nid}.{field}", f"{ref} must resolve to "
+                                     f"{' or '.join(expected) if isinstance(expected, tuple) else expected}; "
+                                     f"found {actual or 'no local record'}"))
         if cls == "ScientificAccount":
             problems.extend(check_account_shape(nid, node, nodes))
         if cls == "Activity":
@@ -482,7 +492,7 @@ def check_citation_occurrences(nid: str, paragraph: dict,
 DESCRIBABLE = ("Activity", "File", "Dataset", "Set", "ExplanatoryModel")
 POINTABLE = ("Publication", "File", "Paragraph", "Dataset")
 ARGUING_KINDS = ("PREMISE", "REPORT", "APPRAISAL")
-DESCRIBED_BY_KIND = {"PROCEDURE": ("Activity",), "DISPLAY": ("File",)}
+DESCRIBED_BY_KIND = {"PROCEDURE": ("Activity",), "DISPLAY": ("File",), "MODEL": ("Activity", "File")}
 UNIT = re.compile(r"(?:UO:|http://purl\.obolibrary\.org/obo/UO_)[0-9]{7}")
 
 
@@ -499,16 +509,32 @@ def _region_problems(where: str, regions) -> list[tuple[str, str]]:
 
 
 def check_value_locator(nid: str, locator: dict) -> list[tuple[str, str]]:
-    """A locator says where its value is in exactly one way: a byte span, or page regions."""
+    """A locator says where its value is in exactly one way: a byte span, a cell, or page regions."""
     problems = []
     has_start, has_length = locator.get("byte_start") is not None, locator.get("byte_length") is not None
     paged = bool(locator.get("regions")) or bool(locator.get("spans")) or locator.get("not_located") is True
+    has_cell, has_sheet = locator.get("cell") is not None, locator.get("sheet") is not None
+    has_part = (locator.get("text_start") is not None, locator.get("text_end") is not None)
     if has_start != has_length:
         problems.append((nid, "byte_start and byte_length go together"))
-    if has_start and paged:
-        problems.append((nid, "a locator gives a byte span or page regions, not both"))
-    if not has_start and not has_length and not paged:
-        problems.append((nid, "a locator needs a byte span (byte_start, byte_length), or page regions, or not_located"))
+    if has_cell != has_sheet:
+        problems.append((nid, "sheet and cell go together"))
+    if has_part[0] != has_part[1]:
+        problems.append((nid, "text_start and text_end go together"))
+    if any(has_part) and not has_cell:
+        problems.append((nid, "text_start and text_end refine a cell; a byte span selects the part itself"))
+    if all(has_part) and type(locator["text_start"]) is int and type(locator["text_end"]) is int:
+        if locator["text_start"] >= locator["text_end"]:
+            problems.append((nid, "text_start must be less than text_end"))
+        elif isinstance(locator.get("value_text"), str) \
+                and len(locator["value_text"]) != locator["text_end"] - locator["text_start"]:
+            problems.append((nid, "value_text must be text_end - text_start code points long"))
+    ways = sum([has_start or has_length, has_cell or has_sheet, paged])
+    if ways > 1:
+        problems.append((nid, "a locator gives one of a byte span, a cell or page regions"))
+    if ways == 0:
+        problems.append((nid, "a locator needs a byte span (byte_start, byte_length), a cell (sheet, cell), "
+                              "or page regions, or not_located"))
     if locator.get("not_located") is True and locator.get("regions"):
         problems.append((nid, "a locator that is not_located has no regions"))
     problems.extend(_region_problems(f"{nid}.regions", locator.get("regions")))
@@ -771,7 +797,10 @@ def render_value(score: dict) -> str:
 
     unit = score.get("unit") or ""
     spaced = "" if unit in ("%", "") else " "
-    text = QUALIFIER_WORDS.get(score.get("value_qualifier"), "") + number(score["value"]) + spaced + unit
+    words = QUALIFIER_WORDS.get(score.get("value_qualifier"), "")
+    if score.get("value_approximate") and score.get("value_qualifier") in ("GREATER_THAN", "AT_LEAST", "LESS_THAN", "AT_MOST"):
+        words += "around "  # "less than around 30"
+    text = "" if score.get("value") is None else words + number(score["value"]) + spaced + unit
     extras = []
     low, high = score.get("interval_lower"), score.get("interval_upper")
     if low is not None or high is not None:
@@ -784,6 +813,8 @@ def render_value(score: dict) -> str:
         extras.append(f"P {sign} {number(score['p_value'])}{test}")
     if score.get("sample_size") is not None:
         extras.append(f"n = {score['sample_size']}" + (f" {score['sample_unit']}" if score.get("sample_unit") else ""))
+    if not text:  # reported without a point estimate: the statistics are what there is
+        return "; ".join(extras)
     return text + (f" [{'; '.join(extras)}]" if extras else "")
 
 
@@ -870,8 +901,9 @@ def render_account(document: dict, account_id: str | None = None) -> list[dict]:
             if ref not in nodes:
                 continue
             score = nodes[ref][1]
-            add("score", f"Reported {score['metric']}: {render_value(score)} ({score['score_kind'].lower()}). "
-                + score["interpretation"], cid, ref)
+            what = score.get("metric") or "statistics"
+            kind = f" ({score['score_kind'].lower()})" if score.get("score_kind") else ""
+            add("score", f"Reported {what}: {render_value(score)}{kind}. " + score["interpretation"], cid, ref)
         for ref in claim.get("has_evidence") or []:
             if ref not in nodes:
                 continue

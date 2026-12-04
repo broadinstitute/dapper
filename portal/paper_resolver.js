@@ -58,10 +58,24 @@
   function scoreText(score) {
     if (!score) return '';
     const bound = { GREATER_THAN: '> ', AT_LEAST: '≥ ', LESS_THAN: '< ', AT_MOST: '≤ ', APPROXIMATELY: '~ ' }[score.value_qualifier] || '';
-    let out = bound + score.value + (score.unit ? ' ' + score.unit : '');
-    if (score.interval_lower != null && score.interval_upper != null) out += ' (' + score.interval_lower + '–' + score.interval_upper + ')';
-    if (score.p_value != null) out += ', P ' + (score.p_value_qualifier === 'LESS_THAN' ? '< ' : '= ') + score.p_value;
-    if (score.sample_size != null) out += ', n = ' + score.sample_size + (score.sample_unit ? ' ' + score.sample_unit : '');
+    // "less than around 30": a bound that is itself approximate
+    const approx = score.value_approximate && /^(GREATER|AT_LEAST|LESS|AT_MOST)/.test(score.value_qualifier || '') ? '~' : '';
+    // A score may report statistics without a point estimate ("n = 7, P < 0.05"), or a span of estimates.
+    const parts = [];
+    const hasValue = score.value != null;
+    if (hasValue) parts.push(bound + approx + score.value + (score.unit ? ' ' + score.unit : ''));
+    if (score.interval_lower != null && score.interval_upper != null) {
+      const span = score.interval_lower + '–' + score.interval_upper + (!hasValue && score.unit ? ' ' + score.unit : '');
+      parts.push(hasValue ? '(' + span + ')' : span);
+    }
+    const stats = [];
+    if (score.p_value != null) {
+      const sign = { LESS_THAN: '< ', AT_MOST: '≤ ', GREATER_THAN: '> ', AT_LEAST: '≥ ' }[score.p_value_qualifier] || '= ';
+      stats.push('P ' + sign + score.p_value);
+    }
+    if (score.sample_size != null) stats.push('n = ' + score.sample_size + (score.sample_unit ? ' ' + score.sample_unit : ''));
+    if (!hasValue && score.statistical_test) stats.push(score.statistical_test);
+    const out = [parts.join(' '), ...stats].filter(Boolean).join(', ');
     return score.metric ? out + ' (' + score.metric + ')' : out;
   }
 
@@ -175,7 +189,7 @@
     datasets: 'Dataset', claims: 'Claim', propositions: 'Proposition', claim_scores: 'ClaimScore', evidence_items: 'EvidenceItem',
     questions: 'Question', hypotheses: 'Hypothesis', knowledge_gaps: 'KnowledgeGap', scientific_accounts: 'ScientificAccount',
     paragraphs: 'Paragraph', value_locators: 'ValueLocator', account_collections: 'AccountCollection', causal_links: 'CausalLink',
-    causal_variables: 'CausalVariable', genotype_variables: 'GenotypeVariable',
+    causal_variables: 'CausalVariable', genotype_variables: 'GenotypeVariable', panels: 'Panel',
   };
   function typeOfGroup(group) {
     return GROUP_TYPES[group] || String(group).replace(/s$/, '').split('_').map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join('');
@@ -236,6 +250,7 @@
       case 'Paragraph': return (r.location || '').replace(/^[a-z]+-\d+:\s*/, '') || (r.text || '').slice(0, 80) || id;
       case 'Person': return r.name || [r.given_name, r.family_name].filter(Boolean).join(' ') || id;
       case 'ValueLocator': { const f = graph.nodes.get(r.file); return 'Place in ' + (f ? f.record.filename || f.record.name || 'a file' : 'a file'); }
+      case 'Panel': { const f = graph.nodes.get(r.part_of); return (f ? f.record.name || f.record.filename || 'Figure' : 'Panel ') + (r.panel_label || ''); }
       default: return r.name || r.title || r.statement || r.text || r.gap_description || r.description || r.filename || r.citation || id;
     }
   }

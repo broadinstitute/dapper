@@ -62,6 +62,11 @@ from `direction` (which way an assessment of a proposition points), `evidence_ba
 `status` (how a reviewer regards it). Without it, "X may contribute to Y" and "X contributes to Y" are the same
 record apart from a word in a text field, and an encoding quietly claims more than its paper.
 
+An encoding keeps a paper's claims worth building on and how they were reasoned over, not every sentence.
+The paper-encoding skill therefore writes no `SPECULATED` Claims: plans and speculation the paper does not draw
+from its results are left out. A hedged conclusion drawn from results ("X may therefore…") is `SUGGESTED`,
+with its hedge kept in the statement. `SPECULATED` stays in the schema for other uses.
+
 ### Quantities
 
 A ClaimScore held one float, a metric name and a sentence of interpretation. Papers report more, and report it
@@ -73,10 +78,25 @@ inexactly on purpose:
 | "over fourfold greater binding" | `value: 4`, `unit: fold`, `value_qualifier: GREATER_THAN` |
 | "over 240 risk loci" | `score_kind: COUNT`, `value: 240`, `value_qualifier: GREATER_THAN` |
 | "n = 8 donors, P < 0.01, two-sided Wilcoxon test" | `sample_size: 8`, `sample_unit: donors`, `p_value: 0.01`, `p_value_qualifier: LESS_THAN`, `statistical_test: two-sided Wilcoxon test` |
+| "markedly reduced (n = 7, P < 0.05)", with no value | no `value`: `interpretation`, `sample_size: 7`, `p_value: 0.05`, `p_value_qualifier: LESS_THAN` |
+| "HRs ranged from 1.62 to 1.88 for three groups" | no `value`: `score_kind: EFFECT_ESTIMATE`, `metric: hazard ratio`, `interval_lower: 1.62`, `interval_upper: 1.88`, `interval_kind: ESTIMATE_RANGE`, `interval_type: across three groups` |
+| "less than around 30 patients" | `value: 30`, `value_qualifier: LESS_THAN`, `value_approximate: true`, `unit: patients` |
+| "aged 18 to 65", a setting | a QuantityValue with `has_minimum_numeric_value: 18`, `has_maximum_numeric_value: 65` |
 
 `standard_error`, `p_value` and `sample_size` were GeneticEffectEstimate's alone; they are now ClaimScore's, so
 any reported value can carry them, and a genetic estimate keeps the id it had. A bound is part of what a score
 says: 4 and "over 4" are different records.
+
+A paper often reports a result with statistics and no point estimate. `value` is therefore optional: a score
+without one carries what the paper gives (a P value, a test, an n, an interval) and must give at least one;
+`score_kind` and `metric` are required only with a value. STATO calls each of these numbers a statistic
+(STATO:0000039). A GeneticEffectEstimate still requires its value.
+
+`interval_kind` says what the two ends are: a confidence or credible interval (STATO:0000196, STATO:0000455), an
+interquartile range, the observed range of the data, or `ESTIMATE_RANGE`, the lowest and highest of several
+estimates, which has no value of its own and needs both ends. `interval_type` keeps the paper's words ("95%",
+"across three groups"). A bound the paper hedges ("around", "approximately") keeps its qualifier and adds
+`value_approximate`; neither is part of the score's id.
 
 ### Three things a span of text can do
 
@@ -90,9 +110,11 @@ says: 4 and "over 4" are different records.
 - **Argue**: an EvidenceItem. That a reference is cited is a pointer; that it is cited *in support of this
   proposition* is evidence, and takes a judgement.
 
-A Claim anchored to a span has the pointers inside that span. That is how a result reaches its figure panel
-without a figure class: the figure is a File, and the Claim names it in `was_derived_from` with the panel in
-`source_locator`.
+A Claim anchored to a span has the pointers inside that span. That is how a result reaches its figure: the
+figure is a File, and the Claim names it in `was_derived_from` with the panel in `source_locator`. A panel can
+also be a record of its own, a `Panel` that is `part_of` the figure's File with its printed `panel_label`, so
+that a Claim derives from the panel and a provenance edge says which Activity made it. Neither IAO (figure) nor
+DoCO (figure, figure label) has a class for a part of a figure.
 
 A `snippet` is a verbatim passage of the source its EvidenceItem names. A sentence of the citing paper is not a
 passage of the cited one; evidence that names a reference nobody read carries no snippet.
@@ -110,7 +132,13 @@ same Activity in `was_generated_by`, so a result and how it was obtained meet on
 
 A **legend** is a ScientificAccount of kind `DISPLAY`. It `describes` the File of the figure or table and
 holds no Claims; its Paragraph anchors the result Claims the legend restates (a title that states a finding).
-What a legend's panels say ("bars show mean and s.e.m. of n = 6") has no structure yet and is not recorded.
+What a legend's panels say ("bars show mean and s.e.m. of n = 6") is kept in the account's `context`, in the
+legend's words, and its numbers go on the scores of the Claims the panels show.
+
+A paragraph that describes a **model** built for the work (a network's modules, a statistical model's terms) is
+a ScientificAccount of kind `MODEL`. Like a methods paragraph it describes and holds no Claims: it `describes`
+the Activity that is the model's computation, whose steps are the model's stages, and may describe the File of
+its code or weights.
 
 ### Framing for a unit that states none
 
@@ -214,7 +242,8 @@ Found in the same experiment and left alone, either because one paper raised it 
 not yet clear:
 
 - Relations between claims that are not evidential: elaboration, "for example", the rationale for a method.
-- Why a method was chosen and what it is for; a legend's panels; a Paragraph that expresses two accounts.
+- Why a method was chosen and what it is for; the conventions of a legend (what bars and symbols mean); a
+  Paragraph that expresses two accounts.
 - A proposed experiment that is not a discriminating one, such as a proposed therapy.
 - A genetic association whose exposure is a haplotype or locus, not one variant.
 - Chromatin accessibility and other aspects missing from `AspectEnum`; non-biological context kinds (a

@@ -16,6 +16,6 @@ repos:
         name: pytest
         entry: pytest tests/ -q
         language: python
-        additional_dependencies: [pytest>=8, pyyaml, rdflib, linkml-runtime==1.11.1, ruamel.yaml, linkml==1.11.1, jsonschema, pdfplumber]
+        additional_dependencies: [pytest>=8, pyyaml, rdflib, linkml-runtime==1.11.1, ruamel.yaml, linkml==1.11.1, jsonschema, pdfplumber, openpyxl]
         pass_filenames: false
         always_run: true

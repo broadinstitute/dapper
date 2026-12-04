@@ -42,13 +42,13 @@ edge_group_overrides:
 edge_endpoints:
   Used:
     subject: [Activity]
-    object: [File, C2M2File, Dataset, ResultCollection, AccountCollection, Set, GeneSet, GeneProgram, Claim, ScientificAccount, CausalGraph, EvidenceItem, Paragraph, Proposition, ClaimScore, Nanopublication, Publication, Question, KnowledgeGap, Hypothesis]
+    object: [File, C2M2File, Panel, Dataset, ResultCollection, AccountCollection, Set, GeneSet, GeneProgram, Claim, ScientificAccount, CausalGraph, EvidenceItem, Paragraph, Proposition, ClaimScore, Nanopublication, Publication, Question, KnowledgeGap, Hypothesis]
   WasGeneratedBy:
-    subject: [Dataset, ResultCollection, AccountCollection, Set, GeneSet, GeneProgram, CellState, File, C2M2File, Embedding, ValueLocator, Claim, ScientificAccount, CausalGraph, EvidenceItem, Paragraph, NanopubProvenance, Question, KnowledgeGap, Hypothesis]
+    subject: [Dataset, ResultCollection, AccountCollection, Set, GeneSet, GeneProgram, CellState, File, C2M2File, Panel, Embedding, ValueLocator, ValueDerivation, Pipeline, Claim, ScientificAccount, CausalGraph, EvidenceItem, Paragraph, NanopubProvenance, Question, KnowledgeGap, Hypothesis]
     object: [Activity]
   WasDerivedFrom:
-    subject: [Dataset, ResultCollection, AccountCollection, Set, GeneSet, GeneProgram, File, C2M2File, Claim, ScientificAccount, CausalGraph, EvidenceItem, Paragraph, NanopubProvenance, Question, KnowledgeGap, Hypothesis]
-    object: [Dataset, ResultCollection, AccountCollection, Set, GeneSet, GeneProgram, File, C2M2File, DrsObject, Claim, ScientificAccount, CausalGraph, EvidenceItem, Paragraph, Proposition, ClaimScore, Nanopublication, Publication, Question, KnowledgeGap, Hypothesis]
+    subject: [Dataset, ResultCollection, AccountCollection, Set, GeneSet, GeneProgram, File, C2M2File, Panel, Claim, ScientificAccount, CausalGraph, EvidenceItem, Paragraph, NanopubProvenance, Question, KnowledgeGap, Hypothesis]
+    object: [Dataset, ResultCollection, AccountCollection, Set, GeneSet, GeneProgram, File, C2M2File, Panel, DrsObject, Claim, ScientificAccount, CausalGraph, EvidenceItem, Paragraph, Proposition, ClaimScore, Nanopublication, Publication, Question, KnowledgeGap, Hypothesis]
   HasDrsObject:
     subject: [Dataset]
     object: [DrsObject]

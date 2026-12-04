@@ -243,6 +243,26 @@ def references_of(root) -> dict:
     return refs
 
 
+def own_ids(references: dict, meta: dict) -> None:
+    """A reference does not carry the article's own identifiers.
+
+    Some XML tags a data deposit ("Data for 'this article'. Zenodo 10.5281/…") with the article's own DOI,
+    PMID and PMCID. Those ids would make the reference the article itself; drop them, and keep a DOI the
+    citation prints instead.
+    """
+    own = {"doi": meta.get("doi", "").lower(), "pmid": meta.get("pmid", ""), "pmcid": meta.get("pmcid", "").upper()}
+    for r in references.values():
+        if not any(r.get(k) and own[k] and (r[k].lower() if k == "doi" else r[k].upper() if k == "pmcid" else r[k]) == own[k]
+                   for k in own):
+            continue
+        for k in own:
+            r[k] = ""
+        printed = re.findall(r"10\.\d{4,9}/[^\s,;)]+", r.get("citation", ""))
+        others = [d.rstrip(".") for d in printed if d.rstrip(".").lower() != own["doi"]]
+        if others:
+            r["doi"] = others[0]
+
+
 def units_of(root) -> list[dict]:
     units: list[dict] = []
     counters: dict[str, int] = {}
@@ -322,12 +342,19 @@ def units_of(root) -> list[dict]:
 def items_of(root) -> dict[str, dict]:
     """Figures, tables and supplementary items, by XML id: what a legend describes and a pointer points at."""
     items = {}
+    files_seen = set()
     for e in root.iter():
         name = tag(e)
         if name not in ("fig", "table-wrap", "supplementary-material") or not e.attrib.get("id"):
             continue
         href = next((sub.attrib[XLINK] for sub in e.iter() if tag(sub) in ("graphic", "media")
                      and sub.attrib.get(XLINK)), "")
+        # Europe PMC repeats the supplementary files under an "Associated Data" section with new ids; the
+        # body points at the first. One File per file.
+        if name == "supplementary-material" and href:
+            if href in files_seen:
+                continue
+            files_seen.add(href)
         label = first_text(e, "label") or next((first_text(sub, "label") for sub in e if tag(sub) == "media"), "")
         caption = next((c for c in e.iter() if tag(c) == "caption"), None)
         title = ""
@@ -510,6 +537,7 @@ def main() -> int:
     units = units_of(root)
     items = items_of(root)
     references = references_of(root)
+    own_ids(references, meta)
     for u in units:
         # Some XML labels an extended-data figure plain "Figure 1", like the main one. Tell them apart.
         if u.get("xml_id") in items and re.search(r"extended data", u.get("section", ""), re.I) \

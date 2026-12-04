@@ -20,9 +20,92 @@ What can be recorded, and checked again by anyone with the file, is three things
 | Which words | `ValueLocator.value_text`: the paragraph's text |
 | Where they are drawn | `ValueLocator.regions`: page and rectangles; `ValueLocator.spans`: the same for each span of the paragraph that a citation or pointer names |
 
-A ValueLocator therefore addresses its value in exactly one of two ways: a byte span (`byte_start`,
-`byte_length`), for a file whose bytes are its text, or page regions, for a paged document. The checks refuse a
-locator with both or with neither.
+A ValueLocator therefore addresses its value in exactly one of three ways: a byte span (`byte_start`,
+`byte_length`), for a file whose bytes are its text; a cell (`sheet`, `cell`), for a spreadsheet workbook, whose
+bytes are zipped; or page regions, for a paged document. The checks refuse a locator with more than one or with
+none.
+
+## Values in data files
+
+A number a paper reports is often in a released table, a source-data workbook or a log, and often inside a
+formatted cell ("1.59 (1.53-1.65)") or a line of output. `tools/locate_in_data.py` writes the locator:
+
+| Where the number is | Locator |
+|---|---|
+| a cell of a CSV or TSV file, whole or part | a byte span of the number itself; `selector: cell=ROW,COL` (RFC 7111, counted from 1, the header being row 1; for TSV by analogy), `media_type: text/csv` |
+| a line of a log or other text | a byte span of the number; `selector: line=N-1,N` (RFC 5147 counts the boundaries between lines from 0, so `line=325,326` is line 326) |
+| a cell of a workbook (.xlsx) | `sheet` and `cell` in A1 notation ('C12'); `text_start` and `text_end` when the number is part of the cell's text |
+
+A workbook cell's `value_text` is what the workbook stores, not what the sheet displays: a stored 0.888 shown as
+"88.8%" is `0.888`. No IETF or W3C syntax addresses a cell of a zipped workbook; A1 notation is how spreadsheet
+formulas write a cell reference. A ClaimScore lists the locators of its numbers in `value_locators`,
+which are not part of its id.
+
+A number the paper computes from several values (a total, a mean, a difference) is a `ValueDerivation`: the
+`operation`, the values in order (`operands`, ValueLocators) and blocks of cells (`ranges`, each a `CellRange`
+in A1 notation with how many values it held), and the `result`. The operations are STATO's statistics where STATO
+has one (sum, mean, median, count, minimum, maximum, difference, ratio), and product and percentage, which it
+does not. The derivation's id is the operation and its operands; the result follows from them and is not part of
+it. An operand may itself be a ValueDerivation (a percentage of a total that is a sum), recomputed first; a
+derivation that depends on itself is refused. A ClaimScore lists its derivations in `value_derivations`, also
+outside its id. The tool computes the result
+when it writes a derivation, and recomputes it when it checks one.
+
+```bash
+uv run tools/locate_in_data.py results/table2.csv --cell D9 --part 1.59
+uv run tools/locate_in_data.py source_data.xlsx --sheet "Fig. 2c" --cell D14
+uv run tools/locate_in_data.py source_data.xlsx --sheet "Fig. 2c" --range B2:B9 --derive MEAN
+uv run tools/locate_in_data.py table1.csv --cell C4 --cell C5 --derive SUM
+uv run tools/locate_in_data.py table1.csv --derive PERCENTAGE --derived urn:draft:der-sum=1851868 --cell C2
+uv run tools/locate_in_data.py --verify paper.yaml --root sources/
+```
+
+## Source data of figures and tables
+
+A figure, a panel or a table either names the data it was drawn from or says why none is named. `File` and
+`Panel` carry `source_data` (the Files), `source_data_sheet`, `source_data_status` and `source_data_searched`:
+
+| `source_data_status` | Meaning |
+|---|---|
+| `RELEASED` | the data are open and named in `source_data` |
+| `NOT_OPEN` | the data exist under controlled access, or are analysed where held and never released |
+| `ON_REQUEST` | the paper says the data are available from the authors on request |
+| `NO_SOURCE_DATA` | no source data were found: `source_data_searched` lists where the trace looked |
+
+None of these is part of the File's or the Panel's id. NCIT:C67329 Source Data Not Available is a broad
+mapping of `NOT_OPEN` and `NO_SOURCE_DATA`: it does not say which.
+
+## Pipelines
+
+A Pipeline is a workflow-language file and nothing else: a master script or build file is recorded as the
+Activities it runs, each with its script and commit. When a workflow file (CWL, Nextflow, Snakemake, a Galaxy
+workflow) made a result, the provenance names the run
+and its ends and leaves the intermediates to the workflow. A `Pipeline` (`bioschemas:ComputationalWorkflow`)
+names its `definition` File, `workflow_language` (an EDAM format: format_3857 CWL, format_4048 Nextflow,
+format_4049 Snakemake, format_3985 Galaxy), `origin` (`AUTHORS`, or `RECONSTRUCTED` for one written from the
+paper and its code), and optionally `repo_url` and `code_version`. An Activity that ran it names it in `pipeline`
+(schema:instrument, as Workflow Run RO-Crate's CreateAction names its workflow), its inputs are `Used` edges and
+its outputs `WasGeneratedBy` edges, and each edge's `port` names the workflow input or output the entity fills
+(Workflow Run RO-Crate's exampleOfWork).
+
+```yaml
+pipelines:
+- id: urn:draft:pipe-fig2
+  name: Figure 2 from the released table
+  definition: urn:draft:file-fig2-cwl
+  workflow_language: EDAM:format_3857
+  origin: RECONSTRUCTED
+  repo_url: https://github.com/example/analysis
+  code_version: 3f2a9c1
+activities:
+- {id: urn:draft:act-fig2-run, label: Figure 2 drawn from Table S3, pipeline: urn:draft:pipe-fig2}
+used_edges:
+- {subject: urn:draft:act-fig2-run, object: urn:paper:item-S3, port: table}
+was_generated_by_edges:
+- {subject: urn:draft:panel-2a, object: urn:draft:act-fig2-run, port: figure}
+```
+
+A reconstructed pipeline is a reading of the paper, not the authors' record of what they ran.
 
 ## The shape
 
@@ -152,9 +235,20 @@ Node (`tests/paper.test.cjs`) and is what a hosted viewer would call with a publ
 | A span of text by offsets | Web Annotation's text position selector (`oa:start`, `oa:end`) |
 | A rectangle on a page | Web Annotation's PDF fragment selector holds one rectangle; a `PageRegion` list holds the several a wrapped sentence needs, as GROBID's coordinate lists do |
 | A file that is a copy of a publication | schema.org `encoding`, on the existing `has_file` edge |
+| A cell of a CSV file, a line of text | Web Annotation's fragment selector, with the fragment syntax it names: RFC 7111 for text/csv, RFC 5147 for text/plain |
+| A part of a cell's text | Web Annotation's refinement of one selector by another (`oa:refinedBy`), here a text position |
+| A number computed from others | PROV-O `prov:Derivation` (close); OBI:0200000 data transformation (related); the operations are STATO statistics (sum 0000669, mean 0000573, median 0000574, count 0000047 close, minimum 0000150, maximum 0000151, difference 0000613, ratio 0000184). Product and percentage are DAPPER's: STATO has neither |
+| A block of cells | A1 notation, as spreadsheet formulas write a range; RFC 7111 `cell=` for CSV |
+| Where a figure's data are | schema.org `isBasedOn` and `prov:wasDerivedFrom` (close) for `source_data`; NCIT:C67329 Source Data Not Available (broad) for the statuses that say none is open. The four statuses are DAPPER's |
+| A workflow | Bioschemas ComputationalWorkflow 1.0 (the class), schema.org `programmingLanguage` with an EDAM format, `prov:Plan` (close) |
+| A run of a workflow | Workflow Run RO-Crate 0.6: the CreateAction's `instrument` (`Activity.pipeline`), and `exampleOfWork` for the parameter a file fills (`port`). `AUTHORS` and `RECONSTRUCTED` are DAPPER's |
 
 ## Not done
 
+- A ValueDerivation recomputes arithmetic over values it can read; it cannot recompute a model fit, a test or
+  any number a script computes from rows the paper does not show.
+- Only CWL pipeline definitions are read by the checker (their input and output names); a Nextflow, Snakemake
+  or Galaxy definition is recorded and hashed but its ports are not checked.
 - Rotated pages and cropped pages are refused, not handled.
 - Scanned PDFs with no text layer cannot be located.
 - Whether a publisher serves the same bytes for a PDF over months was not measured; two downloads minutes
