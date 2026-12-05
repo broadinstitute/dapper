@@ -1,4 +1,4 @@
-"""converter/migrate.py: documents written for DAPPER 0.2.1-a1 convert to this release,
+"""converter/migrate.py: documents written for DAPPER 0.2.1-a1 and 0.3.0-a1 convert to this release,
 re-mint, and verify; what cannot be converted faithfully is refused."""
 import sys
 from pathlib import Path
@@ -11,6 +11,7 @@ sys.path.insert(0, str(ROOT / "converter"))
 from migrate import Refusal, migrate  # noqa: E402
 
 FIXTURES = ROOT / "tests" / "fixtures" / "dapper-0.2.1"
+FIXTURES_A1 = ROOT / "tests" / "fixtures" / "dapper-0.3.0-a1"
 DENT_PAGE = "https://dismech.monarchinitiative.org/pages/disorders/Dent_Disease.html"
 
 
@@ -131,3 +132,39 @@ def test_a_step_with_an_unnamed_end_links_an_unnamed_variable():
     extra = [nodes[v] for v in model["variables"] if v not in linked]
     assert [v["entity"] for v in extra] == ["MONDO:0000001"]
     assert any("object_entity MONDO:0000001 is the end of no step" in n for n in notes)
+
+# ---- 0.3.0-a1 to 0.3.0 ----------------------------------------------------------------------------------------
+def load_a1(name):
+    return yaml.safe_load((FIXTURES_A1 / f"{name}.yaml").read_text())
+
+
+@pytest.mark.parametrize("name", ["example_scientific_account", "example_pigean_claims",
+                                  "example_genetic_discriminating_account", "example_structural_causal_model",
+                                  "example_claim_provenance_trace", "example_geneset_graph"])
+def test_alpha_release_examples_convert_and_verify(name):
+    doc, ids, _ = migrate(load_a1(name), "0.3.0-a1")
+    old = by_id(load_a1(name))
+    assert set(ids) == set(old), "every original record is in the id map"
+    assert set(ids.values()) <= set(by_id(doc)), "every new id is in the converted document"
+
+
+def test_an_alpha_account_gains_its_kind():
+    original = load_a1("example_scientific_account")
+    assert not any(a.get("account_kind") for a in original["scientific_accounts"])
+    doc, _, notes = migrate(original, "0.3.0-a1")
+    assert all(a["account_kind"] in ("REPORT", "APPRAISAL") for a in doc["scientific_accounts"])
+    assert any("account_kind set to" in n for n in notes)
+
+
+def test_a_named_claim_is_re_minted_with_its_name_kept():
+    """`name` is a label on Claim since 0.3.0, so the alpha id (which hashed it) changes; the name stays."""
+    original = load_a1("example_scientific_account")
+    named = next(c for c in original["claims"] if c.get("name"))
+    doc, ids, _ = migrate(original, "0.3.0-a1")
+    assert ids[named["id"]] != named["id"]
+    assert by_id(doc)[ids[named["id"]]]["name"] == named["name"]
+
+
+def test_alpha_records_with_no_reshaped_field_keep_their_ids():
+    _, ids, _ = migrate(load_a1("example_geneset_graph"), "0.3.0-a1")
+    assert all(old == new for old, new in ids.items())

@@ -2,7 +2,7 @@
 name: review-paper-accounts
 description: Review and score how faithfully a published paper has been encoded as DAPPER ScientificAccounts (one account and Paragraph per paragraph or legend), and how well the records can be cited and built on. Use this whenever someone asks to check, review, audit, grade or score a paper-to-DAPPER extraction, a literature ScientificAccount encoding, or the output of the paper-to-scientific-accounts skill, including comparing two encodings of the same paper or judging whether a DAPPER schema change helped.
 metadata:
-  version: 0.3.0-a1
+  version: 0.3.0
 ---
 
 # Review a paper encoding for faithfulness (checklist 4)

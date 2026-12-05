@@ -208,18 +208,7 @@ def to_0_3_0(doc: dict, dismech_pages: dict[str, str] | None = None) -> list[str
         if framing:  # framing is optional since 0.3.0-a1; an account that had none keeps none
             account["framing"] = framing
 
-    # Every account says what kind of account it is. 0.2 accounts all hold claims, so each is a REPORT (a
-    # claim carries a score or assesses a result) or an APPRAISAL (it rests on other claims and sources).
-    claims_by_id = {c.get("id"): c for c in doc.get("claims") or []}
-    kinds_by_id = {p.get("id"): p.get("proposition_kind") for group in ("propositions", "causal_links", "genetic_associations")
-                   for p in doc.get(group) or []}
-    for account in doc.get("scientific_accounts") or []:
-        if account.get("account_kind"):
-            continue
-        own = [claims_by_id[c] for c in account.get("component_claims") or [] if c in claims_by_id]
-        reports = any(c.get("has_score") or kinds_by_id.get(c.get("proposition")) == "RESULT" for c in own)
-        account["account_kind"] = "REPORT" if reports else "APPRAISAL"
-        notes.append(f"{account.get('id')}: account_kind set to {account['account_kind']} by rule; confirm it")
+    notes += set_account_kinds(doc)
 
     for group, r in list(records(doc)):
         # mechanistic_model accepted any ExplanatoryModel; it is now explanatory_model.
@@ -259,9 +248,33 @@ def to_0_3_0(doc: dict, dismech_pages: dict[str, str] | None = None) -> list[str
     return notes
 
 
+def set_account_kinds(doc: dict) -> list[str]:
+    """Give every account without one an account_kind. Accounts before 0.3.0 all hold claims, so each is a REPORT
+    (a claim carries a score or assesses a result) or an APPRAISAL (it rests on other claims and sources)."""
+    notes = []
+    claims_by_id = {c.get("id"): c for c in doc.get("claims") or []}
+    kinds_by_id = {p.get("id"): p.get("proposition_kind") for group in ("propositions", "causal_links", "genetic_associations")
+                   for p in doc.get(group) or []}
+    for account in doc.get("scientific_accounts") or []:
+        if account.get("account_kind"):
+            continue
+        own = [claims_by_id[c] for c in account.get("component_claims") or [] if c in claims_by_id]
+        reports = any(c.get("has_score") or kinds_by_id.get(c.get("proposition")) == "RESULT" for c in own)
+        account["account_kind"] = "REPORT" if reports else "APPRAISAL"
+        notes.append(f"{account.get('id')}: account_kind set to {account['account_kind']} by rule; confirm it")
+    return notes
+
+
+def from_0_3_0_a1(doc: dict, dismech_pages: dict[str, str] | None = None) -> list[str]:
+    """0.3.0-a1 to 0.3.0. Every account now says what kind it is (account_kind). A record's `name` is no longer
+    hashed on the classes that take the NameIsLabel mixin, so their ids change when they are re-minted; the
+    re-minting at the end of migrate() does that."""
+    return set_account_kinds(doc)
+
+
 # Each step: from-version -> (to-version, function). The function edits the
 # document in place, returns notes, and raises Refusal when it cannot convert.
-STEPS = {"0.2.1-a1": ("0.3.0-a1", to_0_3_0)}
+STEPS = {"0.2.1-a1": ("0.3.0-a1", to_0_3_0), "0.3.0-a1": ("0.3.0", from_0_3_0_a1)}
 
 
 def current_version() -> str:

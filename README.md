@@ -5,8 +5,10 @@ related biomedical knowledge products.
 
 ## Release
 
-Use [0.3.0-a1](https://github.com/broadinstitute/dapper/releases/tag/0.3.0-a1)
-to pin the model described here. It splits the schema into concept modules
+Use [0.3.0](https://github.com/broadinstitute/dapper/releases/tag/0.3.0)
+to pin the model described here ([release notes](docs/releases/0.3.0.md)). It
+consolidates 0.3.0-a1 with the records and skills for encoding published papers.
+0.3.0-a1 splits the schema into concept modules
 (`core.yaml`, `claims.yaml` and one per domain) that `dapper.yaml` imports,
 flattens the repository layout, and adds value locators and result collections to
 [0.2.0](docs/releases/0.2.0.md). It also reshapes DISMECH links, account
@@ -15,11 +17,11 @@ framing and ancestry/trait context, so records using those re-mint. See the
 generating or validating its identifiers; the 0.2.0 alphas and 0.1.0 use
 different gene-set and claims models.
 
-Documents written for 0.2.1-a1 convert with `converter/migrate.py`, which
-re-mints them and reports every old id and its new one:
+Documents written for 0.3.0-a1 or 0.2.1-a1 convert with `converter/migrate.py`,
+which re-mints them and reports every old id and its new one:
 
 ```bash
-uv run converter/migrate.py old.yaml --from 0.2.1-a1 -o new.yaml --id-map ids.json
+uv run converter/migrate.py old.yaml --from 0.3.0-a1 -o new.yaml --id-map ids.json
 ```
 
 **Every release ships its own converter.** A release that changes any shape

@@ -49,12 +49,24 @@ The release is published (tagged) only when all six are in place and the suite p
 ## Using the converter
 
 ```bash
-uv run converter/migrate.py old.yaml --from 0.2.1-a1 -o new.yaml --id-map ids.json
+uv run converter/migrate.py old.yaml --from 0.3.0-a1 -o new.yaml --id-map ids.json
 ```
 
 `--to` defaults to this checkout's version. A checkout mints only its own version, so check out the target
 release's tag to convert to it. `--dismech-pages pages.json` supplies `{disease CURIE: DISMECH page URL}` for
 0.2.1 records whose DISMECH fields name a disease but no page.
+
+## 0.3.0-a1 to 0.3.0
+
+The step converts:
+
+- an account with no `account_kind` to `REPORT` when one of its claims carries a score or assesses a result,
+  and to `APPRAISAL` otherwise (noted, to be confirmed).
+
+Re-minting then gives a new id to every record of a `NameIsLabel` class (Proposition and its subclasses, Claim,
+ClaimScore, EvidenceItem, the framings, ScientificAccount, Paragraph, AccountCollection) that carried a `name`,
+because `name` no longer counts towards its id, and to every record that references one. Every other record keeps
+its id. The step refuses nothing: every 0.3.0-a1 example converts and validates.
 
 ## 0.2.1-a1 to 0.3.0-a1
 
