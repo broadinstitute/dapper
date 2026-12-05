@@ -1,0 +1,357 @@
+# OpenSAFELY: factors associated with COVID-19 death in 17 million patients (Nature 2020)
+
+## opensafely/p001
+s01	COVID-19 has rapidly impacted on mortality worldwide.1
+s02	There is unprecedented urgency to understand who is most at risk of severe outcomes, requiring new approaches for timely analysis of large datasets.
+
+## opensafely/p002
+s01	Working on behalf of NHS England we created OpenSAFELY: a secure health analytics platform covering 40% of all patients in England, holding patient data within the existing data centre of a major primary care electronic health records vendor.
+s02	Primary care records of 17,278,392 adults were pseudonymously linked to 10,926 COVID-19 related deaths.
+
+## opensafely/p003
+s01	COVID-19 related death was associated with: being male (hazard ratio 1.59, 95%CI 1.53-1.65); older age and deprivation (both with a strong gradient); diabetes; severe asthma; and various other medical conditions.
+s02	Compared to people with white ethnicity, black and South Asian people were at higher risk even after adjustment for other factors (HR 1.48, 1.29-1.69 and 1.45, 1.32-1.58 respectively).
+
+## opensafely/p004
+s01	We have quantified a range of clinical risk factors for COVID-19 related death in the largest cohort study conducted by any country to date.
+s02	OpenSAFELY is rapidly adding further patients’ records; we will update and extend results regularly.
+
+## opensafely/p005
+s01	On March 11th 2020, the World Health Organisation characterised COVID-19 as a pandemic after 118,000 cases and 4,291 deaths were reported in 114 countries.2
+s02	As of 6 May (the date of latest data availability for this study), cases reached over 3.5 million globally, with more than 240,000 deaths attributed to the virus.1 On the same day in the UK, there were 206,715 confirmed cases, with 30,615 deaths.3
+
+## opensafely/p006
+s01	Age and gender are well-established risk factors for severe COVID-19 outcomes, with over 90% of UK deaths being in people over 60, and 60% in men4.
+s02	Various pre-existing conditions have also been associated with increased risk.
+s03	For example, the Chinese center for disease control and prevention (44,672 patients, 1,023 deaths) reported cardiovascular disease, hypertension, diabetes, respiratory disease, and cancers as associated with increased risk of death5, but correction for relationships with age was not possible.
+s04	A UK cross-sectional survey describing 16,749 patients hospitalised with COVID-19 showed higher risk of death for patients with cardiac, pulmonary and kidney disease, as well as malignancy, dementia and obesity (hazard ratios 1.19-1.39 after age and sex correction).6
+s05	Obesity was associated with treatment escalation in a French ITU cohort (n=124) and a New York hospital presentation cohort (n=3615).7,8
+s06	Risks associated with smoking are unclear.9,10,11
+s07	People from black and minority ethnic (BME) groups are at increased risk of bad outcomes from COVID-19, for reasons that are unclear.12,13
+
+## opensafely/p007
+s01	Patient care is typically managed through electronic health records (EHR) which are commonly used in research.
+s02	However traditional approaches to EHR analysis rely on intermittent extracts of small samples of historic data.
+s03	Evaluating a rapidly arising novel cause of death requires a new approach.
+s04	We therefore set out to deliver a secure analytics platform inside the data centre of major electronic health records vendors, running across the full live linked pseudonymised electronic health records of a very large population of NHS patients, to determine factors associated with COVID-19 related death in England (referred to as “death” in text that follows).
+
+## opensafely/p008
+s01	17,278,392 adults were included (Figure 1; cohort description in Table 1).
+s02	1,851,868 (11%) individuals had non-white ethnicities recorded.
+s03	There were missing data for body mass index (3,751,769, 22%), smoking status (720,923, 4%), ethnicity (4,560,113, 26%), and blood pressure (1,715,095, 10%).
+s04	10,926 of the study population had COVID-19 related death recorded in linked death registration data.
+
+## opensafely/p009
+s01	The overall cumulative incidence of death 90 days after study start was <0.01% in those aged 18-39 years, rising to 0.67% and 0.44% in men and women respectively aged ≥80 years (Figure 2).
+
+## opensafely/p010
+s01	Associations between patient-level factors and risk of death are shown in Table 2 and Figure 3.
+s02	Increasing age was strongly associated with risk, with those ≥80 years having more than 20-fold increased risk than 50-59 year olds (fully adjusted HR 20.60; 95% CI 18.70-22.68).
+s03	With age fitted as a flexible spline, an approximately log-linear relationship was observed (Extended Data Figure 1).
+s04	Men had higher risk than women (fully adjusted HR 1.59, 1.53-1.65).
+s05	These findings are consistent with patterns observed in smaller studies worldwide and in the UK.14
+
+## opensafely/p011
+s01	All non-white ethnic groups had higher risk than those with white ethnicity: HRs adjusted for age and sex only ranged from 1.62-1.88 for Black, South Asian and mixed ethnicities compared to white; attenuated to 1.43-1.48 on adjustment for all included risk factors (results for more detailed categories are shown in Extended Data Table 1).
+s02	Non-white ethnicity has previously been found to be associated with increased COVID-19 infection and poor outcomes.12,13,15
+s03	Our findings show that only a small part of the excess risk is explained by higher prevalence of medical problems such as cardiovascular disease or diabetes among BME people, or higher deprivation.
+
+## opensafely/p012
+s01	We found a consistent pattern of increasing risk with greater deprivation, with the most deprived quintile having a HR of 1.79 compared to the least deprived, consistent with recent national statistics.16
+s02	Again, very little of this increased risk was explained by pre-existing disease or clinical risk factors, suggesting that other social factors may have an important role.
+
+## opensafely/p013
+s01	Increasing risks were seen with increasing obesity (BMI >40 fully adjusted HR 1.92, 95% CI 1.72-2.13), and most comorbidities were associated with higher risk of death, including diabetes (with a greater HR for those with recent HbA1c >= 58 mmol/mol), severe asthma (defined as asthma with recent use of an oral corticosteroid), respiratory disease, chronic heart disease, liver disease, stroke/dementia, other neurological diseases, reduced kidney function (with greater HR for lower estimated glomerular filtration rate), autoimmune diseases (rheumatoid arthritis, lupus or psoriasis) and other immunosuppressive conditions, as per Table 2.
+s02	Those with a recent (<5 years) history of haematological malignancy had a ≥2.5-fold increased risk, decreasing slightly after 5 years.
+s03	For other cancers, increased HRs were smaller and mainly with recent diagnoses.
+s04	History of dialysis or end-stage renal failure was associated with increased risk when added in a secondary analysis (HR 3.69, 3.09-4.39).
+s05	These findings largely concurred with other data including the UK ISARIC study of hospitalised UK patients with COVID-19 that indicated increased risk of death with cardiac, pulmonary and kidney disease, malignancy, obesity and dementia,6 and a large Chinese study which, though lacking age correction, suggested cardiovascular disease, hypertension, diabetes, respiratory disease, and cancers to be associated with increased mortality.5
+s06	Our findings that severe asthma was associated with higher risk were notable since early data suggested underrepresentation of asthma in patients hospitalised or with severe COVID-19 outcomes,17,18
+
+## opensafely/p014
+s01	Both current and former smoking were associated with higher risk in models adjusted for age and sex only, but in the fully adjusted model current smoking was associated with a lower risk (fully adjusted HR 0.89, CI 0.82-0.97), concurring with lower than expected smoking prevalences in previous studies among hospitalised patients in China,10 France11 and the USA.19
+s02	We further explored this post-hoc by adding covariates individually to the age, sex and smoking model, and found the change in HR to be largely driven by adjustment for chronic respiratory disease (HR 0.98, 0.90-1.06 after adjustment).
+s03	This and other comorbidities could be consequences of smoking, highlighting that the fully adjusted smoking HR cannot be interpreted causally due to the inclusion of factors likely to mediate smoking effects.
+s04	We therefore then fitted a model adjusted for demographic factors only (age, sex, deprivation, ethnicity), which showed a non-significant positive HR for current smoking (HR 1.07, 0.98-1.18).
+s05	This does not support any postulated protective effect of nicotine 9,20 but suggests that any increased risk with current smoking is likely to be small, and will need to be clarified as the epidemic progresses and more data accumulate.
+
+## opensafely/p015
+s01	We similarly explored the change in the hypertension HR (from 1.09, 1.05-1.14 adjusted for age and sex to 0.89, 0.85-0.93 with all covariates included), and found diabetes and obesity to be principally responsible for this reduction (HR 0.97, 0.92-1.01 adjusted for age, sex, diabetes, obesity).
+s02	Given the strong association between blood pressure and age we then examined an interaction between these variables; this revealed strong evidence of interaction (p<0.001) with hypertension associated with higher risk up to age 70 years and lower risk at older ages (adjusted HRs 3.10 [1.69-5.70], 2.73 [1.96-3.81], 2.07 [1.73-2.47], 1.32 [1.17-1.50], 0.94 [0.86-1.02], 0.73 [0.69-0.78] for ages 18-<40, 40-<50, 50-<60, 60-<70, 70-<80 and >80 respectively).
+s03	The reasons for the inverse association between hypertension and mortality in older individuals are unclear and warrant further investigation including detailed examination by frailty, comorbidity and drug exposures in this age group.
+
+## opensafely/p016
+s01	The average C-statistic was 0.78.
+s02	Results were similar when missing data were handled using analysis of complete records only, or using multiple imputation (sensitivity analyses: Extended Data Table 2).
+s03	Non-proportional hazards were detected in the primary model (p<0.001).
+s04	A sensitivity analysis with earlier administrative censoring at 6th April 2020, before which mortality should not have been affected by UK social distancing policies introduced in late March, showed no evidence of non-proportional hazards (p=0.83).
+s05	HRs were similar but somewhat larger in magnitude for some covariates, while the association with increasing deprivation appeared to be smaller (Extended Data Table 2).
+
+## opensafely/p017
+s01	This secure analytics platform operating across over 23 million patient records for the COVID-19 emergency was used to identify, quantify, and explore risk factors for COVID-19 related death in the largest cohort study conducted by any country to date.
+s02	Most comorbidities were associated with increased risk, including cardiovascular disease, diabetes, respiratory disease including severe asthma, obesity, history of haematological malignancy or recent other cancer, kidney, liver, neurological and autoimmune conditions.
+s03	People from South Asian and black groups had a substantially higher risk of death, only partially attributable to co-morbidity, deprivation or other risk factors.
+s04	A strong association between deprivation and risk was only partly attributable to co-morbidity or other risk factors.
+
+## opensafely/p018
+s01	These analyses provide a preliminary picture of how key demographic characteristics and a range of comorbidities, a priori selected as being of interest in COVID-19, are jointly associated with poor outcomes.
+s02	These initial results may be used subsequently to inform the development of prognostic models.
+s03	We caution against interpreting our estimates as causal effects.
+s04	For example, the fully adjusted smoking hazard ratio does not capture the causal effect of smoking due to the inclusion of comorbidities which are likely to mediate any effect of smoking on COVID-19 death (e.g. COPD).
+s05	Our study has highlighted a need for carefully designed causal analyses specifically focusing on the causal effect of smoking on COVID-19 death.
+s06	Similarly, there is a need for analyses exploring the causal relationships underlying the associations observed between hypertension and COVID-19 death.
+
+## opensafely/p019
+s01	The greatest strengths of this study were speed and size.
+s02	By building a secure analytics platform across routinely collected live clinical data stored in situ we have produced timely results from the current records of approximately 40% of the English population.
+s03	This scale allows more precision, on rarer exposures, on multiple risk factors, and rapid detection of important signals.
+s04	Our platform will expand to provide updated analyses over time.
+s05	Another strength is our use of open methods: we pre-specified our analysis plan and shared our full analytic code and code lists for review and re-use.
+s06	We ascertained demographics, medications and co-morbidities from full pseudonymised longitudinal primary care records, providing substantially more detail than data recorded on admission, and on the total population rather than the selected subset presenting at hospital.
+s07	We censored deaths from other causes using ONS data.
+s08	Analyses were stratified by area to account for known geographical differences in incidence of COVID-19.
+
+## opensafely/p020
+s01	We also identify important limitations.
+s02	In our outcome definition, we included clinically suspected (non laboratory confirmed) COVID-19, because testing has not always been carried out, especially in older patients in care homes.
+s03	However, this may have incorrectly identified some patients as having COVID-19.
+s04	Some COVID-19 deaths may have been misclassified as non-COVID-19, particularly in the early stages of the pandemic, though this is likely to have reduced quickly as deaths accumulated, and a degree of outcome underascertainment, providing unrelated to patient characteristics, should not have biased our hazard ratios.
+s05	Due to the rarity of the outcome, the associations observed will be driven primarily by the profile of risk factors in the included cases.
+s06	Our findings reflect both an individual’s risk of infection, and their risk of dying once infected.
+s07	We will explore more detailed patient trajectories in future research within the OpenSAFELY platform.
+
+## opensafely/p021
+s01	Our large population may not be fully representative.
+s02	We include only 17% of general practices in London, where many earlier COVID-19 cases occurred, due to the substantial geographic variation in choice of EHR system..
+s03	The user interface of electronic health records can affect prescribing of certain medicines21–23 so it is possible that coding may vary between systems.
+
+## opensafely/p022
+s01	Primary care records, though detailed and longitudinal, can be incomplete for data on risk factors and other covariates.
+s02	Ethnicity was missing for approximately 26%, but was broadly representative;24 there were also missing data on obesity and smoking.
+s03	Sensitivity analyses found our estimates were robust to our assumptions around missing data.
+
+## opensafely/p023
+s01	Non-proportional hazards could be due to very large numbers or unmeasured covariates.
+s02	However, rapid changes in social behaviours (social distancing, shielding) and changes in the burden of infection may also have affected patient groups differentially.
+s03	The larger hazard ratios seen for several covariates in a sensitivity analysis with earlier censoring (soon after social distancing and shielding policies were introduced) are consistent with more at-risk patients being more compliant with these policies.
+s04	In contrast, the risk associated with deprivation may have increased over time.
+s05	Subsequent analyses will further explore changes before and after national initiatives around COVID-19.
+
+## opensafely/p024
+s01	The UK has a policy of recommending shielding (staying at home at all times and avoiding any face to face contact) for groups identified as being extremely vulnerable to COVID-19 on the basis of pre-existing medical conditions.25
+s02	We were able to evaluate the association between most of these conditions and death from COVID-19, and confirmed increased mortality risks, supporting the targeted use of additional protection measures for people in these groups.
+s03	We have demonstrated -for the first time -that only a small part of the substantially increased risks of COVID-19 related death among non-white groups and among people living in more deprived areas can be attributed to existing disease.
+s04	Improved strategies to protect people in these groups are urgently needed.26
+s05	These might include specific consideration of BME groups in shielding guidelines and work-place policies.
+s06	Subsequent studies are needed to investigate the interplay of additional factors we were unable to explore, including employment, access to personal protective equipment and related risk of exposure to infection and household density.
+
+## opensafely/p025
+s01	The UK has an unusually large volume of very detailed longitudinal patient data, especially through primary care.
+s02	We believe the UK has a responsibility to the global community to make good use of such data.
+s03	OpenSAFELY demonstrates at an unprecedented scale that this can be done securely, transparently, and rapidly.
+s04	We will enhance the OpenSAFELY platform to further inform the global response to the COVID-19 emergency.
+
+## opensafely/p026
+s01	The underlying causes of higher risk of COVID-19 related death among those from nonwhite backgrounds, and deprived areas, require further exploration; we would suggest collecting data on occupational exposure and living conditions as first steps.
+s02	The statistical power offered by our approach means that associations with less common risk factors can be robustly assessed in more detail, at the earliest possible date, as the pandemic progresses.
+s03	We will therefore update our findings and address smaller risk groups as new cases arise over time.
+s04	The open source reusable codebase on OpenSAFELY supports rapid, secure and collaborative development of new analyses: we are currently conducting expedited studies on the impact of various medical treatments and population interventions on the risk of COVID-19 infection, ITU admission, and death, alongside other observational analyses.
+s05	OpenSAFELY is rapidly scalable for additional NHS patients’ records, with new data sources progressing.
+
+## opensafely/p027
+s01	We generated early insights into risk factors for COVID-19 related death using an unprecedented scale of 17 million patients’ detailed primary care records, maintaining privacy, in the context of a global health emergency.
+
+## opensafely/p028
+s01	We conducted a cohort study using national primary care electronic health record data linked to COVID-19 death data (see Data Source).
+s02	The cohort study began on 1st February 2020, chosen as a date several weeks prior to the first reported COVID-19 deaths and the day after the second laboratory confirmed case;27 and ended on 6th May 2020.
+s03	The cohort explores risk among the general population rather than in a population infected with SARS-COV-2.
+s04	Therefore, all patients were included irrespective of any SARS-COV-2 test results.
+
+## opensafely/p029
+s01	We used patient data from general practice (GP) records managed by the GP software provider The Phoenix Partnership (TPP), linked to Office for National Statistics (ONS) death data.
+s02	ONS data includes information on all deaths, including COVID-19 related death, defined as a COVID-19 ICD-10 code mentioned anywhere on the death certificate and non-COVID-19 death, which was used for censoring.
+
+## opensafely/p030
+s01	The data were accessed, linked and analysed using OpenSAFELY, a new data analytics platform created to address urgent questions relating to the epidemiology and treatment of COVID-19 in England.
+s02	OpenSAFELY provides a secure software interface that allows detailed pseudonymised primary care patient records to be analysed in near real-time where they already reside, hosted within the EHR vendor’s highly secure data centre, to minimise the re-identification risks when data are transported off-site; other smaller datasets are linked to these data within the same environment using a matching pseudonym derived from the NHS number.
+s03	More information can be found on https://opensafely.org/.
+
+## opensafely/p031
+s01	The dataset analysed with OpenSAFELY is based on 24 million currently registered patients (approximately 40% of the English population) from GP surgeries using the TPP SystmOne electronic health record system.
+s02	SystmOne is a secure centralised EHR used in English clinical practice since 1998; it records data entered (in real time) by GPs and practice staff during routine primary care.
+s03	The system is accredited under the NHS approved systems framework for General Practice.28,29
+s04	Data extracted from TPP SystmOne have previously been used in medical research, as part of the ResearchOne dataset.30,31
+s05	From this EHR a pseudonymised dataset was created for OpenSAFELY consisting of 20 billion rows of structured data including for example pseudonymised patients’ diagnoses, medications, physiological parameters, and prior investigations [Extended Data Figure 2, Level 1].
+s06	All OpenSAFELY data processing took place on TPP’s servers; external data providers securely transferred pseudoymised data (such as COVID-19 related death from ONS) for linkage to OpenSAFELY [Extended Data Figure 2, Level 2]; study definitions developed in Python on GitHub were pulled into the OpenSAFELY infrastructure, and used to create a study dataset of one row per patient [Extended Data Figure 2, Level 3].
+s07	Statistical code was developed using synthetic data and used to analyse the study dataset; this included code to check data ranges, to check consistency of data columns, and to produce descriptive statistics for comparison with expected disease prevalences to ensure validity, as well as code to fit our analysis models.
+s08	Only two authors (KB/AJW) accessed OpenSAFELY to run code; no pseudonymised patient-level data were ever removed from TPP infrastructure; only aggregated, anonymous, manually checked study results were released for publication [Extended Data Figure 2, Level 4], All code for data management and analysis is archived online (see Code Availability, below).
+
+## opensafely/p032
+s01	Our study population consisted of all adults (males and females 18 years and above) currently registered as active patients in a TPP general practice in England on 1st February 2020.
+s02	To be included in the study, participants were required to have at least 1 year of prior follow-up in the GP practice to ensure that baseline patient characteristics could be adequately captured, and to have recorded sex, age, and deprivation (see covariates, below).32
+s03	Patients were observed from the 1st of February 2020 and were followed until the first of either their death date (whether COVID-19 related or due to other causes) or the study end date, 6th May 2020.
+s04	For this analysis, ONS death data were available to 11th May 2020, but we used an earlier censor date to allow for delays in reporting in the last few days of available data.
+
+## opensafely/p033
+s01	The outcome was death among people with COVID-19, ascertained from ONS death certificate data, where the COVID related ICD-10 codes U071 or U072 were present in the record.
+
+## opensafely/p034
+s01	Potential risk factors included: health conditions listed in UK guidance on “higher risk” groups;33 other common conditions which may cause immunodeficiency inherently or through medication (cancer and common autoimmune conditions); and emerging risk factors for severe outcomes among COVID-19 cases (such as raised blood pressure).
+
+## opensafely/p035
+s01	Age, sex, body mass index (BMI; kg/m2), and smoking status were considered as potential risk factors.
+s02	Where categorised, age groups were: 18-<40, 40-<50, 50-<60, 60-<70, 70-<80, 80+ years.
+s03	BMI was ascertained from weight measurements within the last 10 years, restricted to those taken when the patient was over 16 years old.
+s04	Obesity was grouped using categories derived from the World Health Organisation classification of BMI: no evidence of obesity <30 kg/m2; obese I 30-34.9; obese II 35-39.9; obese III 40+.
+s05	Smoking status was grouped into current, former and never smokers.
+
+## opensafely/p036
+s01	The following comorbidities were also considered potential risk factors: asthma, other chronic respiratory disease, chronic heart disease, diabetes mellitus, chronic liver disease, chronic neurological diseases, common autoimmune diseases (Rheumatoid Arthritis (RA), Systemic Lupus Erythematosus (SLE) or psoriasis), solid organ transplant, asplenia, other immunosuppressive conditions, cancer, evidence of reduced kidney function, and raised blood pressure or a diagnosis of hypertension.
+
+## opensafely/p037
+s01	Disease groupings followed national guidance on risk of influenza infection,34 therefore “chronic respiratory disease (other than asthma)” included COPD, fibrosing lung disease, bronchiectasis or cystic fibrosis; chronic heart disease included chronic heart failure, ischaemic heart disease, and severe valve or congenital heart disease likely to require lifelong follow-up.
+s02	Chronic neurological conditions were separated into diseases with a likely cardiovascular aetiology (stroke, TIA, dementia) and conditions in which respiratory function may be compromised such as motor neurone disease, myasthenia gravis, multiple sclerosis, Parkinson’s disease, cerebral palsy, quadriplegia or hemiplegia, and progressive cerebellar disease.
+s03	Asplenia included splenectomy or a spleen dysfunction, including sickle cell disease.
+s04	Other immunosuppressive conditions included HIV or a condition inducing permanent immunodeficiency ever diagnosed, or aplastic anaemia or temporary immunodeficiency recorded within the last year.
+s05	Haematological malignancies were considered separately from other cancers to reflect the immunosuppression associated with haematological malignancies and their treatment.
+s06	Kidney function was ascertained from the most recent serum creatinine measurement, where available, converted into estimated glomerular filtration rate (eGFR) using the Chronic Kidney Disease Epidemiology Collaboration (CKD-EPI) equation,35 with reduced kidney function grouped into defined as eGFR 30-<60 or <30 mL/min/1.73m2.
+s07	History of kidney dialysis or end-stage renal failure was separately explored in a secondary analysis.
+s08	Raised blood pressure (BP) was defined as either a prior coded diagnosis of hypertension or the most recent recording indicating systolic BP ≥140 mmHg or diastolic BP ≥90 mmHg.
+
+## opensafely/p038
+s01	Asthma was grouped by use of oral corticosteroids as an indication of severity.
+s02	Diabetes was grouped according to the most recent Hba1c measurement within the last 15 months (Hba1c <58 mmols/mol, ≥58 mmols/mol, no recent measure available).
+s03	Cancer was grouped by time since the first diagnosis (within the last year, 2-<5 years, ≥5 years).
+
+## opensafely/p039
+s01	Other covariates considered as potential upstream risk factors were deprivation and ethnicity.
+s02	Deprivation was measured by the Index of Multiple Deprivation (IMD, in quintiles, with higher values indicating greater deprivation), derived from the patient’s postcode at lower super output area level for a high degree of precision.
+s03	Ethnicity was grouped into White, Black, South Asian, Mixed, or Other.
+s04	In sensitivity analyses, a more detailed grouping of ethnicity was explored.
+s05	The Sustainability and Transformation Partnership (STP, an NHS administrative region) of the patient’s general practice was included as an additional adjustment for geographical variation in infection rates across the country.
+
+## opensafely/p040
+s01	Information on all covariates were obtained from primary care records by searching TPP SystmOne records for specific coded data.
+s02	TPP SystmOne allows users to work with the SNOMED-CT clinical terminology, using a GP subset of SNOMED-CT codes.
+s03	This subset maps on to the native Read version 3 (CTV3) clinical coding system that SystmOne is built on.
+s04	Medicines are entered or prescribed in a format compliant with the NHS Dictionary of Medicines and Devices (dm+d),36 a local UK extension library of SNOMED.
+s05	Code lists for particular underlying conditions and medicines were compiled from a variety of sources.
+s06	These include BNF codes from OpenPrescribing.net, published codelists for asthma,37–39 immunosuppression,40–42 psoriasis,43 SLE,44 RA45,46 and cancer,47,48 and Read Code 2 lists designed specifically to describe groups at increased risk of influenza infection.18
+s07	Read Code 2 lists were added to with SNOMED codes and cross-checked against NHS QOF registers, then translated into CTV3 with manual curation.
+s08	Decisions on every code list were documented and final lists reviewed by at least two authors.
+s09	Detailed information on compilation and sources for every individual codelist is available at https://codelists.opensafely.org/ and the lists are available for inspection and re-use by the broader research community.49
+
+## opensafely/p041
+s01	Patient numbers are depicted in a flowchart.
+s02	The Kaplan-Meier failure function was estimated by age group and sex.
+s03	For each potential risk factor, a Cox proportional hazards model was fitted, with days in study as the timescale, stratified by geographic area (STP), and adjusted for sex and age modelled using restricted cubic splines.
+s04	Violations of the proportional hazards assumption were explored by testing for a zero slope in the scaled Schoenfeld residuals.
+s05	All potential risk factors, including age (again modelled as a spline), sex, BMI, smoking, index of multiple deprivation quintile, and comorbidities listed above were then included in a single multivariable Cox proportional hazards model, stratified by STP.
+s06	Hazard ratios from the age/sex adjusted and fully adjusted models are reported with 95% confidence intervals.
+s07	Models were also refitted with age group fitted as a categorical variable in order to obtain hazard ratios by age group.
+
+## opensafely/p042
+s01	In the primary analysis, those with missing BMI were assumed non-obese and those with missing smoking information were assumed to be non-smokers on the assumption that both obesity and smoking would be likely to be recorded if present.
+s02	A sensitivity analysis was run among those with complete BMI and smoking data only.
+s03	Ethnicity was omitted from the main multivariable model due to 26% of individuals having missing data; hazard ratios for ethnicity were therefore obtained from a separate model among individuals with complete ethnicity only.
+s04	Hazard ratios for other risk factors, adjusted for ethnicity, were also obtained from this model and are presented in the sensitivity analyses to allow assessment of whether estimates may have been distorted by ethnicity in the primary model.
+s05	We conducted an additional sensitivity analysis using a population-calibrated imputation approach to handle missing ethnicity,50,51 with marginal proportions of each ethnicity group within each of nine broad geographical regions of England (East, East Midlands, London, North East, North West, South East, South West, West Midlands, Yorkshire and The Humber) taken from Annual Population Survey (APS) data (pooled 2014-2016).52
+s06	Five imputed datasets were created with estimated hazard ratios combined using Rubin’s rules.
+
+## opensafely/p043
+s01	The C-statistic was calculated as a measure of model discrimination.
+s02	Due to computational time, this was estimated by randomly sampling 5000 patients with and without the outcome and calculating the C-statistic using the random sample, repeating this 10 times and taking the average C-statistic.
+
+## opensafely/p044
+s01	All p-values presented are two-sided.
+
+## opensafely/p045
+s01	NHS England is the data controller; TPP is the data processor; and the key researchers on OpenSAFELY are acting on behalf of NHS England.
+s02	This implementation of OpenSAFELY is hosted within the TPP environment which is accredited to the ISO 27001 information security standard and is NHS IG Toolkit compliant;53,54 patient data has been pseudonymised for analysis and linkage using industry standard cryptographic hashing techniques; all pseudonymised datasets transmitted for linkage onto OpenSAFELY are encrypted; access to the platform is via a virtual private network (VPN) connection, restricted to a small group of researchers, their specific machine and IP address; the researchers hold contracts with NHS England and only access the platform to initiate database queries and statistical models; all database activity is logged; only aggregate statistical outputs leave the platform environment following best practice for anonymisation of results such as statistical disclosure control for low cell counts.55
+s03	The OpenSAFELY research platform adheres to the data protection principles of the UK Data Protection Act 2018 and the EU General Data Protection Regulation (GDPR) 2016.
+s04	In March 2020, the Secretary of State for Health and Social Care used powers under the UK Health Service (Control of Patient Information) Regulations 2002 (COPI) to require organisations to process confidential patient information for the purposes of protecting public health, providing healthcare services to the public and monitoring and managing the COVID-19 outbreak and incidents of exposure.56
+s05	Taken together, these provide the legal bases to link patient datasets on the OpenSAFELY platform.
+s06	GP practices, from which the primary care data are obtained, are required to share relevant health information to support the public health response to the pandemic, and have been informed of the OpenSAFELY analytics platform.
+s07	This study was approved by the Health Research Authority (REC reference 20/LO/0651) and by the LSHTM Ethics Board (reference 21863).
+
+## opensafely/p046
+s01	Estimated log hazard ratio by age in years Footnote: From the primary fully adjusted model containing a 4-knot cubic spline for age, and adjusted for all covariates listed in Table 2 except for ethnicity.
+
+## opensafely/p047
+s01	Illustration of data flows in the OpenSAFELY platform
+
+## opensafely/p048
+s01	Adjusted hazard ratios for detailed ethnicity categories
+
+## opensafely/p049
+s01	Hazard Ratios (HRs) and 95% confidence intervals (CI) in sensitivity analyses
+
+## opensafely/p050
+s01	Flow diagram of cohort with numbers excluded at different stages and identification of cases for the main endpoints.
+
+## opensafely/p051
+s01	Kaplan-Meier plots for COVID-19 related death over time by age and sex
+
+## opensafely/p052
+s01	Estimated Hazard Ratios (shown on a log scale) for each potential risk factor from a multivariable Cox model Footnote: Error bars represent limits of the 95% confidence interval for the hazard ratio.
+s02	Obese class I: 30-34.9kg/m2, class II: 35-39.9kg/m2, class III: >=40kg/m2.
+s03	OCS = oral corticosteroid.
+s04	All HRs are adjusted for all other factors listed other than ethnicity.
+s05	Ethnicity estimates are from a separate model among those with complete ethnicity data, and are fully adjusted for other covariates.
+s06	Total n = 17,278,392 for non-ethnicity models, and 12,718,279 for ethnicity model.
+
+## opensafely/p053
+s01	Cohort description with number of COVID-19 deaths by potential risk factors
+
+## opensafely/p054
+s01	Hazard Ratios (HRs) and 95% confidence intervals (CI) for COVID-19 death
+
+## opensafely/p055
+s01	All authors are from The OpenSAFELY Collaborative.
+s02	We are very grateful for all the support received from the TPP Technical Operations team throughout this work; for generous assistance from the information governance and database teams at NHS England / NHSX; and for additional discussions on disease characterisation, codelists, and methodology with Henry Drysdale, Brian Nicholson, Nick DeVito, Will Hulme, Ieva Lipska, Jess Morley, Jenni Quint and Tra Pham.
+
+## opensafely/p056
+s01	No dedicated funding has yet been obtained for this work.
+s02	TPP provided technical expertise and infrastructure within their data centre pro bono in the context of a national emergency.
+s03	BG’s work on better use of data in healthcare more broadly is currently funded in part by: NIHR Oxford Biomedical Research Centre, NIHR Applied Research Collaboration Oxford and Thames Valley, the Mohn-Westlake Foundation, NHS England, and the Health Foundation; all DataLab staff are supported by BG’s grants on this work.
+s04	LS reports grants from Wellcome, MRC, NIHR, UKRI, British Council, GSK, British Heart Foundation, and Diabetes UK outside this work.
+s05	KB holds a Sir Henry Dale fellowship jointly funded by Wellcome and the Royal Society.
+s06	HIM is funded by the National Institute for Health Research (NIHR) Health Protection Research Unit in Immunisation, a partnership between Public Health England and LSHTM.
+s07	AYSW holds a fellowship from BHF.
+s08	RM holds a Sir Henry Wellcome fellowship.
+s09	EW holds grants from MRC.
+s10	RG holds grants from NIHR and MRC.
+s11	ID golds grants from NIHR and GSK.
+s12	RM holds a Sir Henry Wellcome Fellowship funded by the Wellcome Trust.
+s13	HF holds a UKRI fellowship.
+s14	The views expressed are those of the authors and not necessarily those of the NIHR, NHS England, Public Health England or the Department of Health and Social Care.
+s15	Funders had no role in the study design, collection, analysis, and interpretation of data; in the writing of the report; and in the decision to submit the article for publication.
+
+## opensafely/p057
+s01	All authors have completed the ICMJE uniform disclosure form at www.icmje.org/coi_disclosure.pdf and declare the following: CB JP FH JC SH are employees of TPP.
+s02	AM was interim Chief Medical Officer NHS Digital April-Sept 2019 (left NHS Digital end Jan 2020) and Digital Clinical Champion NHS England 2014-2015.
+s03	All other authors have no competing interests.
+
+## opensafely/p058
+s01	Guarantor: BG/LS.
+
+## opensafely/p059
+s01	BG conceived the platform and the approach; BG and LS led the project overall and are guarantors; SB led the software; EW KB led the statistical analysis; CM AJW led on codelists and implementation; AM led on IG; Contributions are as follows: Data curation CB JP JC SH SB DE PI CM; Analysis EW KB AJW CM; Funding acquisition BG LS; information governance AM BG CB JP; Methodology EW KB AJW BG LS CB JP JC SH SB DE PI CM RP; Disease category conceptualisation and codelists CM AJW PI SB DE CB JC JP SH HD HC KB SB AM BM LT ID HM RM HF JQ; Ethics approval HC EW LS BG; Project administration CM HC CB SB AM LS BG; Resources BG LS FH; Software SB DE PI AJW CM CB FH JC SH; Supervision BG LS SB; Writing (original draft) HC EW KB BM CM AM BG LS; Writing (review & editing) CB CM HC EW KB SB AM BM LT ID HM RM AJW SE.
+s02	All authors were involved in design and conceptual development and reviewed and approved the final manuscript.
+s03	Authors EW AW KB SB CB contributed equally.
+
+## opensafely/p060
+s01	Patients were not formally involved in developing this specific study design.
+s02	We have developed a publicly available website https://opensafely.org/ allowing any patient or member of the public to contact us regarding this study or the broader OpenSAFELY project.
+s03	This feedback will be used to refine and prioritise our OpenSAFELY activities.
+
+## opensafely/p061
+s01	All data were linked, stored and analysed securely within the OpenSAFELY platform https://opensafely.org/.
+s02	All code is shared openly for review and re-use under MIT open license.
+s03	Detailed pseudonymised patient data is potentially re-identifiable and therefore not shared.
+s04	We rapidly delivered the OpenSAFELY data analysis platform without prior funding to deliver timely analyses on urgent research questions in the context of the global Covid-19 health emergency: now that the platform is established we are developing a formal process for external users to request access in collaboration with NHS England; details of this process will be published shortly on OpenSAFELY.org.
+
+## opensafely/p062
+s01	Data management was performed using Python 3.8 and SQL, with analysis carried out using Stata 16.1 / Python.
+s02	All code for data management and analysis is archived online at https://github.com/opensafely/risk-factors-research.
+s03	All clinical and medicines codelists are openly available for inspection and reuse at https://codelists.opensafely.org/.

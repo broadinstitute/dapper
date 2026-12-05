@@ -1,0 +1,454 @@
+# Highly accurate protein structure prediction with AlphaFold (Nature 2021)
+
+## alphafold/p001
+s01	Proteins are essential to life, and understanding their structure can facilitate a mechanistic understanding of their function.
+s02	Through an enormous experimental effort1–4, the structures of around 100,000 unique proteins have been determined5, but this represents a small fraction of the billions of known protein sequences6,7.
+s03	Structural coverage is bottlenecked by the months to years of painstaking effort required to determine a single protein structure.
+s04	Accurate computational approaches are needed to address this gap and to enable large-scale structural bioinformatics.
+s05	Predicting the three-dimensional structure that a protein will adopt based solely on its amino acid sequence—the structure prediction component of the ‘protein folding problem’8—has been an important open research problem for more than 50 years9.
+s06	Despite recent progress10–14, existing methods fall far short of atomic accuracy, especially when no homologous structure is available.
+s07	Here we provide the first computational method that can regularly predict protein structures with atomic accuracy even in cases in which no similar structure is known.
+s08	We validated an entirely redesigned version of our neural network-based model, AlphaFold, in the challenging 14th Critical Assessment of protein Structure Prediction (CASP14)15, demonstrating accuracy competitive with experimental structures in a majority of cases and greatly outperforming other methods.
+s09	Underpinning the latest version of AlphaFold is a novel machine learning approach that incorporates physical and biological knowledge about protein structure, leveraging multi-sequence alignments, into the design of the deep learning algorithm.
+
+## alphafold/p002
+s01	The development of computational methods to predict three-dimensional (3D) protein structures from the protein sequence has proceeded along two complementary paths that focus on either the physical interactions or the evolutionary history.
+s02	The physical interaction programme heavily integrates our understanding of molecular driving forces into either thermodynamic or kinetic simulation of protein physics16 or statistical approximations thereof17.
+s03	Although theoretically very appealing, this approach has proved highly challenging for even moderate-sized proteins due to the computational intractability of molecular simulation, the context dependence of protein stability and the difficulty of producing sufficiently accurate models of protein physics.
+s04	The evolutionary programme has provided an alternative in recent years, in which the constraints on protein structure are derived from bioinformatics analysis of the evolutionary history of proteins, homology to solved structures18,19 and pairwise evolutionary correlations20–24.
+s05	This bioinformatics approach has benefited greatly from the steady growth of experimental protein structures deposited in the Protein Data Bank (PDB)5, the explosion of genomic sequencing and the rapid development of deep learning techniques to interpret these correlations.
+s06	Despite these advances, contemporary physical and evolutionary-history-based approaches produce predictions that are far short of experimental accuracy in the majority of cases in which a close homologue has not been solved experimentally and this has limited their utility for many biological applications.
+
+## alphafold/p003
+s01	In this study, we develop the first, to our knowledge, computational approach capable of predicting protein structures to near experimental accuracy in a majority of cases.
+s02	The neural network AlphaFold that we developed was entered into the CASP14 assessment (May–July 2020; entered under the team name ‘AlphaFold2’ and a completely different model from our CASP13 AlphaFold system10).
+s03	The CASP assessment is carried out biennially using recently solved structures that have not been deposited in the PDB or publicly disclosed so that it is a blind test for the participating methods, and has long served as the gold-standard assessment for the accuracy of structure prediction25,26.
+
+## alphafold/p004
+s01	In CASP14, AlphaFold structures were vastly more accurate than competing methods.
+s02	AlphaFold structures had a median backbone accuracy of 0.96 Å r.m.s.d.95 (Cα root-mean-square deviation at 95% residue coverage) (95% confidence interval = 0.85–1.16 Å) whereas the next best performing method had a median backbone accuracy of 2.8 Å r.m.s.d.95 (95% confidence interval = 2.7–4.0 Å) (measured on CASP domains; see Fig. 1a for backbone accuracy and Supplementary Fig. 14 for all-atom accuracy).
+s03	As a comparison point for this accuracy, the width of a carbon atom is approximately 1.4 Å.
+s04	In addition to very accurate domain structures (Fig. 1b), AlphaFold is able to produce highly accurate side chains (Fig. 1c) when the backbone is highly accurate and considerably improves over template-based methods even when strong templates are available.
+s05	The all-atom accuracy of AlphaFold was 1.5 Å r.m.s.d.95 (95% confidence interval = 1.2–1.6 Å) compared with the 3.5 Å r.m.s.d.95 (95% confidence interval = 3.1–4.2 Å) of the best alternative method.
+s06	Our methods are scalable to very long proteins with accurate domains and domain-packing (see Fig. 1d for the prediction of a 2,180-residue protein with no structural homologues).
+s07	Finally, the model is able to provide precise, per-residue estimates of its reliability that should enable the confident use of these predictions.
+
+## alphafold/p005
+s01	AlphaFold produces highly accurate structures.
+s02	a, The performance of AlphaFold on the CASP14 dataset (n = 87 protein domains) relative to the top-15 entries (out of 146 entries), group numbers correspond to the numbers assigned to entrants by CASP.
+s03	Data are median and the 95% confidence interval of the median, estimated from 10,000 bootstrap samples.
+s04	b, Our prediction of CASP14 target T1049 (PDB 6Y4F, blue) compared with the true (experimental) structure (green).
+s05	Four residues in the C terminus of the crystal structure are B-factor outliers and are not depicted.
+s06	c, CASP14 target T1056 (PDB 6YJ1).
+s07	An example of a well-predicted zinc-binding site (AlphaFold has accurate side chains even though it does not explicitly predict the zinc ion).
+s08	d, CASP target T1044 (PDB 6VR4)—a 2,180-residue single chain—was predicted with correct domain packing (the prediction was made after CASP using AlphaFold without intervention).
+s09	e, Model architecture.
+s10	Arrows show the information flow among the various components described in this paper.
+s11	Array shapes are shown in parentheses with s, number of sequences (Nseq in the main text); r, number of residues (Nres in the main text); c, number of channels.
+
+## alphafold/p006
+s01	We demonstrate in Fig. 2a that the high accuracy that AlphaFold demonstrated in CASP14 extends to a large sample of recently released PDB structures; in this dataset, all structures were deposited in the PDB after our training data cut-off and are analysed as full chains (see Methods, Supplementary Fig. 15 and Supplementary Table 6 for more details).
+s02	Furthermore, we observe high side-chain accuracy when the backbone prediction is accurate (Fig. 2b) and we show that our confidence measure, the predicted local-distance difference test (pLDDT), reliably predicts the Cα local-distance difference test (lDDT-Cα) accuracy of the corresponding prediction (Fig. 2c).
+s03	We also find that the global superposition metric template modelling score (TM-score)27 can be accurately estimated (Fig. 2d).
+s04	Overall, these analyses validate that the high accuracy and reliability of AlphaFold on CASP14 proteins also transfers to an uncurated collection of recent PDB submissions, as would be expected (see Supplementary Methods 1.15 and Supplementary Fig. 11 for confirmation that this high accuracy extends to new folds).
+
+## alphafold/p007
+s01	Accuracy of AlphaFold on recent PDB structures.
+s02	The analysed structures are newer than any structure in the training set.
+s03	Further filtering is applied to reduce redundancy (see Methods).
+s04	a, Histogram of backbone r.m.s.d. for full chains (Cα r.m.s.d. at 95% coverage).
+s05	Error bars are 95% confidence intervals (Poisson).
+s06	This dataset excludes proteins with a template (identified by hmmsearch) from the training set with more than 40% sequence identity covering more than 1% of the chain (n = 3,144 protein chains).
+s07	The overall median is 1.46 Å (95% confidence interval = 1.40–1.56 Å).
+s08	Note that this measure will be highly sensitive to domain packing and domain accuracy; a high r.m.s.d. is expected for some chains with uncertain packing or packing errors.
+s09	b, Correlation between backbone accuracy and side-chain accuracy.
+s10	Filtered to structures with any observed side chains and resolution better than 2.5 Å (n = 5,317 protein chains); side chains were further filtered to B-factor <30 Å2.
+s11	A rotamer is classified as correct if the predicted torsion angle is within 40°.
+s12	Each point aggregates a range of lDDT-Cα, with a bin size of 2 units above 70 lDDT-Cα and 5 units otherwise.
+s13	Points correspond to the mean accuracy; error bars are 95% confidence intervals (Student t-test) of the mean on a per-residue basis.
+s14	c, Confidence score compared to the true accuracy on chains.
+s15	Least-squares linear fit lDDT-Cα = 0.997 × pLDDT − 1.17 (Pearson’s r = 0.76). n = 10,795 protein chains.
+s16	The shaded region of the linear fit represents a 95% confidence interval estimated from 10,000 bootstrap samples.
+s17	In the companion paper39, additional quantification of the reliability of pLDDT as a confidence measure is provided.
+s18	d, Correlation between pTM and full chain TM-score.
+s19	Least-squares linear fit TM-score = 0.98 × pTM + 0.07 (Pearson’s r = 0.85). n = 10,795 protein chains.
+s20	The shaded region of the linear fit represents a 95% confidence interval estimated from 10,000 bootstrap samples.
+
+## alphafold/p008
+s01	AlphaFold greatly improves the accuracy of structure prediction by incorporating novel neural network architectures and training procedures based on the evolutionary, physical and geometric constraints of protein structures.
+s02	In particular, we demonstrate a new architecture to jointly embed multiple sequence alignments (MSAs) and pairwise features, a new output representation and associated loss that enable accurate end-to-end structure prediction, a new equivariant attention architecture, use of intermediate losses to achieve iterative refinement of predictions, masked MSA loss to jointly train with the structure, learning from unlabelled protein sequences using self-distillation and self-estimates of accuracy.
+
+## alphafold/p009
+s01	The AlphaFold network directly predicts the 3D coordinates of all heavy atoms for a given protein using the primary amino acid sequence and aligned sequences of homologues as inputs (Fig. 1e; see Methods for details of inputs including databases, MSA construction and use of templates).
+s02	A description of the most important ideas and components is provided below.
+s03	The full network architecture and training procedure are provided in the Supplementary Methods.
+
+## alphafold/p010
+s01	The network comprises two main stages.
+s02	First, the trunk of the network processes the inputs through repeated layers of a novel neural network block that we term Evoformer to produce an Nseq × Nres array (Nseq, number of sequences; Nres, number of residues) that represents a processed MSA and an Nres × Nres array that represents residue pairs.
+s03	The MSA representation is initialized with the raw MSA (although see Supplementary Methods 1.2.7 for details of handling very deep MSAs).
+s04	The Evoformer blocks contain a number of attention-based and non-attention-based components.
+s05	We show evidence in ‘Interpreting the neural network’ that a concrete structural hypothesis arises early within the Evoformer blocks and is continuously refined.
+s06	The key innovations in the Evoformer block are new mechanisms to exchange information within the MSA and pair representations that enable direct reasoning about the spatial and evolutionary relationships.
+
+## alphafold/p011
+s01	The trunk of the network is followed by the structure module that introduces an explicit 3D structure in the form of a rotation and translation for each residue of the protein (global rigid body frames).
+s02	These representations are initialized in a trivial state with all rotations set to the identity and all positions set to the origin, but rapidly develop and refine a highly accurate protein structure with precise atomic details.
+s03	Key innovations in this section of the network include breaking the chain structure to allow simultaneous local refinement of all parts of the structure, a novel equivariant transformer to allow the network to implicitly reason about the unrepresented side-chain atoms and a loss term that places substantial weight on the orientational correctness of the residues.
+s04	Both within the structure module and throughout the whole network, we reinforce the notion of iterative refinement by repeatedly applying the final loss to outputs and then feeding the outputs recursively into the same modules.
+s05	The iterative refinement using the whole network (which we term ‘recycling’ and is related to approaches in computer vision28,29) contributes markedly to accuracy with minor extra training time (see Supplementary Methods 1.8 for details).
+
+## alphafold/p012
+s01	The key principle of the building block of the network—named Evoformer (Figs. 1e, 3a)—is to view the prediction of protein structures as a graph inference problem in 3D space in which the edges of the graph are defined by residues in proximity.
+s02	The elements of the pair representation encode information about the relation between the residues (Fig. 3b).
+s03	The columns of the MSA representation encode the individual residues of the input sequence while the rows represent the sequences in which those residues appear.
+s04	Within this framework, we define a number of update operations that are applied in each block in which the different update operations are applied in series.
+
+## alphafold/p013
+s01	Architectural details.
+s02	a, Evoformer block.
+s03	Arrows show the information flow.
+s04	The shape of the arrays is shown in parentheses.
+s05	b, The pair representation interpreted as directed edges in a graph.
+s06	c, Triangle multiplicative update and triangle self-attention.
+s07	The circles represent residues.
+s08	Entries in the pair representation are illustrated as directed edges and in each diagram, the edge being updated is ij.
+s09	d, Structure module including Invariant point attention (IPA) module.
+s10	The single representation is a copy of the first row of the MSA representation.
+s11	e, Residue gas: a representation of each residue as one free-floating rigid body for the backbone (blue triangles) and χ angles for the side chains (green circles).
+s12	The corresponding atomic structure is shown below.
+s13	f, Frame aligned point error (FAPE).
+s14	Green, predicted structure; grey, true structure; (Rk, tk), frames; xi, atom positions.
+
+## alphafold/p014
+s01	The MSA representation updates the pair representation through an element-wise outer product that is summed over the MSA sequence dimension.
+s02	In contrast to previous work30, this operation is applied within every block rather than once in the network, which enables the continuous communication from the evolving MSA representation to the pair representation.
+
+## alphafold/p015
+s01	Within the pair representation, there are two different update patterns.
+s02	Both are inspired by the necessity of consistency of the pair representation—for a pairwise description of amino acids to be representable as a single 3D structure, many constraints must be satisfied including the triangle inequality on distances.
+s03	On the basis of this intuition, we arrange the update operations on the pair representation in terms of triangles of edges involving three different nodes (Fig. 3c).
+s04	In particular, we add an extra logit bias to axial attention31 to include the ‘missing edge’ of the triangle and we define a non-attention update operation ‘triangle multiplicative update’ that uses two edges to update the missing third edge (see Supplementary Methods 1.6.5 for details).
+s05	The triangle multiplicative update was developed originally as a more symmetric and cheaper replacement for the attention, and networks that use only the attention or multiplicative update are both able to produce high-accuracy structures.
+s06	However, the combination of the two updates is more accurate.
+
+## alphafold/p016
+s01	We also use a variant of axial attention within the MSA representation.
+s02	During the per-sequence attention in the MSA, we project additional logits from the pair stack to bias the MSA attention.
+s03	This closes the loop by providing information flow from the pair representation back into the MSA representation, ensuring that the overall Evoformer block is able to fully mix information between the pair and MSA representations and prepare for structure generation within the structure module.
+
+## alphafold/p017
+s01	The structure module (Fig. 3d) operates on a concrete 3D backbone structure using the pair representation and the original sequence row (single representation) of the MSA representation from the trunk.
+s02	The 3D backbone structure is represented as Nres independent rotations and translations, each with respect to the global frame (residue gas) (Fig. 3e).
+s03	These rotations and translations—representing the geometry of the N-Cα-C atoms—prioritize the orientation of the protein backbone so that the location of the side chain of each residue is highly constrained within that frame.
+s04	Conversely, the peptide bond geometry is completely unconstrained and the network is observed to frequently violate the chain constraint during the application of the structure module as breaking this constraint enables the local refinement of all parts of the chain without solving complex loop closure problems.
+s05	Satisfaction of the peptide bond geometry is encouraged during fine-tuning by a violation loss term.
+s06	Exact enforcement of peptide bond geometry is only achieved in the post-prediction relaxation of the structure by gradient descent in the Amber32 force field.
+s07	Empirically, this final relaxation does not improve the accuracy of the model as measured by the global distance test (GDT)33 or lDDT-Cα34 but does remove distracting stereochemical violations without the loss of accuracy.
+
+## alphafold/p018
+s01	The residue gas representation is updated iteratively in two stages (Fig. 3d).
+s02	First, a geometry-aware attention operation that we term ‘invariant point attention’ (IPA) is used to update an Nres set of neural activations (single representation) without changing the 3D positions, then an equivariant update operation is performed on the residue gas using the updated activations.
+s03	The IPA augments each of the usual attention queries, keys and values with 3D points that are produced in the local frame of each residue such that the final value is invariant to global rotations and translations (see Methods ‘IPA’ for details).
+s04	The 3D queries and keys also impose a strong spatial/locality bias on the attention, which is well-suited to the iterative refinement of the protein structure.
+s05	After each attention operation and element-wise transition block, the module computes an update to the rotation and translation of each backbone frame.
+s06	The application of these updates within the local frame of each residue makes the overall attention and update block an equivariant operation on the residue gas.
+
+## alphafold/p019
+s01	Predictions of side-chain χ angles as well as the final, per-residue accuracy of the structure (pLDDT) are computed with small per-residue networks on the final activations at the end of the network.
+s02	The estimate of the TM-score (pTM) is obtained from a pairwise error prediction that is computed as a linear projection from the final pair representation.
+s03	The final loss (which we term the frame-aligned point error (FAPE) (Fig. 3f)) compares the predicted atom positions to the true positions under many different alignments.
+s04	For each alignment, defined by aligning the predicted frame (Rk, tk) to the corresponding true frame, we compute the distance of all predicted atom positions xi from the true atom positions.
+s05	The resulting Nframes × Natoms distances are penalized with a clamped L1 loss.
+s06	This creates a strong bias for atoms to be correct relative to the local frame of each residue and hence correct with respect to its side-chain interactions, as well as providing the main source of chirality for AlphaFold (Supplementary Methods 1.9.3 and Supplementary Fig. 9).
+
+## alphafold/p020
+s01	The AlphaFold architecture is able to train to high accuracy using only supervised learning on PDB data, but we are able to enhance accuracy (Fig. 4a) using an approach similar to noisy student self-distillation35.
+s02	In this procedure, we use a trained network to predict the structure of around 350,000 diverse sequences from Uniclust3036 and make a new dataset of predicted structures filtered to a high-confidence subset.
+s03	We then train the same architecture again from scratch using a mixture of PDB data and this new dataset of predicted structures as the training data, in which the various training data augmentations such as cropping and MSA subsampling make it challenging for the network to recapitulate the previously predicted structures.
+s04	This self-distillation procedure makes effective use of the unlabelled sequence data and considerably improves the accuracy of the resulting network.
+
+## alphafold/p021
+s01	Interpreting the neural network.
+s02	a, Ablation results on two target sets: the CASP14 set of domains (n = 87 protein domains) and the PDB test set of chains with template coverage of ≤30% at 30% identity (n = 2,261 protein chains).
+s03	Domains are scored with GDT and chains are scored with lDDT-Cα.
+s04	The ablations are reported as a difference compared with the average of the three baseline seeds.
+s05	Means (points) and 95% bootstrap percentile intervals (error bars) are computed using bootstrap estimates of 10,000 samples.
+s06	b, Domain GDT trajectory over 4 recycling iterations and 48 Evoformer blocks on CASP14 targets LmrP (T1024) and Orf8 (T1064) where D1 and D2 refer to the individual domains as defined by the CASP assessment.
+s07	Both T1024 domains obtain the correct structure early in the network, whereas the structure of T1064 changes multiple times and requires nearly the full depth of the network to reach the final structure.
+s08	Note, 48 Evoformer blocks comprise one recycling iteration.
+
+## alphafold/p022
+s01	Additionally, we randomly mask out or mutate individual residues within the MSA and have a Bidirectional Encoder Representations from Transformers (BERT)-style37 objective to predict the masked elements of the MSA sequences.
+s02	This objective encourages the network to learn to interpret phylogenetic and covariation relationships without hardcoding a particular correlation statistic into the features.
+s03	The BERT objective is trained jointly with the normal PDB structure loss on the same training examples and is not pre-trained, in contrast to recent independent work38.
+
+## alphafold/p023
+s01	To understand how AlphaFold predicts protein structure, we trained a separate structure module for each of the 48 Evoformer blocks in the network while keeping all parameters of the main network frozen (Supplementary Methods 1.14).
+s02	Including our recycling stages, this provides a trajectory of 192 intermediate structures—one per full Evoformer block—in which each intermediate represents the belief of the network of the most likely structure at that block.
+s03	The resulting trajectories are surprisingly smooth after the first few blocks, showing that AlphaFold makes constant incremental improvements to the structure until it can no longer improve (see Fig. 4b for a trajectory of accuracy).
+s04	These trajectories also illustrate the role of network depth.
+s05	For very challenging proteins such as ORF8 of SARS-CoV-2 (T1064), the network searches and rearranges secondary structure elements for many layers before settling on a good structure.
+s06	For other proteins such as LmrP (T1024), the network finds the final structure within the first few layers.
+s07	Structure trajectories of CASP14 targets T1024, T1044, T1064 and T1091 that demonstrate a clear iterative building process for a range of protein sizes and difficulties are shown in Supplementary Videos 1–4.
+s08	In Supplementary Methods 1.16 and Supplementary Figs. 12, 13, we interpret the attention maps produced by AlphaFold layers.
+
+## alphafold/p024
+s01	Figure 4a contains detailed ablations of the components of AlphaFold that demonstrate that a variety of different mechanisms contribute to AlphaFold accuracy.
+s02	Detailed descriptions of each ablation model, their training details, extended discussion of ablation results and the effect of MSA depth on each ablation are provided in Supplementary Methods 1.13 and Supplementary Fig. 10.
+
+## alphafold/p025
+s01	Although AlphaFold has a high accuracy across the vast majority of deposited PDB structures, we note that there are still factors that affect accuracy or limit the applicability of the model.
+s02	The model uses MSAs and the accuracy decreases substantially when the median alignment depth is less than around 30 sequences (see Fig. 5a for details).
+s03	We observe a threshold effect where improvements in MSA depth over around 100 sequences lead to small gains.
+s04	We hypothesize that the MSA information is needed to coarsely find the correct structure within the early stages of the network, but refinement of that prediction into a high-accuracy model does not depend crucially on the MSA information.
+s05	The other substantial limitation that we have observed is that AlphaFold is much weaker for proteins that have few intra-chain or homotypic contacts compared to the number of heterotypic contacts (further details are provided in a companion paper39).
+s06	This typically occurs for bridging domains within larger complexes in which the shape of the protein is created almost entirely by interactions with other chains in the complex.
+s07	Conversely, AlphaFold is often able to give high-accuracy predictions for homomers, even when the chains are substantially intertwined (Fig. 5b).
+s08	We expect that the ideas of AlphaFold are readily applicable to predicting full hetero-complexes in a future system and that this will remove the difficulty with protein chains that have a large number of hetero-contacts.
+
+## alphafold/p026
+s01	Effect of MSA depth and cross-chain contacts.
+s02	a, Backbone accuracy (lDDT-Cα) for the redundancy-reduced set of the PDB after our training data cut-off, restricting to proteins in which at most 25% of the long-range contacts are between different heteromer chains.
+s03	We further consider two groups of proteins based on template coverage at 30% sequence identity: covering more than 60% of the chain (n = 6,743 protein chains) and covering less than 30% of the chain (n = 1,596 protein chains).
+s04	MSA depth is computed by counting the number of non-gap residues for each position in the MSA (using the Neff weighting scheme; see Methods for details) and taking the median across residues.
+s05	The curves are obtained through Gaussian kernel average smoothing (window size is 0.2 units in log10(Neff)); the shaded area is the 95% confidence interval estimated using bootstrap of 10,000 samples.
+s06	b, An intertwined homotrimer (PDB 6SK0) is correctly predicted without input stoichiometry and only a weak template (blue is predicted and green is experimental).
+
+## alphafold/p027
+s01	The prediction of protein structures has had a long and varied development, which is extensively covered in a number of reviews14,40–43.
+s02	Despite the long history of applying neural networks to structure prediction14,42,43, they have only recently come to improve structure prediction10,11,44,45.
+s03	These approaches effectively leverage the rapid improvement in computer vision systems46 by treating the problem of protein structure prediction as converting an ‘image’ of evolutionary couplings22–24 to an ‘image’ of the protein distance matrix and then integrating the distance predictions into a heuristic system that produces the final 3D coordinate prediction.
+s04	A few recent studies have been developed to predict the 3D coordinates directly47–50, but the accuracy of these approaches does not match traditional, hand-crafted structure prediction pipelines51.
+s05	In parallel, the success of attention-based networks for language processing52 and, more recently, computer vision31,53 has inspired the exploration of attention-based methods for interpreting protein sequences54–56.
+
+## alphafold/p028
+s01	The methodology that we have taken in designing AlphaFold is a combination of the bioinformatics and physical approaches: we use a physical and geometric inductive bias to build components that learn from PDB data with minimal imposition of handcrafted features (for example, AlphaFold builds hydrogen bonds effectively without a hydrogen bond score function).
+s02	This results in a network that learns far more efficiently from the limited data in the PDB but is able to cope with the complexity and variety of structural data.
+
+## alphafold/p029
+s01	In particular, AlphaFold is able to handle missing the physical context and produce accurate models in challenging cases such as intertwined homomers or proteins that only fold in the presence of an unknown haem group.
+s02	The ability to handle underspecified structural conditions is essential to learning from PDB structures as the PDB represents the full range of conditions in which structures have been solved.
+s03	In general, AlphaFold is trained to produce the protein structure most likely to appear as part of a PDB structure.
+s04	For example, in cases in which a particular stochiometry, ligand or ion is predictable from the sequence alone, AlphaFold is likely to produce a structure that respects those constraints implicitly.
+
+## alphafold/p030
+s01	AlphaFold has already demonstrated its utility to the experimental community, both for molecular replacement57 and for interpreting cryogenic electron microscopy maps58.
+s02	Moreover, because AlphaFold outputs protein coordinates directly, AlphaFold produces predictions in graphics processing unit (GPU) minutes to GPU hours depending on the length of the protein sequence (for example, around one GPU minute per model for 384 residues; see Methods for details).
+s03	This opens up the exciting possibility of predicting structures at the proteome-scale and beyond—in a companion paper39, we demonstrate the application of AlphaFold to the entire human proteome39.
+
+## alphafold/p031
+s01	The explosion in available genomic sequencing techniques and data has revolutionized bioinformatics but the intrinsic challenge of experimental structure determination has prevented a similar expansion in our structural knowledge.
+s02	By developing an accurate protein structure prediction algorithm, coupled with existing large and well-curated structure and sequence databases assembled by the experimental community, we hope to accelerate the advancement of structural bioinformatics that can keep pace with the genomics revolution.
+s03	We hope that AlphaFold—and computational approaches that apply its techniques for other biophysical problems—will become essential tools of modern biology.
+
+## alphafold/p032
+s01	Extensive explanations of the components and their motivations are available in Supplementary Methods 1.1–1.10, in addition, pseudocode is available in Supplementary Information Algorithms 1–32, network diagrams in Supplementary Figs. 1–8, input features in Supplementary Table 1 and additional details are provided in Supplementary Tables 2, 3.
+s02	Training and inference details are provided in Supplementary Methods 1.11–1.12 and Supplementary Tables 4, 5.
+
+## alphafold/p033
+s01	The IPA module combines the pair representation, the single representation and the geometric representation to update the single representation (Supplementary Fig. 8).
+s02	Each of these representations contributes affinities to the shared attention weights and then uses these weights to map its values to the output.
+s03	The IPA operates in 3D space.
+s04	Each residue produces query points, key points and value points in its local frame.
+s05	These points are projected into the global frame using the backbone frame of the residue in which they interact with each other.
+s06	The resulting points are then projected back into the local frame.
+s07	The affinity computation in the 3D space uses squared distances and the coordinate transformations ensure the invariance of this module with respect to the global frame (see Supplementary Methods 1.8.2 ‘Invariant point attention (IPA)’ for the algorithm, proof of invariance and a description of the full multi-head version).
+s08	A related construction that uses classic geometric invariants to construct pairwise features in place of the learned 3D points has been applied to protein design59.
+
+## alphafold/p034
+s01	In addition to the IPA, standard dot product attention is computed on the abstract single representation and a special attention on the pair representation.
+s02	The pair representation augments both the logits and the values of the attention process, which is the primary way in which the pair representation controls the structure generation.
+
+## alphafold/p035
+s01	Inputs to the network are the primary sequence, sequences from evolutionarily related proteins in the form of a MSA created by standard tools including jackhmmer60 and HHBlits61, and 3D atom coordinates of a small number of homologous structures (templates) where available.
+s02	For both the MSA and templates, the search processes are tuned for high recall; spurious matches will probably appear in the raw MSA but this matches the training condition of the network.
+
+## alphafold/p036
+s01	One of the sequence databases used, Big Fantastic Database (BFD), was custom-made and released publicly (see ‘Data availability’) and was used by several CASP teams.
+s02	BFD is one of the largest publicly available collections of protein families.
+s03	It consists of 65,983,866 families represented as MSAs and hidden Markov models (HMMs) covering 2,204,359,010 protein sequences from reference databases, metagenomes and metatranscriptomes.
+
+## alphafold/p037
+s01	BFD was built in three steps.
+s02	First, 2,423,213,294 protein sequences were collected from UniProt (Swiss-Prot&TrEMBL, 2017-11)62, a soil reference protein catalogue and the marine eukaryotic reference catalogue7, and clustered to 30% sequence identity, while enforcing a 90% alignment coverage of the shorter sequences using MMseqs2/Linclust63.
+s03	This resulted in 345,159,030 clusters.
+s04	For computational efficiency, we removed all clusters with less than three members, resulting in 61,083,719 clusters.
+s05	Second, we added 166,510,624 representative protein sequences from Metaclust NR (2017-05; discarding all sequences shorter than 150 residues)63 by aligning them against the cluster representatives using MMseqs264.
+s06	Sequences that fulfilled the sequence identity and coverage criteria were assigned to the best scoring cluster.
+s07	The remaining 25,347,429 sequences that could not be assigned were clustered separately and added as new clusters, resulting in the final clustering.
+s08	Third, for each of the clusters, we computed an MSA using FAMSA65 and computed the HMMs following the Uniclust HH-suite database protocol36.
+
+## alphafold/p038
+s01	The following versions of public datasets were used in this study.
+s02	Our models were trained on a copy of the PDB5 downloaded on 28 August 2019.
+s03	For finding template structures at prediction time, we used a copy of the PDB downloaded on 14 May 2020, and the PDB7066 clustering database downloaded on 13 May 2020.
+s04	For MSA lookup at both training and prediction time, we used Uniref9067 v.2020_01, BFD, Uniclust3036 v.2018_08 and MGnify6 v.2018_12.
+s05	For sequence distillation, we used Uniclust3036 v.2018_08 to construct a distillation structure dataset.
+s06	Full details are provided in Supplementary Methods 1.2.
+
+## alphafold/p039
+s01	For MSA search on BFD + Uniclust30, and template search against PDB70, we used HHBlits61 and HHSearch66 from hh-suite v.3.0-beta.3 (version 14/07/2017).
+s02	For MSA search on Uniref90 and clustered MGnify, we used jackhmmer from HMMER368.
+s03	For constrained relaxation of structures, we used OpenMM v.7.3.169 with the Amber99sb force field32.
+s04	For neural network construction, running and other analyses, we used TensorFlow70, Sonnet71, NumPy72, Python73 and Colab74.
+
+## alphafold/p040
+s01	To quantify the effect of the different sequence data sources, we re-ran the CASP14 proteins using the same models but varying how the MSA was constructed.
+s02	Removing BFD reduced the mean accuracy by 0.4 GDT, removing Mgnify reduced the mean accuracy by 0.7 GDT, and removing both reduced the mean accuracy by 6.1 GDT.
+s03	In each case, we found that most targets had very small changes in accuracy but a few outliers had very large (20+ GDT) differences.
+s04	This is consistent with the results in Fig. 5a in which the depth of the MSA is relatively unimportant until it approaches a threshold value of around 30 sequences when the MSA size effects become quite large.
+s05	We observe mostly overlapping effects between inclusion of BFD and Mgnify, but having at least one of these metagenomics databases is very important for target classes that are poorly represented in UniRef, and having both was necessary to achieve full CASP accuracy.
+
+## alphafold/p041
+s01	To train, we use structures from the PDB with a maximum release date of 30 April 2018.
+s02	Chains are sampled in inverse proportion to cluster size of a 40% sequence identity clustering.
+s03	We then randomly crop them to 256 residues and assemble into batches of size 128.
+s04	We train the model on Tensor Processing Unit (TPU) v3 with a batch size of 1 per TPU core, hence the model uses 128 TPU v3 cores.
+s05	The model is trained until convergence (around 10 million samples) and further fine-tuned using longer crops of 384 residues, larger MSA stack and reduced learning rate (see Supplementary Methods 1.11 for the exact configuration).
+s06	The initial training stage takes approximately 1 week, and the fine-tuning stage takes approximately 4 additional days.
+
+## alphafold/p042
+s01	The network is supervised by the FAPE loss and a number of auxiliary losses.
+s02	First, the final pair representation is linearly projected to a binned distance distribution (distogram) prediction, scored with a cross-entropy loss.
+s03	Second, we use random masking on the input MSAs and require the network to reconstruct the masked regions from the output MSA representation using a BERT-like loss37.
+s04	Third, the output single representations of the structure module are used to predict binned per-residue lDDT-Cα values.
+s05	Finally, we use an auxiliary side-chain loss during training, and an auxiliary structure violation loss during fine-tuning.
+s06	Detailed descriptions and weighting are provided in the Supplementary Information.
+
+## alphafold/p043
+s01	An initial model trained with the above objectives was used to make structure predictions for a Uniclust dataset of 355,993 sequences with the full MSAs.
+s02	These predictions were then used to train a final model with identical hyperparameters, except for sampling examples 75% of the time from the Uniclust prediction set, with sub-sampled MSAs, and 25% of the time from the clustered PDB set.
+
+## alphafold/p044
+s01	We train five different models using different random seeds, some with templates and some without, to encourage diversity in the predictions (see Supplementary Table 5 and Supplementary Methods 1.12.1 for details).
+s02	We also fine-tuned these models after CASP14 to add a pTM prediction objective (Supplementary Methods 1.9.7) and use the obtained models for Fig. 2d.
+
+## alphafold/p045
+s01	We inference the five trained models and use the predicted confidence score to select the best model per target.
+
+## alphafold/p046
+s01	Using our CASP14 configuration for AlphaFold, the trunk of the network is run multiple times with different random choices for the MSA cluster centres (see Supplementary Methods 1.11.2 for details of the ensembling procedure).
+s02	The full time to make a structure prediction varies considerably depending on the length of the protein.
+s03	Representative timings for the neural network using a single model on V100 GPU are 4.8 min with 256 residues, 9.2 min with 384 residues and 18 h at 2,500 residues.
+s04	These timings are measured using our open-source code, and the open-source code is notably faster than the version we ran in CASP14 as we now use the XLA compiler75.
+
+## alphafold/p047
+s01	Since CASP14, we have found that the accuracy of the network without ensembling is very close or equal to the accuracy with ensembling and we turn off ensembling for most inference.
+s02	Without ensembling, the network is 8× faster and the representative timings for a single model are 0.6 min with 256 residues, 1.1 min with 384 residues and 2.1 h with 2,500 residues.
+
+## alphafold/p048
+s01	Inferencing large proteins can easily exceed the memory of a single GPU.
+s02	For a V100 with 16 GB of memory, we can predict the structure of proteins up to around 1,300 residues without ensembling and the 256- and 384-residue inference times are using the memory of a single GPU.
+s03	The memory usage is approximately quadratic in the number of residues, so a 2,500-residue protein involves using unified memory so that we can greatly exceed the memory of a single V100.
+s04	In our cloud setup, a single V100 is used for computation on a 2,500-residue protein but we requested four GPUs to have sufficient memory.
+
+## alphafold/p049
+s01	Searching genetic sequence databases to prepare inputs and final relaxation of the structures take additional central processing unit (CPU) time but do not require a GPU or TPU.
+
+## alphafold/p050
+s01	The predicted structure is compared to the true structure from the PDB in terms of lDDT metric34, as this metric reports the domain accuracy without requiring a domain segmentation of chain structures.
+s02	The distances are either computed between all heavy atoms (lDDT) or only the Cα atoms to measure the backbone accuracy (lDDT-Cα).
+s03	As lDDT-Cα only focuses on the Cα atoms, it does not include the penalty for structural violations and clashes.
+s04	Domain accuracies in CASP are reported as GDT33 and the TM-score27 is used as a full chain global superposition metric.
+
+## alphafold/p051
+s01	We also report accuracies using the r.m.s.d.95 (Cα r.m.s.d. at 95% coverage).
+s02	We perform five iterations of (1) a least-squares alignment of the predicted structure and the PDB structure on the currently chosen Cα atoms (using all Cα atoms in the first iteration); (2) selecting the 95% of Cα atoms with the lowest alignment error.
+s03	The r.m.s.d. of the atoms chosen for the final iterations is the r.m.s.d.95.
+s04	This metric is more robust to apparent errors that can originate from crystal structure artefacts, although in some cases the removed 5% of residues will contain genuine modelling errors.
+
+## alphafold/p052
+s01	For evaluation on recent PDB sequences (Figs. 2a–d, 4a, 5a), we used a copy of the PDB downloaded 15 February 2021.
+s02	Structures were filtered to those with a release date after 30 April 2018 (the date limit for inclusion in the training set for AlphaFold).
+s03	Chains were further filtered to remove sequences that consisted of a single amino acid as well as sequences with an ambiguous chemical component at any residue position.
+s04	Exact duplicates were removed, with the chain with the most resolved Cα atoms used as the representative sequence.
+s05	Subsequently, structures with less than 16 resolved residues, with unknown residues or solved by NMR methods were removed.
+s06	As the PDB contains many near-duplicate sequences, the chain with the highest resolution was selected from each cluster in the PDB 40% sequence clustering of the data.
+s07	Furthermore, we removed all sequences for which fewer than 80 amino acids had the alpha carbon resolved and removed chains with more than 1,400 residues.
+s08	The final dataset contained 10,795 protein sequences.
+
+## alphafold/p053
+s01	The procedure for filtering the recent PDB dataset based on prior template identity was as follows.
+s02	Hmmsearch was run with default parameters against a copy of the PDB SEQRES fasta downloaded 15 February 2021.
+s03	Template hits were accepted if the associated structure had a release date earlier than 30 April 2018.
+s04	Each residue position in a query sequence was assigned the maximum identity of any template hit covering that position.
+s05	Filtering then proceeded as described in the individual figure legends, based on a combination of maximum identity and sequence coverage.
+
+## alphafold/p054
+s01	The MSA depth analysis was based on computing the normalized number of effective sequences (Neff) for each position of a query sequence.
+s02	Per-residue Neff values were obtained by counting the number of non-gap residues in the MSA for this position and weighting the sequences using the Neff scheme76 with a threshold of 80% sequence identity measured on the region that is non-gap in either sequence.
+
+## alphafold/p055
+s01	Further information on research design is available in the Nature Research Reporting Summary linked to this paper.
+
+## alphafold/p056
+s01	Any methods, additional references, Nature Research reporting summaries, source data, extended data, supplementary information, acknowledgements, peer review information; details of author contributions and competing interests; and statements of data and code availability are available at 10.1038/s41586-021-03819-2.
+
+## alphafold/p057
+s01	Peer review information Nature thanks Mohammed AlQuraishi, Charlotte Deane and Yang Zhang for their contribution to the peer review of this work.
+
+## alphafold/p058
+s01	Publisher’s note Springer Nature remains neutral with regard to jurisdictional claims in published maps and institutional affiliations.
+
+## alphafold/p059
+s01	These authors contributed equally: John Jumper, Richard Evans, Alexander Pritzel, Tim Green, Michael Figurnov, Olaf Ronneberger, Kathryn Tunyasuvunakool, Russ Bates, Augustin Žídek, Anna Potapenko, Alex Bridgland, Clemens Meyer, Simon A. A. Kohl, Andrew J. Ballard, Andrew Cowie, Bernardino Romera-Paredes, Stanislav Nikolov, Rishub Jain, Demis Hassabis
+
+## alphafold/p060
+s01	The online version contains supplementary material available at 10.1038/s41586-021-03819-2.
+
+## alphafold/p061
+s01	We thank A. Rrustemi, A. Gu, A. Guseynov, B. Hechtman, C. Beattie, C. Jones, C. Donner, E. Parisotto, E. Elsen, F. Popovici, G. Necula, H. Maclean, J. Menick, J. Kirkpatrick, J. Molloy, J. Yim, J. Stanway, K. Simonyan, L. Sifre, L. Martens, M. Johnson, M. O’Neill, N. Antropova, R. Hadsell, S. Blackwell, S. Das, S. Hou, S. Gouws, S. Wheelwright, T. Hennigan, T. Ward, Z. Wu, Ž.
+s02	Avsec and the Research Platform Team for their contributions; M. Mirdita for his help with the datasets; M. Piovesan-Forster, A. Nelson and R. Kemp for their help managing the project; the JAX, TensorFlow and XLA teams for detailed support and enabling machine learning models of the complexity of AlphaFold; our colleagues at DeepMind, Google and Alphabet for their encouragement and support; and J. Moult and the CASP14 organizers, and the experimentalists whose structures enabled the assessment.
+s03	M.S. acknowledges support from the National Research Foundation of Korea grant (2019R1A6A1A10073437, 2020M3A9G7103933) and the Creative-Pioneering Researchers Program through Seoul National University.
+
+## alphafold/p062
+s01	J.J. and D.H. led the research.
+s02	J.J., R.E., A. Pritzel, M.F., O.R., R.B., A. Potapenko, S.A.A.K., B.R.-P., J.A., M.P., T. Berghammer and O.V. developed the neural network architecture and training.
+s03	T.G., A.Ž., K.T., R.B., A.B., R.E., A.J.B., A.C., S.N., R.J., D.R., M.Z. and S.B. developed the data, analytics and inference systems.
+s04	D.H., K.K., P.K., C.M. and E.C. managed the research.
+s05	T.G. led the technical platform.
+s06	P.K., A.W.S., K.K., O.V., D.S., S.P. and T. Back contributed technical advice and ideas.
+s07	M.S. created the BFD genomics database and provided technical assistance on HHBlits.
+s08	D.H., R.E., A.W.S. and K.K. conceived the AlphaFold project.
+s09	J.J., R.E. and A.W.S. conceived the end-to-end approach.
+s10	J.J., A. Pritzel, O.R., A. Potapenko, R.E., M.F., T.G., K.T., C.M. and D.H. wrote the paper.
+
+## alphafold/p063
+s01	All input data are freely available from public sources.
+
+## alphafold/p064
+s01	Structures from the PDB were used for training and as templates (https://www.wwpdb.org/ftp/pdb-ftp-sites; for the associated sequence data and 40% sequence clustering see also https://ftp.wwpdb.org/pub/pdb/derived_data/ and https://cdn.rcsb.org/resources/sequence/clusters/bc-40.out).
+s02	Training used a version of the PDB downloaded 28 August 2019, while the CASP14 template search used a version downloaded 14 May 2020.
+s03	The template search also used the PDB70 database, downloaded 13 May 2020 (https://wwwuser.gwdg.de/~compbiol/data/hhsuite/databases/hhsuite_dbs/).
+
+## alphafold/p065
+s01	We show experimental structures from the PDB with accession numbers 6Y4F77, 6YJ178, 6VR479, 6SK080, 6FES81, 6W6W82, 6T1Z83 and 7JTL84.
+
+## alphafold/p066
+s01	For MSA lookup at both the training and prediction time, we used UniRef90 v.2020_01 (https://ftp.ebi.ac.uk/pub/databases/uniprot/previous_releases/release-2020_01/uniref/), BFD (https://bfd.mmseqs.com), Uniclust30 v.2018_08 (https://wwwuser.gwdg.de/~compbiol/uniclust/2018_08/) and MGnify clusters v.2018_12 (https://ftp.ebi.ac.uk/pub/databases/metagenomics/peptide_database/2018_12/).
+s02	Uniclust30 v.2018_08 was also used as input for constructing a distillation structure dataset.
+
+## alphafold/p067
+s01	Source code for the AlphaFold model, trained weights and inference script are available under an open-source license at https://github.com/deepmind/alphafold.
+
+## alphafold/p068
+s01	Neural networks were developed with TensorFlow v.1 (https://github.com/tensorflow/tensorflow), Sonnet v.1 (https://github.com/deepmind/sonnet), JAX v.0.1.69 (https://github.com/google/jax/) and Haiku v.0.0.4 (https://github.com/deepmind/dm-haiku).
+s02	The XLA compiler is bundled with JAX and does not have a separate version number.
+
+## alphafold/p069
+s01	For MSA search on BFD+Uniclust30, and for template search against PDB70, we used HHBlits and HHSearch from hh-suite v.3.0-beta.3 release 14/07/2017 (https://github.com/soedinglab/hh-suite).
+s02	For MSA search on UniRef90 and clustered MGnify, we used jackhmmer from HMMER v.3.3 (http://eddylab.org/software/hmmer/).
+s03	For constrained relaxation of structures, we used OpenMM v.7.3.1 (https://github.com/openmm/openmm) with the Amber99sb force field.
+
+## alphafold/p070
+s01	Construction of BFD used MMseqs2 v.925AF (https://github.com/soedinglab/MMseqs2) and FAMSA v.1.2.5 (https://github.com/refresh-bio/FAMSA).
+
+## alphafold/p071
+s01	Data analysis used Python v.3.6 (https://www.python.org/), NumPy v.1.16.4 (https://github.com/numpy/numpy), SciPy v.1.2.1 (https://www.scipy.org/), seaborn v.0.11.1 (https://github.com/mwaskom/seaborn), Matplotlib v.3.3.4 (https://github.com/matplotlib/matplotlib), bokeh v.1.4.0 (https://github.com/bokeh/bokeh), pandas v.1.1.5 (https://github.com/pandas-dev/pandas), plotnine v.0.8.0 (https://github.com/has2k1/plotnine), statsmodels v.0.12.2 (https://github.com/statsmodels/statsmodels) and Colab (https://research.google.com/colaboratory).
+s02	TM-align v.20190822 (https://zhanglab.dcmb.med.umich.edu/TM-align/) was used for computing TM-scores.
+s03	Structure visualizations were created in Pymol v.2.3.0 (https://github.com/schrodinger/pymol-open-source).
+
+## alphafold/p072
+s01	J.J., R.E., A. Pritzel, T.G., M.F., O.R., R.B., A.B., S.A.A.K., D.R. and A.W.S. have filed non-provisional patent applications 16/701,070 and PCT/EP2020/084238, and provisional patent applications 63/107,362, 63/118,917, 63/118,918, 63/118,921 and 63/118,919, each in the name of DeepMind Technologies Limited, each pending, relating to machine learning for predicting protein structures.
+s02	The other authors declare no competing interests.

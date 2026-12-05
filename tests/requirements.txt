@@ -8,8 +8,13 @@
 pytest>=8
 pyyaml
 rdflib
-linkml-runtime
+# Pinned with linkml: linkml-runtime 1.12 changes the documentation merge test_model_uris checks.
+linkml-runtime==1.11.1
 # The full linkml package validates graph nodes and builds schema documentation.
 linkml==1.11.1
 jsonschema[format]>=4.18,<5
 ruamel.yaml
+# tools/locate_in_pdf.py reads a PDF's words and their positions.
+pdfplumber
+# The paper skill's checker reads source-data spreadsheets to confirm a traced value.
+openpyxl

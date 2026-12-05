@@ -1,0 +1,11 @@
+{
+ "pdf": "s41586-024-07501-1.pdf",
+ "pages": 35,
+ "sentences_located": 244,
+ "sentences": 252,
+ "spans": 510,
+ "spans_not_located": 11,
+ "paragraphs": 24,
+ "paragraphs_not_located": [],
+ "extractor": "pdfplumber 0.11.11; pdfminer.six 20260107"
+}

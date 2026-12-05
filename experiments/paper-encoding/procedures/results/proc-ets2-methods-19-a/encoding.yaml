@@ -1,0 +1,141 @@
+prefixes:
+  EDAM: http://edamontology.org/
+  SO: http://purl.obolibrary.org/obo/SO_
+  GENEPIO: http://purl.obolibrary.org/obo/GENEPIO_
+  NCIT: http://purl.obolibrary.org/obo/NCIT_
+  FBcv: http://purl.obolibrary.org/obo/FBcv_
+datasets:
+  - id: urn:draft:ds-u13369
+    name: 'human ribosomal DNA complete repeating unit (GenBank: U13369.1)'
+  - id: urn:draft:ds-hg38
+    name: human genome (hg38)
+files:
+  - id: urn:draft:file-gtf
+    name: GTF annotation file for GRCh38 (v.102)
+activities:
+  - id: urn:draft:act-rnaseq
+    name: RNA-seq analysis
+    technique: OBI:0001271                                  # transcription profiling by RNA sequencing assay
+    steps:
+      # 1. RNA isolated from macrophage lysates
+      - technique: OBI:0666666                              # RNA extraction
+        participants:
+          - {participation: HAS_INPUT, entity: OBI:1000036}                                   # cell lysate
+          - {participation: HAS_INPUT, entity_label: AllPrep DNA/RNA Micro Kit, role: OBI:0000086}   # reagent role
+          - {participation: HAS_OUTPUT, entity: OBI:0000880}                                  # RNA extract
+      # 2. sequencing libraries prepared from 10 ng RNA
+      - technique: OBI:0000711                              # library preparation
+        participants:
+          - {participation: HAS_INPUT, entity: CHEBI:33697,                                   # ribonucleic acid
+             has_quantitative_value: {has_numeric_value: 10, has_unit: UO:0000024}}           # nanogram
+          - {participation: HAS_INPUT, entity_label: SMARTer Stranded Total RNA-Seq Kit v2 Pico Input Mammalian,
+             role: OBI:0000086}                                                               # reagent role
+          - {participation: HAS_OUTPUT, entity_label: sequencing libraries}
+      # 3. sequenced on the NextSeq 2000, 50 bp paired-end reads
+      - technique: OBI:0600047                              # sequencing assay
+        participants:
+          - {participation: HAS_INPUT, entity_label: sequencing libraries}
+          - {participation: HAS_PARTICIPANT, entity: EFO:0010963}                             # Illumina NextSeq 2000
+          - {participation: HAS_OUTPUT, entity: SO:0000150}                                   # read
+        attributes:
+          - {has_attribute_type: GENEPIO:0000076,                                             # read length
+             has_quantitative_value: {has_numeric_value: 50, has_unit: UO:0000244}}           # base pair
+          - {has_attribute_type: NCIT:C175894, has_qualitative_value: FBcv:0003221}           # read layout: paired-end layout
+      # 4. sequenced on the NovaSeq 6000, 100 bp paired-end reads
+      - technique: OBI:0600047                              # sequencing assay
+        participants:
+          - {participation: HAS_INPUT, entity_label: sequencing libraries}
+          - {participation: HAS_PARTICIPANT, entity: OBI:0002630}                             # Illumina NovaSeq 6000
+          - {participation: HAS_OUTPUT, entity: SO:0000150}                                   # read
+        attributes:
+          - {has_attribute_type: GENEPIO:0000076,                                             # read length
+             has_quantitative_value: {has_numeric_value: 100, has_unit: UO:0000244}}          # base pair
+          - {has_attribute_type: NCIT:C175894, has_qualitative_value: FBcv:0003221}           # read layout: paired-end layout
+      # 5. preprocessed using MultiQC
+      - technique: EDAM:operation_3219                      # Read pre-processing
+        participants:
+          - {participation: HAS_PARTICIPANT, entity_label: MultiQC}
+      # 6. reads trimmed using Trim Galore (Phred score 24)
+      - technique: OBI:0002585                              # sequence trimming
+        participants:
+          - {participation: HAS_INPUT, entity: SO:0000150}                                    # read
+          - {participation: HAS_PARTICIPANT, entity_label: Trim Galore}
+        attributes:
+          - {has_attribute_type: GENEPIO:0000089,                                             # phred quality score
+             has_quantitative_value: {has_numeric_value: 24}}
+      # 7. filtered to remove reads <20 bp
+      - technique: EDAM:operation_3695                      # Data filtering
+        participants:
+          - {participation: HAS_INPUT, entity: SO:0000150}                                    # read
+        attributes:
+          - {has_attribute_type: GENEPIO:0100829,                                             # minimum posttrimming read length
+             has_quantitative_value: {has_numeric_value: 20, has_unit: UO:0000244}}           # base pair
+      # 8. ribosomal reads removed using BBSplit
+      - technique: EDAM:operation_3695                      # Data filtering
+        participants:
+          - {participation: HAS_INPUT, entity_label: Ribosomal reads}
+          - {participation: HAS_INPUT, entity: urn:draft:ds-u13369}
+          - {participation: HAS_PARTICIPANT, entity_label: BBSplit}
+      # 9. reads aligned to hg38 using HISAT2
+      - technique: OBI:0002567                              # sequence alignment
+        participants:
+          - {participation: HAS_INPUT, entity: SO:0000150}                                    # read
+          - {participation: HAS_INPUT, entity: urn:draft:ds-hg38, role: OBI:0002477}          # reference genome role
+          - {participation: HAS_PARTICIPANT, entity: urn:paper:ref-CR74}                      # HISAT2
+      # 10. converted to BAM files
+      - technique: EDAM:operation_0335                      # Data formatting
+        participants:
+          - {participation: HAS_OUTPUT, entity_label: BAM files}
+          - {participation: HAS_PARTICIPANT, entity: urn:paper:ref-CR75}                      # SAMtools
+      # 11. sorted
+      - technique: EDAM:operation_3802                      # Data sorting
+        participants:
+          - {participation: HAS_PARTICIPANT, entity: urn:paper:ref-CR75}                      # SAMtools
+      # 12. indexed
+      - technique: EDAM:operation_0227                      # Indexing
+        participants:
+          - {participation: HAS_PARTICIPANT, entity: urn:paper:ref-CR75}                      # SAMtools
+      # 13. gene read counts obtained with featureCounts
+      - technique: OBI:0002568                              # sequence data feature count tabulation
+        participants:
+          - {participation: HAS_INPUT, entity: urn:draft:file-gtf}
+          - {participation: HAS_PARTICIPANT, entity: urn:paper:ref-CR76}                      # featureCounts
+          - {participation: HAS_PARTICIPANT, entity_label: Rsubread}
+          - {participation: HAS_OUTPUT, entity: OBI:0002582}                                  # sequence library feature count data
+      # 14. differential expression analysis in R using limma, donor as covariate
+      - technique: OBI:0000650                              # differential expression analysis data transformation
+        participants:
+          - {participation: HAS_PARTICIPANT, entity: urn:paper:ref-CR77}                      # limma
+          - {participation: HAS_PARTICIPANT, entity_label: R}
+          - {participation: HAS_OUTPUT, entity: urn:paper:item-MOESM3}                        # Supplementary Tables 1 and 2
+        attributes:
+          - {setting: ADJUSTED_FOR, value_label: donor}
+      # 15. voom transformation
+      - technique_label: voom transformation
+scientific_accounts:
+  - id: urn:draft:account-rnaseq
+    account_kind: PROCEDURE
+    describes: [urn:draft:act-rnaseq]
+step_pointers:
+  - {target: urn:draft:act-rnaseq, locator: "1",
+     exact_text: "RNA was isolated from macrophage lysates (AllPrep DNA/RNA Micro Kit, Qiagen)"}
+  - {target: urn:draft:act-rnaseq, locator: "2",
+     exact_text: "sequencing libraries were prepared from 10 ng RNA using the SMARTer Stranded Total RNA-Seq Kit v2 Pico Input Mammalian (Takara)"}
+  - {target: urn:draft:act-rnaseq, locator: "3",
+     exact_text: "Libraries were sequenced on either the NextSeq 2000 (50 bp paired-end reads: CRISPR, roxadustat and PD-0325901 experiments)"}
+  - {target: urn:draft:act-rnaseq, locator: "4",
+     exact_text: "NovaSeq 6000 (100 bp paired-end reads: overexpression experiments) system"}
+  - {target: urn:draft:act-rnaseq, locator: "5", exact_text: "preprocessed using MultiQC"}
+  - {target: urn:draft:act-rnaseq, locator: "6", exact_text: "Reads were trimmed using Trim Galore (Phred score 24)"}
+  - {target: urn:draft:act-rnaseq, locator: "7", exact_text: "filtered to remove reads <20 bp"}
+  - {target: urn:draft:act-rnaseq, locator: "8",
+     exact_text: "Ribosomal reads (mapping to human ribosomal DNA complete repeating unit; GenBank: U13369 .1) were removed using BBSplit"}
+  - {target: urn:draft:act-rnaseq, locator: "9", exact_text: "Reads were aligned to the human genome (hg38) using HISAT2"}
+  - {target: urn:draft:act-rnaseq, locator: "10", exact_text: "converted to BAM files"}
+  - {target: urn:draft:act-rnaseq, locator: "11", exact_text: "sorted"}
+  - {target: urn:draft:act-rnaseq, locator: "12", exact_text: "indexed using SAMtools"}
+  - {target: urn:draft:act-rnaseq, locator: "13",
+     exact_text: "Gene read counts were obtained using the featureCounts program76 from Rsubread using the GTF annotation file for GRCh38 (v.102)"}
+  - {target: urn:draft:act-rnaseq, locator: "14",
+     exact_text: "Differential expression analysis was performed in R using limma77 with voom transformation and including donor as a covariate"}
+  - {target: urn:draft:act-rnaseq, locator: "15", exact_text: "voom transformation"}

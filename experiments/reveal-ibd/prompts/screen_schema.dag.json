@@ -1,0 +1,365 @@
+{
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "decisions",
+  "selections"
+ ],
+ "properties": {
+  "decisions": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "lead_id",
+     "gene",
+     "decision",
+     "reason",
+     "output_ids"
+    ],
+    "properties": {
+     "lead_id": {
+      "type": "string"
+     },
+     "gene": {
+      "type": "string"
+     },
+     "decision": {
+      "type": "string",
+      "enum": [
+       "retain",
+       "drop"
+      ]
+     },
+     "reason": {
+      "type": "string"
+     },
+     "output_ids": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     }
+    }
+   }
+  },
+  "selections": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "id",
+     "parent_id",
+     "rank",
+     "gene",
+     "phenotype",
+     "title",
+     "hypothesis",
+     "biological_context",
+     "clues",
+     "novelty_assessment",
+     "causal_graph",
+     "critical_link",
+     "supporting_evidence",
+     "contrary_evidence",
+     "strongest_alternative",
+     "validation_questions"
+    ],
+    "properties": {
+     "id": {
+      "type": "string"
+     },
+     "parent_id": {
+      "type": "string"
+     },
+     "rank": {
+      "type": "integer",
+      "minimum": 1
+     },
+     "gene": {
+      "type": "string"
+     },
+     "phenotype": {
+      "type": "string"
+     },
+     "title": {
+      "type": "string",
+      "description": "Short, standalone, scientifically cautious sentence (ideally 8\u201316 words) summarizing the same gene\u2013mechanism\u2013phenotype hypothesis without presenting it as established."
+     },
+     "hypothesis": {
+      "type": "string"
+     },
+     "biological_context": {
+      "type": "string"
+     },
+     "clues": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "name",
+        "source",
+        "interpretation"
+       ],
+       "properties": {
+        "name": {
+         "type": "string"
+        },
+        "source": {
+         "type": "string"
+        },
+        "interpretation": {
+         "type": "string"
+        }
+       }
+      }
+     },
+     "novelty_assessment": {
+      "type": "string"
+     },
+     "supporting_evidence": {
+      "type": "array",
+      "items": {
+       "$ref": "#/$defs/evidence"
+      }
+     },
+     "contrary_evidence": {
+      "type": "array",
+      "items": {
+       "$ref": "#/$defs/evidence"
+      }
+     },
+     "strongest_alternative": {
+      "type": "string"
+     },
+     "validation_questions": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "causal_graph": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "variables",
+       "links",
+       "contexts"
+      ],
+      "properties": {
+       "variables": {
+        "type": "array",
+        "items": {
+         "$ref": "#/$defs/variable"
+        }
+       },
+       "links": {
+        "type": "array",
+        "items": {
+         "$ref": "#/$defs/link"
+        }
+       },
+       "contexts": {
+        "type": "array",
+        "items": {
+         "$ref": "#/$defs/context"
+        },
+        "description": "Where the mechanism as a whole is proposed to hold: at most one per kind. A link whose setting differs gives its own contexts."
+       }
+      }
+     },
+     "critical_link": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "link_id",
+       "why_untested"
+      ],
+      "properties": {
+       "link_id": {
+        "type": "string",
+        "description": "The one link whose test would most change the conclusion."
+       },
+       "why_untested": {
+        "type": "string"
+       }
+      }
+     }
+    }
+   }
+  }
+ },
+ "$defs": {
+  "evidence": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "pmid",
+    "title",
+    "finding",
+    "relevance",
+    "limitation"
+   ],
+   "properties": {
+    "pmid": {
+     "type": "string"
+    },
+    "title": {
+     "type": "string",
+     "description": "Exact verified PubMed publication title for this PMID."
+    },
+    "finding": {
+     "type": "string"
+    },
+    "relevance": {
+     "type": "string"
+    },
+    "limitation": {
+     "type": "string"
+    }
+   }
+  },
+  "variable": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "id",
+    "description",
+    "entity",
+    "aspect",
+    "effect_allele"
+   ],
+   "properties": {
+    "id": {
+     "type": "string",
+     "description": "Local id, e.g. v1."
+    },
+    "description": {
+     "type": "string",
+     "description": "One quantity that changes, in words: an entity and the aspect of it, in its setting. Two outputs are two variables."
+    },
+    "entity": {
+     "type": "string",
+     "description": "CURIE of the thing that changes when you know it (HGNC.SYMBOL:<gene>, dbSNP:rs<number> for a GENOTYPE variable, or a term you looked up); otherwise empty."
+    },
+    "aspect": {
+     "type": "string",
+     "enum": [
+      "ACTIVITY",
+      "ABUNDANCE",
+      "EXPRESSION",
+      "LOCALIZATION",
+      "STABILITY",
+      "STRUCTURE",
+      "RATE",
+      "PRESENCE",
+      "SEVERITY",
+      "GENOTYPE",
+      ""
+     ],
+     "description": "What about the entity changes; GENOTYPE for allele dosage at a risk variant; empty when none fits."
+    },
+    "effect_allele": {
+     "type": "string",
+     "description": "For a GENOTYPE variable, the allele whose copies it counts (the risk allele as reported), on the forward strand of GRCh38, as Ensembl lists it; otherwise empty."
+    }
+   }
+  },
+  "link": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "id",
+    "cause",
+    "effect",
+    "statement",
+    "causal_relation",
+    "effect_direction",
+    "link_type",
+    "contexts"
+   ],
+   "properties": {
+    "id": {
+     "type": "string",
+     "description": "Local id, e.g. l1."
+    },
+    "cause": {
+     "type": "string",
+     "description": "Variable id."
+    },
+    "effect": {
+     "type": "string",
+     "description": "Variable id: the one quantity this link changes. A cause that changes two things gets two links."
+    },
+    "statement": {
+     "type": "string",
+     "description": "One causal relationship, 15-30 words: the relationship alone, with no evidence or citations."
+    },
+    "causal_relation": {
+     "type": "string",
+     "enum": [
+      "CAUSES",
+      "CONTRIBUTES_TO",
+      "ENABLES",
+      "REGULATES"
+     ]
+    },
+    "effect_direction": {
+     "type": "string",
+     "enum": [
+      "INCREASES",
+      "DECREASES",
+      "CHANGES"
+     ]
+    },
+    "link_type": {
+     "type": "string",
+     "enum": [
+      "DIRECT",
+      "INDIRECT_KNOWN_INTERMEDIATES",
+      "INDIRECT_UNKNOWN_INTERMEDIATES",
+      "UNKNOWN"
+     ]
+    },
+    "contexts": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/context"
+     },
+     "description": "Where this link holds when that differs from the graph's contexts (another cell type or tissue); at most one per kind. Empty when the graph's contexts apply."
+    }
+   }
+  },
+  "context": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "kind",
+    "curie",
+    "label"
+   ],
+   "properties": {
+    "kind": {
+     "type": "string",
+     "enum": [
+      "organism",
+      "tissue",
+      "cell_type",
+      "trait"
+     ]
+    },
+    "curie": {
+     "type": "string",
+     "description": "NCBITaxon, UBERON, CL, or MONDO/EFO/KPN.TRAIT term, found with the Ontology Lookup Service."
+    },
+    "label": {
+     "type": "string",
+     "description": "The term's label as the ontology gives it."
+    }
+   }
+  }
+ }
+}

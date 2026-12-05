@@ -1,0 +1,183 @@
+{
+ "workspace": "proc-ets2-methods-35-a",
+ "items": [
+  {
+   "n": 1,
+   "kind": "participant",
+   "quote": "TPP macrophages",
+   "verdict": "label",
+   "where": "Activity name 'MEK inhibition in TPP macrophages'",
+   "note": "The words 'TPP macrophages' are only in the Activity name. Step 1 has no participant (no HAS_OUTPUT). The one cell term used, CL:0000235 macrophage in step 3, is credited to item 12 and drops 'TPP'."
+  },
+  {
+   "n": 2,
+   "kind": "action",
+   "quote": "generated",
+   "verdict": "typed",
+   "where": "step 1 has_part urn:method:monocyte-derived-macrophage-differentiation (stub 'Monocyte-derived macrophage differentiation')",
+   "note": "No technique on the step; what was done is carried only by the reference to the stub Activity. Its heading (macrophage differentiation) matches 'macrophages were generated'."
+  },
+  {
+   "n": 3,
+   "kind": "dependency",
+   "quote": "as described previously",
+   "verdict": "typed",
+   "where": "step 1 has_part urn:method:monocyte-derived-macrophage-differentiation (stub 'Monocyte-derived macrophage differentiation')",
+   "note": "The paragraph does not say where 'previously' is, and the heading does not mention TPP. It is the stub heading that names generating macrophages; another stub, 'Identifying a model of chronic inflammatory macrophages', could also be where TPP macrophages are described. Not decidable from the paragraph alone."
+  },
+  {
+   "n": 4,
+   "kind": "setting",
+   "quote": "On day 4 of culture",
+   "verdict": "wrong",
+   "where": "step 2 attributes[0] has_attribute_type EFO:0000724 (timepoint), 4 UO:0000033 (day)",
+   "note": "Number and unit are right, and the label 'timepoint' reads well, but the looked-up definition is 'time point at which a sample or observation is made or taken from a biomaterial'. Day 4 is when a compound was added, not a sampling time. The reference point ('of culture') is not recorded."
+  },
+  {
+   "n": 5,
+   "kind": "participant",
+   "quote": "PD-0325901",
+   "verdict": "typed",
+   "where": "step 2 participants[0] entity CHEBI:88249 (PD 0325901)",
+   "note": "Label matches the name. The definition specifies the R enantiomer, which the paragraph does not state."
+  },
+  {
+   "n": 6,
+   "kind": "amount",
+   "quote": "0.5 μM",
+   "verdict": "typed",
+   "where": "step 2 participants[0] has_quantitative_value 0.5 UO:0000064 (micromolar)",
+   "note": ""
+  },
+  {
+   "n": 7,
+   "kind": "source",
+   "quote": "Sigma-Aldrich",
+   "verdict": "missing",
+   "where": "",
+   "note": "No supplier anywhere in the encoding; a participant has no field for one."
+  },
+  {
+   "n": 8,
+   "kind": "role",
+   "quote": "vehicle",
+   "verdict": "typed",
+   "where": "step 2 participants[1] role OBI:0000214 (negative reference substance role)",
+   "note": "Definition: a reference substance whose response establishes a 'no effect' response. That is the function of a vehicle arm; there is no term used for 'vehicle' as a carrier."
+  },
+  {
+   "n": 9,
+   "kind": "participant",
+   "quote": "DMSO",
+   "verdict": "typed",
+   "where": "step 2 participants[1] entity CHEBI:28262 (dimethyl sulfoxide)",
+   "note": ""
+  },
+  {
+   "n": 10,
+   "kind": "action",
+   "quote": "added",
+   "verdict": "typed",
+   "where": "step 2 technique OBI:0000274 (adding a material entity into a target)",
+   "note": "The target (the culture) is not a participant; the paragraph does not name it either."
+  },
+  {
+   "n": 11,
+   "kind": "other",
+   "quote": "PD-0325901 (0.5 μM, Sigma-Aldrich) or vehicle (DMSO)",
+   "verdict": "missing",
+   "where": "",
+   "note": "Both substances are HAS_INPUT of one addition step, which reads as both being added. That they are alternatives is only hinted by the two roles; nothing states 'or'."
+  },
+  {
+   "n": 12,
+   "kind": "participant",
+   "quote": "Cells",
+   "verdict": "typed",
+   "where": "step 3 participants[0] entity CL:0000235 (macrophage)",
+   "note": "The text says 'Cells'; the encoder resolved them to the macrophages of sentence 1. Generic macrophage term, true of the cells but without 'TPP'."
+  },
+  {
+   "n": 13,
+   "kind": "action",
+   "quote": "collected",
+   "verdict": "typed",
+   "where": "step 3 technique OBI:0000659 (specimen collection process)",
+   "note": "Definition (obtaining a material entity as input for measurements) fits cells collected for sequencing."
+  },
+  {
+   "n": 14,
+   "kind": "setting",
+   "quote": "on day 6",
+   "verdict": "typed",
+   "where": "step 3 attributes[0] has_attribute_type EFO:0000724 (timepoint), 6 UO:0000033 (day)",
+   "note": "Definition (time at which a sample is taken, from some reference point) fits here. The reference point, day of culture, is not recorded."
+  },
+  {
+   "n": 15,
+   "kind": "participant",
+   "quote": "RNA",
+   "verdict": "missing",
+   "where": "",
+   "note": "Step 4 is only a has_part reference; no participant for RNA in any step."
+  },
+  {
+   "n": 16,
+   "kind": "action",
+   "quote": "extracted",
+   "verdict": "missing",
+   "where": "",
+   "note": "No technique for extraction. Step 4 only runs the stub 'RNA-seq analysis', whose heading does not name extraction."
+  },
+  {
+   "n": 17,
+   "kind": "action",
+   "quote": "sequenced",
+   "verdict": "typed",
+   "where": "step 4 has_part urn:method:rna-seq-analysis (stub 'RNA-seq analysis')",
+   "note": "No technique term on the step; sequencing is carried only by the reference to the stub Activity, whose heading means RNA sequencing."
+  },
+  {
+   "n": 18,
+   "kind": "dependency",
+   "quote": "extracted and sequenced as described",
+   "verdict": "typed",
+   "where": "step 4 has_part urn:method:rna-seq-analysis (stub 'RNA-seq analysis')",
+   "note": "One reference covers the single 'as described' for both verbs. The heading names only RNA-seq, so that extraction is described there is not confirmable from the paragraph."
+  },
+  {
+   "n": 19,
+   "kind": "dependency",
+   "quote": "sequenced as described",
+   "verdict": "typed",
+   "where": "step 4 has_part urn:method:rna-seq-analysis (stub 'RNA-seq analysis')",
+   "note": ""
+  },
+  {
+   "n": 20,
+   "kind": "dependency",
+   "quote": "Cells were collected on day 6 and RNA was extracted and sequenced",
+   "verdict": "typed",
+   "where": "steps list order: step 3 (collection) before step 4 (RNA-seq analysis)",
+   "note": "Order is recorded by list position. That the RNA came from the collected cells is not: step 3 has no output and step 4 no input."
+  }
+ ],
+ "commission": [
+  {
+   "where": "step 2 participants[0] role OBI:0000847 (test substance role)",
+   "what": "The paragraph states no role for PD-0325901; 'the independent variable for an investigation' is inferred from 'or vehicle'.",
+   "severity": "minor"
+  },
+  {
+   "where": "activity name 'MEK inhibition in TPP macrophages'",
+   "what": "The paragraph never says 'MEK inhibition'; the words come from the section heading, and say what the compound does.",
+   "severity": "minor"
+  }
+ ],
+ "does_not_fit": [
+  "The supplier of a reagent (Sigma-Aldrich): a participant has no source field.",
+  "Alternative arms: that two participants of a step are alternatives ('or') rather than added together.",
+  "The reference point of a timepoint ('day 4 of culture'): a number and a unit, but not what the days are counted from."
+ ],
+ "summary": "The compound, its concentration, the vehicle, the addition, the collection and both 'as described' references are typed with terms whose definitions fit. The supplier, RNA, the extraction and the either-or of the two arms are absent, and 'TPP' survives only in the Activity name. EFO timepoint on the addition step is judged wrong because its definition is a sampling time."
+}

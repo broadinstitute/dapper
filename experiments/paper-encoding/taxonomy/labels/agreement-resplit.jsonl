@@ -1,0 +1,15 @@
+{"sid": "opensafely/p032/s01", "fn": ["METHOD"], "strength": "-", "rel": "NONE", "to": [], "xpar": "NONE", "note": ""}
+{"sid": "opensafely/p032/s02", "fn": ["METHOD"], "strength": "-", "rel": "ELABORATES", "to": [1], "xpar": "NONE", "note": ""}
+{"sid": "opensafely/p032/s03", "fn": ["METHOD"], "strength": "-", "rel": "NEXT", "to": [2], "xpar": "NONE", "note": "xpar: repeats the study dates of p028 but adds the follow-up rule, so NONE rather than RESTATES"}
+{"sid": "opensafely/p032/s04", "fn": ["METHOD"], "strength": "-", "rel": "EVIDENCE_FOR", "to": [3], "xpar": "NONE", "note": "rel torn with ELABORATES: gives the reason for the 6 May end date stated in s03"}
+{"pid": "opensafely/p032", "gist": "specifies who was included in the cohort and how long they were followed"}
+{"sid": "opensafely/p040/s01", "fn": ["METHOD"], "strength": "-", "rel": "NONE", "to": [], "xpar": "USES", "note": ""}
+{"sid": "opensafely/p040/s02", "fn": ["BACKGROUND"], "strength": "A", "rel": "ELABORATES", "to": [1], "xpar": "NONE", "note": "torn with METHOD: describes how the existing record system works, not what the authors did"}
+{"sid": "opensafely/p040/s03", "fn": ["BACKGROUND"], "strength": "A", "rel": "ELABORATES", "to": [2], "xpar": "NONE", "note": ""}
+{"sid": "opensafely/p040/s04", "fn": ["BACKGROUND"], "strength": "A", "rel": "ELABORATES", "to": [1], "xpar": "NONE", "note": "rel torn with NEXT to s02 (second item about the system's coding)"}
+{"sid": "opensafely/p040/s05", "fn": ["METHOD"], "strength": "-", "rel": "ELABORATES", "to": [1], "xpar": "NONE", "note": ""}
+{"sid": "opensafely/p040/s06", "fn": ["METHOD"], "strength": "-", "rel": "ELABORATES", "to": [5], "xpar": "NONE", "note": ""}
+{"sid": "opensafely/p040/s07", "fn": ["METHOD"], "strength": "-", "rel": "NEXT", "to": [6], "xpar": "NONE", "note": "rel torn with ELABORATES: further processing of the lists named in s06"}
+{"sid": "opensafely/p040/s08", "fn": ["METHOD"], "strength": "-", "rel": "NEXT", "to": [7], "xpar": "NONE", "note": ""}
+{"sid": "opensafely/p040/s09", "fn": ["AVAILABILITY"], "strength": "-", "rel": "ELABORATES", "to": [5], "xpar": "NONE", "note": "torn with NAVIGATION: points to fuller detail, but at an external site where the lists are deposited"}
+{"pid": "opensafely/p040", "gist": "explains how covariates were extracted from coded records and how code lists were built"}

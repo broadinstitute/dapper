@@ -1,0 +1,198 @@
+{
+  "checklist_version": "4",
+  "paper": "PMC0000000",
+  "mechanical_errors": [],
+  "units": [
+    {
+      "unit": "main-05",
+      "kind": "main",
+      "status": "encoded",
+      "items": [
+        {
+          "n": 1,
+          "type": "assertion",
+          "text": "fine-mapping did not resolve the association",
+          "carried": "typed",
+          "by": "urn:draft:prop-m05-fine-mapping.statement"
+        },
+        {
+          "n": 2,
+          "type": "quantity",
+          "text": "over fourfold greater binding to the risk allele",
+          "carried": "text",
+          "by": "urn:draft:claim-m05-binding.statement",
+          "typed_place": "none",
+          "checked": "claims.yaml ClaimScore: score_kind, value, metric, interpretation; no bound or unit",
+          "cause": "schema"
+        },
+        {
+          "n": 3,
+          "type": "pointer",
+          "text": "(Fig. 1h)",
+          "carried": "missing",
+          "by": "",
+          "lost": "the figure panel that shows the result",
+          "typed_place": "none",
+          "checked": "claims.yaml Paragraph.citations targets Claim, Question or KnowledgeGap only; Claim.source_locator locates a value in was_derived_from artifacts",
+          "cause": "schema"
+        },
+        {
+          "n": 4,
+          "type": "link",
+          "text": "consistent with the ETS2 eQTL",
+          "carried": "missing",
+          "by": "",
+          "lost": "the stated agreement between two results",
+          "typed_place": "EvidenceItem.source_claims",
+          "cause": "encoder"
+        }
+      ],
+      "commission": [
+        {
+          "record": "urn:draft:prop-m05-effect",
+          "field": "contexts",
+          "type": "identifier",
+          "severity": "minor",
+          "unit_says": "inflammatory macrophages",
+          "record_says": "CL:0000235 (macrophage)",
+          "cause": "encoder",
+          "cause_detail": "CL:0000863 inflammatory macrophage exists"
+        }
+      ],
+      "criteria": {
+        "S1": 2,
+        "S2": 1,
+        "S3": 2,
+        "S4": 2,
+        "S5": 2,
+        "S6": 2,
+        "E1": 2,
+        "E2": 2,
+        "E3": 0,
+        "E4": 2,
+        "E5": 2,
+        "E6": 0,
+        "Q1": 2,
+        "Q2": 2,
+        "Q3": 1,
+        "Q4": "na",
+        "Q5": 0,
+        "A1": 2,
+        "A2": 2,
+        "A3": 2,
+        "A4": 2,
+        "R1": 1,
+        "R2": 2,
+        "R3": 1,
+        "R4": 1,
+        "R5": 2,
+        "R6": 0
+      },
+      "notes": {
+        "S2": "context carries the encoder's remark about where the locus name came from",
+        "E3": "'consistent with the ETS2 eQTL' is in no evidence item",
+        "Q3": "'over fourfold' is kept in words without saying fourfold of what measure",
+        "Q5": "no ClaimScore; every number is in statement text",
+        "R1": "one proposition holds both the enhancer focus and the SNP count",
+        "R3": "the cell type is typed one level too broad; no proposition names its gene or variant by identifier",
+        "R4": "cell type typed on five of ten propositions",
+        "R6": "the eQTL result from main-04 is restated, not referenced",
+        "E6": "all eight figure pointers are dropped; no Claim reaches its panel"
+      }
+    },
+    {
+      "unit": "methods-17",
+      "kind": "methods",
+      "status": "declined",
+      "items": [
+        {
+          "n": 1,
+          "type": "method",
+          "text": "extracellular ROS quantified with a kit after PMA prestimulation",
+          "carried": "missing",
+          "by": "",
+          "lost": "the whole procedure",
+          "typed_place": "ActivityStep (technique, participants) of the Activity a PROCEDURE account describes",
+          "cause": "encoder"
+        }
+      ],
+      "commission": [],
+      "criteria": {},
+      "decline": {
+        "account_warranted": "yes",
+        "account_how": "a PROCEDURE account describing the ROS assay Activity by its steps (prestimulation, quantification)",
+        "content_has_place": "yes",
+        "place": "the Activity's steps, quoted by STEP pointers on the Paragraph"
+      }
+    }
+  ],
+  "systematic": [
+    {
+      "key": "snippet-from-citing-paper",
+      "type": "misfiled",
+      "severity": "major",
+      "cause": "convention",
+      "what": "every snippet quotes this paper's sentence beside the cited paper's PMID",
+      "units": [
+        "main-01",
+        "main-05"
+      ],
+      "records": 17,
+      "unit_says": "…",
+      "record_says": "…"
+    }
+  ],
+  "paper_level": {
+    "criteria": {
+      "C1": 1,
+      "C2": 0,
+      "C3": 1,
+      "C4": "na",
+      "B1": 1,
+      "B2": 2,
+      "B3": 0,
+      "B4": 1
+    },
+    "notes": {
+      "C1": "two of three abstract findings are restated rather than shared",
+      "C2": "no evidence item uses a Claim from another unit",
+      "C3": "the variant and the cell type recur as text; one shared question",
+      "B1": "the central finding is split over two unlinked Claims",
+      "B3": "no experiment, number or figure can be reached from the central Claim",
+      "B4": "the proposed therapy is a Hypothesis; the stated limitation is only in closing_remarks"
+    },
+    "key_findings": [
+      {
+        "finding": "…",
+        "claims": [
+          "urn:draft:…"
+        ],
+        "self_contained": true,
+        "evidence_reachable": false,
+        "note": "…"
+      }
+    ],
+    "schema_gaps": [
+      {
+        "gap": "no pointer from a claim or a span of text to a figure panel",
+        "units": [
+          "main-05"
+        ],
+        "items": 8,
+        "checked": "…",
+        "worst_example": "…"
+      }
+    ],
+    "encoder_errors": [
+      {
+        "error": "stated support relations not recorded",
+        "units": [
+          "main-05"
+        ],
+        "items": 4,
+        "worst_example": "…"
+      }
+    ],
+    "convention_problems": []
+  }
+}

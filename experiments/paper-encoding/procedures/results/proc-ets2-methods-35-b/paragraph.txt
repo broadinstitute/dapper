@@ -1,0 +1,1 @@
+TPP macrophages were generated as described previously. On day 4 of culture, PD-0325901 (0.5 μM, Sigma-Aldrich) or vehicle (DMSO) was added. Cells were collected on day 6 and RNA was extracted and sequenced as described.

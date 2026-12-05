@@ -1,0 +1,165 @@
+# Encoding papers with the DAPPER skills
+
+DAPPER ships two agent skills for Claude Code:
+
+- **`paper-to-scientific-accounts`** turns one open-access paper into DAPPER records. Each paragraph, legend or
+  methods paragraph becomes a `ScientificAccount` with its Claims, numbers, evidence and references, gathered in
+  one `AccountCollection`. The records are then placed in the paper's PDF and, when asked, traced back to the
+  paper's source data.
+- **`review-paper-accounts`** scores an encoding against the paper. Use it to check an encoding before you rely
+  on it.
+
+The skills compress a paper to its claims worth building on and how they were reasoned over. They do not
+transcribe every sentence: plans and speculation are left out.
+
+## What you need
+
+- [Claude Code](https://docs.claude.com/en/docs/claude-code).
+- `git`.
+- [`uv`](https://docs.astral.sh/uv/). Every script declares its own Python dependencies, and `uv run` installs
+  them; you do not set up an environment.
+- Network access to Europe PMC (the full text), the EBI Ontology Lookup Service (term lookups), the publisher's
+  site (the PDF and supplementary files) and GitHub (the authors' code, read without signing in).
+- A browser, for the optional visual check of where the records sit in the PDF.
+
+## Install
+
+1. Clone DAPPER and check out the 0.3.0 release:
+
+   ```bash
+   git clone git@github.com:broadinstitute/dapper.git ~/src/dapper
+   cd ~/src/dapper
+   git checkout 0.3.0
+   ```
+
+2. Link both skills into your personal Claude Code skills folder. Link them rather than copy them: the
+   skills' scripts find the DAPPER checkout by following the link, and `git pull` then updates the skills too.
+
+   ```bash
+   mkdir -p ~/.claude/skills
+   ln -s ~/src/dapper/skills/paper-to-scientific-accounts ~/.claude/skills/paper-to-scientific-accounts
+   ln -s ~/src/dapper/skills/review-paper-accounts ~/.claude/skills/review-paper-accounts
+   ```
+
+3. Check that the scripts run (the first run downloads their dependencies):
+
+   ```bash
+   uv run ~/src/dapper/skills/paper-to-scientific-accounts/scripts/prepare_paper.py --help
+   uv run ~/src/dapper/skills/paper-to-scientific-accounts/scripts/check_paper.py --help
+   ```
+
+4. Start Claude Code in any folder and type `/`. Both skills should be listed as `/paper-to-scientific-accounts`
+   and `/review-paper-accounts`.
+
+### Or install with `npx skills`
+
+The [`skills`](https://github.com/vercel-labs/skills) command-line tool (Node.js 22.20 or later) installs skills
+from a GitHub repository. It copies the skill folders, so the copies cannot find the DAPPER checkout by
+themselves: you still clone DAPPER, and you tell the skills where it is with `DAPPER_HOME`.
+
+1. Clone DAPPER and check out 0.3.0, as in step 1 above.
+2. Set `DAPPER_HOME` in your shell profile (`~/.zshrc` or `~/.bashrc`), then open a new terminal:
+
+   ```bash
+   export DAPPER_HOME=~/src/dapper
+   ```
+
+3. Install both skills for Claude Code, at the same release as the clone:
+
+   ```bash
+   npx skills add broadinstitute/dapper@0.3.0 \
+     --skill paper-to-scientific-accounts --skill review-paper-accounts -g -a claude-code
+   ```
+
+   `-g` installs them for every project (under `~/.claude/skills/`); `-a claude-code` installs them for Claude
+   Code only. `@0.3.0` pins the release tag, the same one the clone is on.
+
+4. Check as in steps 3 and 4 above.
+
+Each skill carries its release in its front matter (`metadata.version`, for example `0.3.0`), the same as
+`schema/dapper.yaml` in the clone. The checker compares the two and stops with `this skill is version … but the
+DAPPER checkout … is …` when they differ, so an old skill is never run against a newer schema, or the other way
+round.
+
+## Choose a paper
+
+The paper must be in PubMed Central under a CC BY licence, because the encoding stores every paragraph
+verbatim. The first script refuses any other licence. You need the paper's PMCID (for example `PMC11168933`).
+
+By default the scope is the abstract, the main text, the main figure legends and the first six methods
+paragraphs. Ask for more or less when you start (all methods, extended-data legends, or a list of units).
+
+## Encode
+
+Keep each paper in its own workspace folder outside the DAPPER checkout, for example `~/dapper-papers/<PMCID>`.
+Start Claude Code there and ask:
+
+> Encode PMC11168933 with the paper-to-scientific-accounts skill, in this folder. Do sections 1 to 7. The
+> published PDF is at sources/<file>.pdf.
+
+The agent fetches the paper, writes the records unit by unit, and runs the checker until a whole-paper run reports
+no errors and no missing units. It then places every record in the PDF. If the publisher's site blocks
+downloads, save the PDF of the published article into the workspace's `sources/` folder first and say where it
+is, as above. It must be the version of record, not a preprint or author manuscript: the placement stops when
+fewer than 80% of the sentences match.
+
+An encoding of 15 to 25 paragraphs took our agents 30 to 65 minutes and 120,000 to 360,000 tokens.
+
+**Provenance (optional).** Section 8 traces the paper's numbers, figure panels and tables back to the released
+data and code. It takes about as long again. Ask for it separately, on a copy of the finished workspace:
+
+> Do section 8 of the paper-to-scientific-accounts skill on this workspace.
+
+**Review (optional).** In a fresh Claude Code session, so the reviewer has not seen the encoding being made:
+
+> Review the encoding in this folder with the review-paper-accounts skill. Review these units: abs-01,
+> main-01, main-04, …
+
+## What to send back
+
+When the checker's last line reads `… 0 error(s) …`, zip the workspace without `sources/`, which holds only
+downloads that can be fetched again:
+
+```bash
+cd ~/dapper-papers
+zip -r PMC11168933.zip PMC11168933 -x 'PMC11168933/sources/*'
+```
+
+The files that matter:
+
+| File | What it is |
+|---|---|
+| `output/minted.yaml` | the encoding as one DAPPER document, with ids minted |
+| `output/located.yaml` | the same, placed in the PDF (when section 7 ran) |
+| `output/shared.yaml`, `output/units/*.yaml` | what the agent wrote, before minting |
+| `output/report.txt` | what would not fit, and the decisions the agent made |
+| `output/metrics.json`, `output/check.json` | counts and the checker's result |
+| `paper/` | the units of the paper the encoding was made from |
+
+## Look at the result
+
+Open `~/src/dapper/portal/paper.html` in a browser, then open the paper's PDF and `output/located.yaml` in it.
+Each account is highlighted where it was read in the PDF.
+
+## Update
+
+```bash
+cd ~/src/dapper && git pull
+```
+
+With the link install, the links in `~/.claude/skills/` follow the checkout, so there is nothing else to do.
+With `npx skills`, move the clone and the skills to the same release: check out the new tag in the clone, then run
+the `npx skills add` command of step 3 again with that tag. `npx skills list -g` shows what is installed.
+
+## When something goes wrong
+
+| Message | What to do |
+|---|---|
+| `cannot find a DAPPER checkout: set DAPPER_HOME …` | the skill folder is a copy (`npx skills`, or copied by hand): set `DAPPER_HOME` to the clone, or link the skill as in step 2 |
+| `this skill is version … but the DAPPER checkout … is …` | the skill and the clone are different releases: bring them to the same one (Update, above) |
+| `refused: … does not carry a CC BY licence` | choose another paper |
+| `Under the threshold of 80%: this PDF is probably another rendition…` | the PDF is not the version of record, or the full text in PMC is the author manuscript; the encoding is still good, only the placement is skipped |
+| `uv: command not found` | install `uv` (above) |
+
+The agents read downloaded files as data. They never run a paper's scripts, notebooks or workflows, and they read
+code repositories without signing in.

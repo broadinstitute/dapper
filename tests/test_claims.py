@@ -20,7 +20,7 @@ def claim_schema():
 
 @pytest.fixture
 def claim_example():
-    return yaml.safe_load((REPO_ROOT / "schema/examples/example_pigean_claims.yaml").read_text())
+    return yaml.safe_load((REPO_ROOT / "examples/example_pigean_claims.yaml").read_text())
 
 
 def errors(schema, cls, node):
@@ -66,12 +66,22 @@ def test_partial_structured_proposition_is_rejected(claim_schema, claim_example,
     assert errors(claim_schema, "Proposition", proposition)
 
 
-@pytest.mark.parametrize("change", [{"component_claims": []}, {"context": ""},
-                                    {"proposition": "urn:unwanted"}, {"has_score": []}])
-def test_accounts_require_claims_and_context_but_are_not_claims(claim_schema, claim_example, change):
+@pytest.mark.parametrize("change", [{"context": ""}, {"proposition": "urn:unwanted"}, {"has_score": []}])
+def test_accounts_refuse_a_blank_context_and_are_not_claims(claim_schema, claim_example, change):
     account = claim_example["scientific_accounts"][0]
     account.update(change)
     assert errors(claim_schema, "ScientificAccount", account)
+
+
+def test_an_account_needs_claims_or_something_it_describes(claim_schema, claim_example):
+    """The schema lets an account hold no claims (a describing account has none); the content check
+    refuses one that neither argues nor describes."""
+    account = claim_example["scientific_accounts"][0]
+    account["component_claims"] = []
+    account.pop("conclusion_claims", None)
+    assert not errors(claim_schema, "ScientificAccount", account)
+    problems = [p for _, p in check_scientific_content(index_document(claim_example))]
+    assert any("needs component claims, or something it describes" in p for p in problems)
 
 
 def test_one_claim_and_no_conclusion_is_a_valid_account(claim_schema, claim_example):
@@ -142,7 +152,7 @@ def test_portal_loads_accounts_and_connects_claims():
     portal = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(portal)
     schema = portal.load_schema()
-    assert {"hypothesis", "component_claims", "context", "was_generated_by"} <= set(schema["ScientificAccount"]["attributes"])
+    assert {"framing", "component_claims", "context", "was_generated_by"} <= set(schema["ScientificAccount"]["attributes"])
     example = next(g for g in portal.GRAPH_DOCS if g["key"] == "pigean_claims")
     graph = portal.build_graph(example)
     assert example["start"] in {n["id"] for n in graph["nodes"]}
@@ -151,49 +161,62 @@ def test_portal_loads_accounts_and_connects_claims():
 
 @pytest.fixture
 def account_example():
-    return yaml.safe_load((REPO_ROOT / "schema/examples/example_scientific_account.yaml").read_text())
+    return yaml.safe_load((REPO_ROOT / "examples/example_scientific_account.yaml").read_text())
 
 
 @pytest.mark.parametrize("filename", ["example_scientific_account.yaml", "example_claim_provenance_trace.yaml"])
 def test_migrated_scientific_documents_validate(claim_schema, filename):
-    document = yaml.safe_load((REPO_ROOT / "schema/examples" / filename).read_text())
+    document = yaml.safe_load((REPO_ROOT / "examples" / filename).read_text())
     for cls, node in index_document(document).values():
         assert not errors(claim_schema, cls, node), (cls, errors(claim_schema, cls, node))
     assert check_scientific_content(index_document(document)) == []
 
 
 def test_retired_classes_are_replaced_and_models_do_not_assess(sv):
-    assert not {"Hypothesis", "CompositeClaim"} & set(sv.all_classes())
+    assert "CompositeClaim" not in sv.all_classes()
     assert "Claim" not in sv.class_ancestors("ScientificAccount")
+    assessment = {"confidence", "status", "has_score", "has_evidence"}
     model_slots = {s.name for s in sv.class_induced_slots("MechanisticModel")}
-    assert not {"confidence", "status", "has_score", "has_evidence"} & model_slots
+    assert not assessment & model_slots
+    # The 0.3.0 Hypothesis is a framing that points at a Proposition. It is not
+    # the retired 0.1 Hypothesis, which carried its own statement, assessment
+    # and causal chain.
+    assert "Framing" in sv.class_ancestors("Hypothesis")
+    hypothesis_slots = {s.name for s in sv.class_induced_slots("Hypothesis")}
+    assert not (assessment | {"statement", "has_causal_step", "explanatory_model"}) & hypothesis_slots
 
 
-@pytest.mark.parametrize("framing", ["question", "hypothesis"])
-def test_any_framing_role_is_sufficient(claim_schema, account_example, framing):
+@pytest.mark.parametrize("index", [0, 1])
+def test_any_single_framing_is_sufficient(claim_schema, account_example, index):
     account = account_example["scientific_accounts"][0]
-    values = {"question": account["question"], "hypothesis": account["hypothesis"]}
-    for key in values:
-        account.pop(key, None)
-    account[framing] = values[framing]
+    assert len(account["framing"]) == 2
+    account["framing"] = [account["framing"][index]]
+    assert not errors(claim_schema, "ScientificAccount", account)
+    assert check_scientific_content(index_document(account_example)) == []
+
+
+def test_framing_is_optional_but_never_blank(claim_schema, account_example):
+    """An account that sets out no question, gap or hypothesis has no framing; a blank entry is still an error."""
+    account = account_example["scientific_accounts"][0]
+    framing = account.pop("framing")
+    assert not errors(claim_schema, "ScientificAccount", account)
+    assert check_scientific_content(index_document(account_example)) == []
+    account["framing"] = []
+    assert not errors(claim_schema, "ScientificAccount", account)
+    account["framing"] = ["  "]
+    assert errors(claim_schema, "ScientificAccount", account)
+    account["framing"] = framing
     assert not errors(claim_schema, "ScientificAccount", account)
 
 
-def test_missing_and_blank_framing_is_rejected(claim_schema, account_example):
+def test_hypothesis_frames_the_assessed_proposition_without_changing_it(account_example, sv):
     account = account_example["scientific_accounts"][0]
-    account.pop("question")
-    account.pop("hypothesis")
-    assert errors(claim_schema, "ScientificAccount", account)
-    account["question"] = "  "
-    assert errors(claim_schema, "ScientificAccount", account)
-
-
-def test_hypothesis_role_reuses_the_assessed_proposition(account_example, sv):
-    account = account_example["scientific_accounts"][0]
-    target = account_example["claims"][1]["proposition"]
-    assert account["hypothesis"] == target
+    hypothesis = account_example["hypotheses"][0]
+    assert hypothesis["id"] in account["framing"]
+    assert hypothesis["proposition"] == account_example["claims"][1]["proposition"]
     before = deepcopy(account_example["propositions"])
-    account.pop("hypothesis")
+    account["framing"].remove(hypothesis["id"])
+    account_example.pop("hypotheses")
     assign_ids(account_example, sv)
     assert account_example["propositions"] == before
 
@@ -208,6 +231,7 @@ def test_source_claim_evidence_needs_an_explicit_interpretation(claim_schema, ac
 @pytest.mark.parametrize("mutation, expected", [
     ("conclusion", "subset"), ("duplicate", "distinct"),
     ("hypothesis", "must resolve to Proposition"),
+    ("framing", "must resolve to Framing"),
     ("target", "targets a different proposition"),
     ("cycle", "circular evidential support"),
     ("all_conclusions", "at least one claim"),
@@ -218,7 +242,8 @@ def test_cross_record_constraints(account_example, mutation, expected):
     evidence = account_example["evidence_items"][0]
     if mutation == "conclusion": account["conclusion_claims"] = ["urn:absent"]
     if mutation == "duplicate": account["component_claims"].append(result["id"])
-    if mutation == "hypothesis": account["hypothesis"] = result["id"]
+    if mutation == "hypothesis": account_example["hypotheses"][0]["proposition"] = result["id"]
+    if mutation == "framing": account["framing"] = [result["id"]]
     if mutation == "target": evidence["target_proposition"] = result["proposition"]
     if mutation == "cycle": evidence["source_claims"] = [conclusion["id"]]
     if mutation == "all_conclusions": account["conclusion_claims"] = account["component_claims"][:]
@@ -261,10 +286,11 @@ def test_renderer_keeps_each_pigean_score_separate(claim_example):
     assert all(s["references"][0] in {c["id"] for c in claim_example["claims"]} for s in scores)
 
 
-def test_knowledge_gap_is_a_question_and_works_as_account_framing(sv, claim_schema, account_example):
+def test_knowledge_gap_is_a_framing_sibling_of_question(sv, claim_schema, account_example):
     gap = account_example["knowledge_gaps"][0]
-    assert "Question" in sv.class_ancestors("KnowledgeGap")
-    assert account_example["scientific_accounts"][0]["question"] == gap["id"]
+    assert "Framing" in sv.class_ancestors("KnowledgeGap")
+    assert "Question" not in sv.class_ancestors("KnowledgeGap")
+    assert gap["id"] in account_example["scientific_accounts"][0]["framing"]
     assert not errors(claim_schema, "KnowledgeGap", gap)
     assert check_scientific_content(index_document(account_example)) == []
     without_inherited_text = {k: v for k, v in gap.items() if k != "text"}
@@ -274,15 +300,48 @@ def test_knowledge_gap_is_a_question_and_works_as_account_framing(sv, claim_sche
     assert errors(claim_schema, "KnowledgeGap", {**gap, "confidence": 0.9})
 
 
-def test_question_and_knowledge_gap_both_resolve_through_question_field(claim_schema, account_example):
+def test_question_and_knowledge_gap_both_work_as_framing(claim_schema, account_example):
     gap = account_example.pop("knowledge_gaps")[0]
     question = {k: v for k, v in gap.items() if k not in {"gap_description", "gap_kind"}}
     question["id"] = "urn:test:plain-question"
     account_example["questions"] = [question]
-    account_example["scientific_accounts"][0]["question"] = question["id"]
+    framing = account_example["scientific_accounts"][0]["framing"]
+    framing[framing.index(gap["id"])] = question["id"]
     account_example["paragraphs"][0]["citations"][0]["target_id"] = question["id"]
     assert not errors(claim_schema, "Question", question)
     assert check_scientific_content(index_document(account_example)) == []
     segments = render_account(account_example)
     assert any(s["role"] == "framing" and s["text"] == question["text"] for s in segments)
     assert not any(s["role"] == "knowledge_gap" for s in segments)
+
+
+# ---- a result reported without a point estimate (0.3.0-a1) -----------------------------------------------------
+@pytest.mark.parametrize("statistics", [{"p_value": 0.83}, {"sample_size": 18249, "sample_unit": "patients"},
+                                        {"statistical_test": "two-sided Wilcoxon signed-rank test", "p_value": 0.05,
+                                         "p_value_qualifier": "LESS_THAN", "sample_size": 7},
+                                        {"score_kind": "EFFECT_ESTIMATE", "metric": "hazard ratio", "interval_lower": 1.62,
+                                         "interval_upper": 1.88, "interval_type": "range of the hazard ratios of three groups"}])
+def test_a_score_may_report_statistics_without_a_value(claim_schema, statistics):
+    score = {"id": "urn:t:score", "interpretation": "Difference in phagocytosis between edited and unedited cells.", **statistics}
+    assert not errors(claim_schema, "ClaimScore", score), errors(claim_schema, "ClaimScore", score)
+
+
+def test_a_score_reports_something_and_a_value_keeps_its_kind_and_metric(claim_schema):
+    bare = {"id": "urn:t:score", "interpretation": "Difference in phagocytosis."}
+    assert errors(claim_schema, "ClaimScore", bare), "a score with no value needs a statistic"
+    assert errors(claim_schema, "ClaimScore", {**bare, "value": 1.2}), "a value needs score_kind and metric"
+    assert not errors(claim_schema, "ClaimScore", {**bare, "value": 1.2, "score_kind": "MEASUREMENT", "metric": "index"})
+
+
+def test_a_genetic_effect_estimate_still_needs_its_value(claim_schema):
+    estimate = {"id": "urn:t:ge", "score_kind": "EFFECT_ESTIMATE", "metric": "beta", "interpretation": "per allele",
+                "effect_scale": "BETA", "p_value": 1e-8}
+    assert errors(claim_schema, "GeneticEffectEstimate", estimate)
+
+
+def test_a_score_without_a_value_renders_as_its_statistics():
+    from scientific_claims import render_value
+    assert render_value({"p_value": 0.05, "p_value_qualifier": "LESS_THAN", "statistical_test": "Wilcoxon",
+                         "sample_size": 7, "sample_unit": "donors"}) == "P < 0.05, Wilcoxon; n = 7 donors"
+    assert render_value({"interval_lower": 1.62, "interval_upper": 1.88,
+                         "interval_type": "range of three groups' hazard ratios"}) == "range of three groups' hazard ratios 1.62 to 1.88"

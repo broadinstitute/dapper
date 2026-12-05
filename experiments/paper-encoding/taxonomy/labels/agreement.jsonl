@@ -1,0 +1,199 @@
+{"sid": "alphafold/p001/s01", "fn": ["BACKGROUND"], "strength": "A", "rel": "NONE", "to": [], "xpar": "NONE", "note": ""}
+{"sid": "alphafold/p001/s02", "fn": ["BACKGROUND", "GAP"], "strength": "A", "rel": "NEXT", "to": [1], "xpar": "NONE", "note": "torn GAP first: the 'small fraction' clause states the shortfall"}
+{"sid": "alphafold/p001/s03", "fn": ["GAP"], "strength": "-", "rel": "EVIDENCE_FOR", "to": [2], "xpar": "NONE", "note": ""}
+{"sid": "alphafold/p001/s04", "fn": ["GAP"], "strength": "-", "rel": "CONCLUDES", "to": [2, 3], "xpar": "NONE", "note": ""}
+{"sid": "alphafold/p001/s05", "fn": ["BACKGROUND", "GAP"], "strength": "A", "rel": "ELABORATES", "to": [4], "xpar": "NONE", "note": ""}
+{"sid": "alphafold/p001/s06", "fn": ["GAP"], "strength": "-", "rel": "ELABORATES", "to": [5], "xpar": "NONE", "note": ""}
+{"sid": "alphafold/p001/s07", "fn": ["RESULT"], "strength": "A", "rel": "RESPONDS_TO", "to": [6], "xpar": "RESTATES", "note": "torn METHOD: 'we provide a method' but the claim is that it works"}
+{"sid": "alphafold/p001/s08", "fn": ["METHOD", "RESULT", "COMPARISON"], "strength": "-", "rel": "ELABORATES", "to": [7], "xpar": "RESTATES", "note": "torn: main clause is the validation (METHOD), the point is the comparison"}
+{"sid": "alphafold/p001/s09", "fn": ["METHOD"], "strength": "-", "rel": "ELABORATES", "to": [7], "xpar": "RESTATES", "note": ""}
+{"pid": "alphafold/p001", "gist": "Sets out the accuracy gap, then announces AlphaFold and its CASP14 showing"}
+{"sid": "alphafold/p005/s01", "fn": ["INTERPRETATION"], "strength": "A", "rel": "NONE", "to": [], "xpar": "RESTATES", "note": "torn RESULT: it is the figure's finding, but the sentence carries no data"}
+{"sid": "alphafold/p005/s02", "fn": ["DISPLAY"], "strength": "-", "rel": "ELABORATES", "to": [1], "xpar": "NONE", "note": ""}
+{"sid": "alphafold/p005/s03", "fn": ["DISPLAY"], "strength": "-", "rel": "ELABORATES", "to": [2], "xpar": "NONE", "note": ""}
+{"sid": "alphafold/p005/s04", "fn": ["DISPLAY"], "strength": "-", "rel": "NEXT", "to": [2], "xpar": "NONE", "note": ""}
+{"sid": "alphafold/p005/s05", "fn": ["DISPLAY"], "strength": "-", "rel": "ELABORATES", "to": [4], "xpar": "NONE", "note": ""}
+{"sid": "alphafold/p005/s06", "fn": ["DISPLAY"], "strength": "-", "rel": "NEXT", "to": [4], "xpar": "NONE", "note": ""}
+{"sid": "alphafold/p005/s07", "fn": ["DISPLAY", "RESULT"], "strength": "-", "rel": "ELABORATES", "to": [6], "xpar": "NONE", "note": ""}
+{"sid": "alphafold/p005/s08", "fn": ["DISPLAY", "RESULT"], "strength": "-", "rel": "NEXT", "to": [6], "xpar": "NONE", "note": "torn RESULT first: predicate asserts correct domain packing"}
+{"sid": "alphafold/p005/s09", "fn": ["DISPLAY"], "strength": "-", "rel": "NEXT", "to": [8], "xpar": "NONE", "note": ""}
+{"sid": "alphafold/p005/s10", "fn": ["DISPLAY"], "strength": "-", "rel": "ELABORATES", "to": [9], "xpar": "NONE", "note": ""}
+{"sid": "alphafold/p005/s11", "fn": ["DISPLAY", "DEFINITION"], "strength": "-", "rel": "ELABORATES", "to": [9], "xpar": "NONE", "note": ""}
+{"pid": "alphafold/p005", "gist": "Figure legend: names the panels showing accuracy examples and the model architecture"}
+{"sid": "alphafold/p008/s01", "fn": ["INTERPRETATION", "METHOD"], "strength": "A", "rel": "NONE", "to": [], "xpar": "RESTATES", "note": "torn COMPARISON: improvement is over structure prediction generally, not a named method"}
+{"sid": "alphafold/p008/s02", "fn": ["METHOD"], "strength": "-", "rel": "ELABORATES", "to": [1], "xpar": "NONE", "note": ""}
+{"pid": "alphafold/p008", "gist": "Claims the accuracy gain and lists the paper's new architectural and training ingredients"}
+{"sid": "alphafold/p011/s01", "fn": ["METHOD"], "strength": "-", "rel": "NONE", "to": [], "xpar": "USES", "note": ""}
+{"sid": "alphafold/p011/s02", "fn": ["METHOD", "RESULT"], "strength": "-", "rel": "ELABORATES", "to": [1], "xpar": "NONE", "note": ""}
+{"sid": "alphafold/p011/s03", "fn": ["METHOD"], "strength": "-", "rel": "ELABORATES", "to": [1], "xpar": "NONE", "note": ""}
+{"sid": "alphafold/p011/s04", "fn": ["METHOD"], "strength": "-", "rel": "NEXT", "to": [3], "xpar": "NONE", "note": ""}
+{"sid": "alphafold/p011/s05", "fn": ["RESULT"], "strength": "A", "rel": "RESULT_OF", "to": [4], "xpar": "NONE", "note": ""}
+{"pid": "alphafold/p011", "gist": "Describes the structure module and recycling, ending with recycling's accuracy benefit"}
+{"sid": "alphafold/p022/s01", "fn": ["METHOD"], "strength": "-", "rel": "NONE", "to": [], "xpar": "NONE", "note": ""}
+{"sid": "alphafold/p022/s02", "fn": ["METHOD"], "strength": "-", "rel": "ELABORATES", "to": [1], "xpar": "NONE", "note": "torn INTERPRETATION: reads as the reason for the design choice, so METHOD"}
+{"sid": "alphafold/p022/s03", "fn": ["METHOD", "COMPARISON"], "strength": "-", "rel": "ELABORATES", "to": [1], "xpar": "NONE", "note": ""}
+{"pid": "alphafold/p022", "gist": "Describes the masked-MSA BERT objective, its purpose and how it differs from other work"}
+{"sid": "alphafold/p030/s01", "fn": ["BACKGROUND"], "strength": "A", "rel": "NONE", "to": [], "xpar": "NONE", "note": "torn OUTLOOK: an application already realised by others, so reported as known"}
+{"sid": "alphafold/p030/s02", "fn": ["RESULT"], "strength": "A", "rel": "NEXT", "to": [1], "xpar": "RESTATES", "note": ""}
+{"sid": "alphafold/p030/s03", "fn": ["OUTLOOK"], "strength": "P", "rel": "CONCLUDES", "to": [2], "xpar": "NONE", "note": ""}
+{"pid": "alphafold/p030", "gist": "Notes existing uses and prediction speed, then the proteome-scale prospect"}
+{"sid": "alphafold/p032/s01", "fn": ["NAVIGATION"], "strength": "-", "rel": "NONE", "to": [], "xpar": "NONE", "note": ""}
+{"sid": "alphafold/p032/s02", "fn": ["NAVIGATION"], "strength": "-", "rel": "NEXT", "to": [1], "xpar": "NONE", "note": ""}
+{"pid": "alphafold/p032", "gist": "Sends the reader to supplementary explanations, pseudocode and training details"}
+{"sid": "alphafold/p039/s01", "fn": ["METHOD"], "strength": "-", "rel": "NONE", "to": [], "xpar": "NONE", "note": ""}
+{"sid": "alphafold/p039/s02", "fn": ["METHOD"], "strength": "-", "rel": "NEXT", "to": [1], "xpar": "NONE", "note": ""}
+{"sid": "alphafold/p039/s03", "fn": ["METHOD"], "strength": "-", "rel": "NEXT", "to": [2], "xpar": "NONE", "note": ""}
+{"sid": "alphafold/p039/s04", "fn": ["METHOD"], "strength": "-", "rel": "NEXT", "to": [3], "xpar": "NONE", "note": ""}
+{"pid": "alphafold/p039", "gist": "Lists the software used for searches, relaxation and network implementation"}
+{"sid": "alphafold/p041/s01", "fn": ["METHOD"], "strength": "-", "rel": "NONE", "to": [], "xpar": "NONE", "note": ""}
+{"sid": "alphafold/p041/s02", "fn": ["METHOD"], "strength": "-", "rel": "NEXT", "to": [1], "xpar": "NONE", "note": ""}
+{"sid": "alphafold/p041/s03", "fn": ["METHOD"], "strength": "-", "rel": "NEXT", "to": [2], "xpar": "NONE", "note": ""}
+{"sid": "alphafold/p041/s04", "fn": ["METHOD"], "strength": "-", "rel": "NEXT", "to": [3], "xpar": "NONE", "note": ""}
+{"sid": "alphafold/p041/s05", "fn": ["METHOD"], "strength": "-", "rel": "NEXT", "to": [4], "xpar": "NONE", "note": ""}
+{"sid": "alphafold/p041/s06", "fn": ["METHOD"], "strength": "-", "rel": "ELABORATES", "to": [5], "xpar": "NONE", "note": "torn RESULT: a measured duration, but reads as a property of the procedure"}
+{"pid": "alphafold/p041", "gist": "Describes training data sampling, cropping, hardware, schedule and wall-clock time"}
+{"sid": "alphafold/p049/s01", "fn": ["METHOD"], "strength": "-", "rel": "NONE", "to": [], "xpar": "NONE", "note": ""}
+{"pid": "alphafold/p049", "gist": "Notes that input search and relaxation need CPU time but no accelerator"}
+{"sid": "alphafold/p056/s01", "fn": ["NAVIGATION", "AVAILABILITY"], "strength": "-", "rel": "NONE", "to": [], "xpar": "NONE", "note": "torn AVAILABILITY first: a boilerplate pointer that also covers data and code statements"}
+{"pid": "alphafold/p056", "gist": "Boilerplate pointer to where methods, supplementary items and statements are found"}
+{"sid": "ets2/p001/s01", "fn": ["BACKGROUND"], "strength": "A", "rel": "NONE", "to": [], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p001/s02", "fn": ["GAP", "BACKGROUND"], "strength": "-", "rel": "ELABORATES", "to": [1], "xpar": "NONE", "note": "torn BACKGROUND first; the need for mechanism is what it cannot do without"}
+{"sid": "ets2/p001/s03", "fn": ["AIM"], "strength": "-", "rel": "RESPONDS_TO", "to": [2], "xpar": "RESTATES", "note": ""}
+{"sid": "ets2/p001/s04", "fn": ["INTERPRETATION", "METHOD"], "strength": "A", "rel": "ELABORATES", "to": [3], "xpar": "RESTATES", "note": ""}
+{"sid": "ets2/p001/s05", "fn": ["RESULT", "COMPARISON"], "strength": "A", "rel": "EVIDENCE_FOR", "to": [4], "xpar": "RESTATES", "note": ""}
+{"sid": "ets2/p001/s06", "fn": ["RESULT"], "strength": "A", "rel": "NEXT", "to": [5], "xpar": "RESTATES", "note": ""}
+{"sid": "ets2/p001/s07", "fn": ["RESULT", "METHOD"], "strength": "A", "rel": "NEXT", "to": [6], "xpar": "RESTATES", "note": ""}
+{"sid": "ets2/p001/s08", "fn": ["INTERPRETATION"], "strength": "A", "rel": "CONCLUDES", "to": [4, 5, 6, 7], "xpar": "RESTATES", "note": ""}
+{"pid": "ets2/p001", "gist": "Motivates the need, then lists the ETS2 findings and the drug validation"}
+{"sid": "ets2/p004/s01", "fn": ["BACKGROUND"], "strength": "A", "rel": "NONE", "to": [], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p004/s02", "fn": ["BACKGROUND"], "strength": "A", "rel": "ELABORATES", "to": [1], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p004/s03", "fn": ["BACKGROUND", "GAP"], "strength": "A", "rel": "ELABORATES", "to": [2], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p004/s04", "fn": ["RESULT", "METHOD", "AIM"], "strength": "A", "rel": "RESPONDS_TO", "to": [3], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p004/s05", "fn": ["HYPOTHESIS"], "strength": "P", "rel": "CONCLUDES", "to": [4], "xpar": "NONE", "note": "torn NEXT: the reasoning leans on the shared molecular effect just confirmed"}
+{"sid": "ets2/p004/s06", "fn": ["RESULT", "METHOD"], "strength": "A", "rel": "RESPONDS_TO", "to": [5], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p004/s07", "fn": ["BACKGROUND"], "strength": "A", "rel": "ELABORATES", "to": [6], "xpar": "NONE", "note": ""}
+{"pid": "ets2/p004", "gist": "Introduces the pleiotropic locus, confirms shared genetics, finds a macrophage-specific enhancer"}
+{"sid": "ets2/p010/s01", "fn": ["DISPLAY"], "strength": "-", "rel": "NONE", "to": [], "xpar": "NONE", "note": "torn METHOD: the title names optimisation work, but it says what the figure shows"}
+{"sid": "ets2/p010/s02", "fn": ["DISPLAY"], "strength": "-", "rel": "ELABORATES", "to": [1], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p010/s03", "fn": ["METHOD"], "strength": "-", "rel": "ELABORATES", "to": [2], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p010/s04", "fn": ["METHOD"], "strength": "-", "rel": "NEXT", "to": [3], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p010/s05", "fn": ["METHOD"], "strength": "-", "rel": "NEXT", "to": [4], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p010/s06", "fn": ["DISPLAY"], "strength": "-", "rel": "NEXT", "to": [2], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p010/s07", "fn": ["METHOD"], "strength": "-", "rel": "ELABORATES", "to": [6], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p010/s08", "fn": ["METHOD"], "strength": "-", "rel": "NEXT", "to": [7], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p010/s09", "fn": ["DISPLAY"], "strength": "-", "rel": "NEXT", "to": [6], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p010/s10", "fn": ["DISPLAY"], "strength": "-", "rel": "NEXT", "to": [9], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p010/s11", "fn": ["DISPLAY"], "strength": "-", "rel": "NEXT", "to": [10], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p010/s12", "fn": ["METHOD"], "strength": "-", "rel": "NEXT", "to": [11], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p010/s13", "fn": ["METHOD"], "strength": "-", "rel": "NEXT", "to": [12], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p010/s14", "fn": ["DISPLAY"], "strength": "-", "rel": "NEXT", "to": [12], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p010/s15", "fn": ["DISPLAY"], "strength": "-", "rel": "ELABORATES", "to": [14], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p010/s16", "fn": ["DISPLAY"], "strength": "-", "rel": "ELABORATES", "to": [15], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p010/s17", "fn": ["METHOD", "DISPLAY"], "strength": "-", "rel": "ELABORATES", "to": [15], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p010/s18", "fn": ["METHOD"], "strength": "-", "rel": "ELABORATES", "to": [2], "xpar": "NONE", "note": "torn ADMIN: tool credit for the diagram"}
+{"sid": "ets2/p010/s19", "fn": ["AVAILABILITY"], "strength": "-", "rel": "NONE", "to": [], "xpar": "NONE", "note": "torn OTHER: a bare label rather than a sentence; read as the source-data pointer"}
+{"pid": "ets2/p010", "gist": "Legend for panels on MPRA optimisation and mRNA overexpression, mostly procedure"}
+{"sid": "ets2/p014/s01", "fn": ["INTERPRETATION"], "strength": "A", "rel": "NONE", "to": [], "xpar": "RESTATES", "note": "torn RESULT: the figure's finding, but stated generally with no data"}
+{"sid": "ets2/p014/s02", "fn": ["DISPLAY"], "strength": "-", "rel": "ELABORATES", "to": [1], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p014/s03", "fn": ["METHOD"], "strength": "-", "rel": "ELABORATES", "to": [2], "xpar": "NONE", "note": "torn ADMIN: tool credit for the diagram"}
+{"sid": "ets2/p014/s04", "fn": ["DISPLAY"], "strength": "-", "rel": "NEXT", "to": [2], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p014/s05", "fn": ["DISPLAY"], "strength": "-", "rel": "ELABORATES", "to": [4], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p014/s06", "fn": ["DISPLAY"], "strength": "-", "rel": "NEXT", "to": [4], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p014/s07", "fn": ["DISPLAY"], "strength": "-", "rel": "ELABORATES", "to": [6], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p014/s08", "fn": ["DISPLAY", "DEFINITION"], "strength": "-", "rel": "ELABORATES", "to": [6], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p014/s09", "fn": ["DISPLAY"], "strength": "-", "rel": "NEXT", "to": [6], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p014/s10", "fn": ["DISPLAY"], "strength": "-", "rel": "ELABORATES", "to": [9], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p014/s11", "fn": ["DISPLAY"], "strength": "-", "rel": "ELABORATES", "to": [9], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p014/s12", "fn": ["NAVIGATION"], "strength": "-", "rel": "ELABORATES", "to": [11], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p014/s13", "fn": ["DEFINITION"], "strength": "-", "rel": "ELABORATES", "to": [9], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p014/s14", "fn": ["DISPLAY"], "strength": "-", "rel": "NEXT", "to": [9], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p014/s15", "fn": ["DISPLAY"], "strength": "-", "rel": "ELABORATES", "to": [14], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p014/s16", "fn": ["DISPLAY"], "strength": "-", "rel": "NEXT", "to": [14], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p014/s17", "fn": ["DISPLAY"], "strength": "-", "rel": "ELABORATES", "to": [16], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p014/s18", "fn": ["DISPLAY"], "strength": "-", "rel": "ELABORATES", "to": [16], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p014/s19", "fn": ["DISPLAY"], "strength": "-", "rel": "NEXT", "to": [16], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p014/s20", "fn": ["DISPLAY"], "strength": "-", "rel": "ELABORATES", "to": [19], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p014/s21", "fn": ["DISPLAY"], "strength": "-", "rel": "ELABORATES", "to": [19], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p014/s22", "fn": ["DISPLAY"], "strength": "-", "rel": "ELABORATES", "to": [6, 9], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p014/s23", "fn": ["METHOD", "DISPLAY"], "strength": "-", "rel": "ELABORATES", "to": [4, 6, 9], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p014/s24", "fn": ["AVAILABILITY"], "strength": "-", "rel": "NONE", "to": [], "xpar": "NONE", "note": "torn OTHER: a bare label rather than a sentence"}
+{"pid": "ets2/p014", "gist": "Legend asserting ETS2 is essential, then describing each panel and its statistics"}
+{"sid": "ets2/p021/s01", "fn": ["DISPLAY"], "strength": "-", "rel": "NONE", "to": [], "xpar": "NONE", "note": ""}
+{"pid": "ets2/p021", "gist": "Table title: IBD risk genes downregulated after ETS2 disruption"}
+{"sid": "ets2/p035/s01", "fn": ["BACKGROUND"], "strength": "S", "rel": "NONE", "to": [], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p035/s02", "fn": ["RESULT", "BACKGROUND"], "strength": "A", "rel": "RESPONDS_TO", "to": [1], "xpar": "RESTATES", "note": "torn INTERPRETATION: brief restatement of this paper's MEK-inhibition finding"}
+{"sid": "ets2/p035/s03", "fn": ["LIMITATION", "BACKGROUND"], "strength": "P", "rel": "CONTRASTS", "to": [2], "xpar": "NONE", "note": "torn GAP: the caveat is about this work's proposed therapy, not about the field"}
+{"sid": "ets2/p035/s04", "fn": ["OUTLOOK"], "strength": "P", "rel": "RESPONDS_TO", "to": [3], "xpar": "NONE", "note": ""}
+{"pid": "ets2/p035", "gist": "Argues MEK inhibition hits several cytokines, concedes toxicity, proposes safer alternatives"}
+{"sid": "ets2/p036/s01", "fn": ["INTERPRETATION"], "strength": "A", "rel": "NONE", "to": [], "xpar": "RESTATES", "note": ""}
+{"sid": "ets2/p036/s02", "fn": ["INTERPRETATION"], "strength": "A", "rel": "NEXT", "to": [1], "xpar": "RESTATES", "note": ""}
+{"sid": "ets2/p036/s03", "fn": ["OUTLOOK", "INTERPRETATION"], "strength": "A", "rel": "CONCLUDES", "to": [1, 2], "xpar": "NONE", "note": "torn INTERPRETATION first: 'highlights the opportunity' is significance as much as prospect"}
+{"pid": "ets2/p036", "gist": "Closing summary of the pathway found and the opportunity it illustrates"}
+{"sid": "ets2/p051/s01", "fn": ["METHOD"], "strength": "-", "rel": "NONE", "to": [], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p051/s02", "fn": ["METHOD"], "strength": "-", "rel": "NEXT", "to": [1], "xpar": "NONE", "note": ""}
+{"pid": "ets2/p051", "gist": "How supernatants were collected and cytokines quantified"}
+{"sid": "ets2/p056/s01", "fn": ["METHOD"], "strength": "-", "rel": "NONE", "to": [], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p056/s02", "fn": ["METHOD"], "strength": "-", "rel": "ELABORATES", "to": [1], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p056/s03", "fn": ["AVAILABILITY"], "strength": "-", "rel": "ELABORATES", "to": [2], "xpar": "NONE", "note": "torn NAVIGATION: points to source data rather than a place in the text"}
+{"sid": "ets2/p056/s04", "fn": ["METHOD"], "strength": "-", "rel": "ELABORATES", "to": [2], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p056/s05", "fn": ["METHOD"], "strength": "-", "rel": "ELABORATES", "to": [1], "xpar": "NONE", "note": ""}
+{"pid": "ets2/p056", "gist": "How enrichment analysis was run, where gene sets came from, which statistics"}
+{"sid": "ets2/p058/s01", "fn": ["METHOD"], "strength": "-", "rel": "NONE", "to": [], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p058/s02", "fn": ["METHOD"], "strength": "-", "rel": "NEXT", "to": [1], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p058/s03", "fn": ["METHOD"], "strength": "-", "rel": "NEXT", "to": [2], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p058/s04", "fn": ["METHOD"], "strength": "-", "rel": "NEXT", "to": [3], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p058/s05", "fn": ["METHOD"], "strength": "-", "rel": "NEXT", "to": [4], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p058/s06", "fn": ["METHOD"], "strength": "-", "rel": "NEXT", "to": [5], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p058/s07", "fn": ["NAVIGATION"], "strength": "-", "rel": "ELABORATES", "to": [2], "xpar": "NONE", "note": "torn AVAILABILITY: a supplementary-table pointer for the primers"}
+{"pid": "ets2/p058", "gist": "How ETS2 and control mRNA were synthesised, transcribed and purified"}
+{"sid": "ets2/p060/s01", "fn": ["METHOD"], "strength": "-", "rel": "NONE", "to": [], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p060/s02", "fn": ["METHOD"], "strength": "-", "rel": "NEXT", "to": [1], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p060/s03", "fn": ["METHOD"], "strength": "-", "rel": "NEXT", "to": [2], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p060/s04", "fn": ["METHOD"], "strength": "-", "rel": "ELABORATES", "to": [2], "xpar": "NONE", "note": ""}
+{"pid": "ets2/p060", "gist": "How the polygenic risk score was computed and regressed on subphenotypes"}
+{"sid": "ets2/p063/s01", "fn": ["METHOD"], "strength": "-", "rel": "NONE", "to": [], "xpar": "USES", "note": ""}
+{"sid": "ets2/p063/s02", "fn": ["METHOD"], "strength": "-", "rel": "ELABORATES", "to": [1], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p063/s03", "fn": ["METHOD"], "strength": "-", "rel": "NEXT", "to": [1], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p063/s04", "fn": ["METHOD"], "strength": "-", "rel": "NEXT", "to": [3], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p063/s05", "fn": ["METHOD"], "strength": "-", "rel": "ELABORATES", "to": [4], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p063/s06", "fn": ["METHOD"], "strength": "-", "rel": "NEXT", "to": [4], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p063/s07", "fn": ["METHOD"], "strength": "-", "rel": "ELABORATES", "to": [6], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p063/s08", "fn": ["METHOD"], "strength": "-", "rel": "ELABORATES", "to": [6], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p063/s09", "fn": ["METHOD"], "strength": "-", "rel": "ELABORATES", "to": [6], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p063/s10", "fn": ["METHOD"], "strength": "-", "rel": "NEXT", "to": [6], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p063/s11", "fn": ["METHOD"], "strength": "-", "rel": "ELABORATES", "to": [10], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p063/s12", "fn": ["METHOD"], "strength": "-", "rel": "NEXT", "to": [11], "xpar": "NONE", "note": ""}
+{"pid": "ets2/p063", "gist": "Labelling, extraction, GC-MS settings and quantification for the metabolite experiment"}
+{"sid": "ets2/p068/s01", "fn": ["METHOD"], "strength": "-", "rel": "NONE", "to": [], "xpar": "NONE", "note": ""}
+{"sid": "ets2/p068/s02", "fn": ["METHOD"], "strength": "-", "rel": "NEXT", "to": [1], "xpar": "NONE", "note": ""}
+{"pid": "ets2/p068", "gist": "How the transcript and morphology overlay images were produced"}
+{"sid": "ets2/p078/s01", "fn": ["NAVIGATION", "AVAILABILITY"], "strength": "-", "rel": "NONE", "to": [], "xpar": "NONE", "note": "torn AVAILABILITY first: boilerplate pointer covering data and code statements too"}
+{"pid": "ets2/p078", "gist": "Boilerplate pointer to methods, supplementary items and statements at the DOI"}
+{"sid": "ets2/p086/s01", "fn": ["AVAILABILITY"], "strength": "-", "rel": "NONE", "to": [], "xpar": "NONE", "note": "fragment with its subject (supplementary information) missing; torn NAVIGATION"}
+{"pid": "ets2/p086", "gist": "Fragmentary line saying supplementary material is available at the DOI"}
+{"sid": "opensafely/p004/s01", "fn": ["RESULT", "COMPARISON"], "strength": "A", "rel": "NONE", "to": [], "xpar": "RESTATES", "note": "torn INTERPRETATION: 'largest to date' also claims significance"}
+{"sid": "opensafely/p004/s02", "fn": ["OUTLOOK"], "strength": "A", "rel": "NONE", "to": [], "xpar": "NONE", "note": ""}
+{"pid": "opensafely/p004", "gist": "States in brief that risk factors were quantified at scale, and promises updates"}
+{"sid": "opensafely/p008/s01", "fn": ["RESULT"], "strength": "A", "rel": "NONE", "to": [], "xpar": "NONE", "note": "torn METHOD: a cohort count, but reported as what the study obtained"}
+{"sid": "opensafely/p008/s02", "fn": ["RESULT"], "strength": "A", "rel": "ELABORATES", "to": [1], "xpar": "NONE", "note": ""}
+{"sid": "opensafely/p008/s03", "fn": ["RESULT"], "strength": "A", "rel": "NEXT", "to": [2], "xpar": "NONE", "note": "torn LIMITATION: missing-data counts are reported, not yet treated as a caveat"}
+{"sid": "opensafely/p008/s04", "fn": ["RESULT"], "strength": "A", "rel": "NEXT", "to": [3], "xpar": "NONE", "note": ""}
+{"pid": "opensafely/p008", "gist": "Reports cohort size, ethnicity recording, missing data and number of deaths"}
+{"sid": "opensafely/p017/s01", "fn": ["METHOD", "COMPARISON"], "strength": "-", "rel": "NONE", "to": [], "xpar": "RESTATES", "note": "torn RESULT: recaps what was done, with the 'largest to date' claim"}
+{"sid": "opensafely/p017/s02", "fn": ["RESULT"], "strength": "A", "rel": "RESULT_OF", "to": [1], "xpar": "RESTATES", "note": ""}
+{"sid": "opensafely/p017/s03", "fn": ["RESULT"], "strength": "A", "rel": "NEXT", "to": [2], "xpar": "RESTATES", "note": ""}
+{"sid": "opensafely/p017/s04", "fn": ["RESULT"], "strength": "A", "rel": "NEXT", "to": [3], "xpar": "RESTATES", "note": ""}
+{"pid": "opensafely/p017", "gist": "Recaps the platform and study, then the headline risk-factor findings"}
+{"sid": "opensafely/p022/s01", "fn": ["LIMITATION"], "strength": "A", "rel": "NONE", "to": [], "xpar": "NONE", "note": ""}
+{"sid": "opensafely/p022/s02", "fn": ["LIMITATION", "RESULT"], "strength": "A", "rel": "ELABORATES", "to": [1], "xpar": "NONE", "note": ""}
+{"sid": "opensafely/p022/s03", "fn": ["RESULT"], "strength": "A", "rel": "CONTRASTS", "to": [1, 2], "xpar": "RESTATES", "note": ""}
+{"pid": "opensafely/p022", "gist": "Concedes incomplete covariate recording, then says estimates survived sensitivity analyses"}
+{"sid": "opensafely/p043/s01", "fn": ["METHOD"], "strength": "-", "rel": "NONE", "to": [], "xpar": "NONE", "note": ""}
+{"sid": "opensafely/p043/s02", "fn": ["METHOD"], "strength": "-", "rel": "ELABORATES", "to": [1], "xpar": "NONE", "note": ""}
+{"pid": "opensafely/p043", "gist": "How the C-statistic was estimated by repeated random sampling"}
+{"sid": "opensafely/p049/s01", "fn": ["DISPLAY"], "strength": "-", "rel": "NONE", "to": [], "xpar": "NONE", "note": ""}
+{"pid": "opensafely/p049", "gist": "Table title: hazard ratios and intervals from sensitivity analyses"}
+{"sid": "opensafely/p051/s01", "fn": ["DISPLAY"], "strength": "-", "rel": "NONE", "to": [], "xpar": "NONE", "note": ""}
+{"pid": "opensafely/p051", "gist": "Figure title: Kaplan-Meier death curves by age and sex"}
+{"sid": "opensafely/p053/s01", "fn": ["DISPLAY"], "strength": "-", "rel": "NONE", "to": [], "xpar": "NONE", "note": ""}
+{"pid": "opensafely/p053", "gist": "Table title: cohort description with deaths by potential risk factor"}

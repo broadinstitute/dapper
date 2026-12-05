@@ -1,0 +1,26 @@
+{
+ "activities": 1,
+ "steps": 15,
+ "steps_with_technique_term": 14,
+ "steps_with_technique_label": 1,
+ "steps_running_another_activity": 0,
+ "participants": 34,
+ "participants_with_identifier": 21,
+ "participants_with_label_only": 13,
+ "participants_with_role": 2,
+ "settings": 6,
+ "settings_kind_from_ontology": 4,
+ "settings_kind_from_dapper": {
+  "ADJUSTED_FOR": 1,
+  "ANALYSIS_THRESHOLD": 1
+ },
+ "settings_value_number": 4,
+ "settings_value_term_or_record": 1,
+ "settings_value_label_only": 1,
+ "quantities": 5,
+ "quantities_with_uo_unit": 4,
+ "quantities_with_unit_label": 0,
+ "distinct_terms": 24,
+ "step_pointers": 15,
+ "problems": 0
+}

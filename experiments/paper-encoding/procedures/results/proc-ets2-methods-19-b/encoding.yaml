@@ -1,0 +1,137 @@
+prefixes:
+  EDAM: http://edamontology.org/
+  NCIT: http://purl.obolibrary.org/obo/NCIT_
+  GENEPIO: http://purl.obolibrary.org/obo/GENEPIO_
+
+datasets:
+  - id: urn:draft:ds-rdna-u13369
+    name: human ribosomal DNA complete repeating unit (GenBank U13369.1)
+  - id: urn:draft:ds-hg38
+    name: human genome (hg38)
+  - id: urn:draft:ds-gtf-grch38
+    name: GTF annotation file for GRCh38
+    version: "102"
+
+activities:
+  - id: urn:draft:act-rnaseq
+    name: RNA-seq analysis
+    steps:
+      # 1. RNA isolation
+      - technique: OBI:0666666                              # RNA extraction
+        participants:
+          - {participation: HAS_INPUT, entity: OBI:1000036}                                  # cell lysate
+          - {participation: HAS_INPUT, entity_label: AllPrep DNA/RNA Micro Kit, role: OBI:0000086}   # reagent role
+          - {participation: HAS_OUTPUT, entity: CHEBI:33697}                                 # ribonucleic acid
+      # 2. library preparation
+      - technique: OBI:0000711                              # library preparation
+        participants:
+          - {participation: HAS_INPUT, entity: CHEBI:33697,                                  # ribonucleic acid
+             has_quantitative_value: {has_numeric_value: 10, has_unit: UO:0000024}}          # nanogram
+          - {participation: HAS_INPUT, entity_label: SMARTer Stranded Total RNA-Seq Kit v2 Pico Input Mammalian, role: OBI:0000086}   # reagent role
+          - {participation: HAS_OUTPUT, entity_label: sequencing libraries}
+      # 3. sequencing, NextSeq 2000
+      - technique: OBI:0600047                              # sequencing assay
+        participants:
+          - {participation: HAS_INPUT, entity_label: sequencing libraries}
+          - {participation: HAS_PARTICIPANT, entity: EFO:0010963}                            # Illumina NextSeq 2000
+          - {participation: HAS_OUTPUT, entity: OBI:0000973}                                 # sequence data
+        attributes:
+          - {has_attribute_type: NCIT:C153362,                                               # Read Length
+             has_quantitative_value: {has_numeric_value: 50, has_unit: UO:0000244}}          # base pair
+      # 4. sequencing, NovaSeq 6000
+      - technique: OBI:0600047                              # sequencing assay
+        participants:
+          - {participation: HAS_INPUT, entity_label: sequencing libraries}
+          - {participation: HAS_PARTICIPANT, entity: OBI:0002630}                            # Illumina NovaSeq 6000
+          - {participation: HAS_OUTPUT, entity: OBI:0000973}                                 # sequence data
+        attributes:
+          - {has_attribute_type: NCIT:C153362,                                               # Read Length
+             has_quantitative_value: {has_numeric_value: 100, has_unit: UO:0000244}}         # base pair
+      # 5. preprocessing
+      - technique: EDAM:operation_3219                      # Read pre-processing
+        participants:
+          - {participation: HAS_PARTICIPANT, entity_label: MultiQC}
+      # 6. trimming
+      - technique: EDAM:operation_3192                      # Sequence trimming
+        participants:
+          - {participation: HAS_INPUT, entity: OBI:0000973}                                  # sequence data
+          - {participation: HAS_PARTICIPANT, entity_label: Trim Galore}
+        attributes:
+          - {has_attribute_type: GENEPIO:0000089,                                            # phred quality score
+             has_quantitative_value: {has_numeric_value: 24}}
+      # 7. length filter
+      - technique: EDAM:operation_3695                      # Data filtering
+        participants:
+          - {participation: HAS_INPUT, entity: OBI:0000973}                                  # sequence data
+        attributes:
+          - {setting: ANALYSIS_THRESHOLD,
+             has_quantitative_value: {has_numeric_value: 20, has_unit: UO:0000244, value_qualifier: LESS_THAN}}   # base pair
+      # 8. ribosomal read removal
+      - technique: EDAM:operation_3695                      # Data filtering
+        participants:
+          - {participation: HAS_INPUT, entity_label: Ribosomal reads}
+          - {participation: HAS_INPUT, entity: urn:draft:ds-rdna-u13369}
+          - {participation: HAS_PARTICIPANT, entity_label: BBSplit}
+      # 9. alignment
+      - technique: OBI:0002567                              # sequence alignment
+        participants:
+          - {participation: HAS_INPUT, entity: OBI:0000973}                                  # sequence data
+          - {participation: HAS_INPUT, entity: urn:draft:ds-hg38}
+          - {participation: HAS_PARTICIPANT, entity: urn:paper:ref-CR74}                     # HISAT2
+      # 10. conversion to BAM
+      - technique: EDAM:operation_0335                      # Data formatting
+        participants:
+          - {participation: HAS_PARTICIPANT, entity: urn:paper:ref-CR75}                     # SAMtools
+        attributes:
+          - {has_attribute_type: EDAM:format_1915,                                           # Format
+             has_qualitative_value: EDAM:format_2572}                                        # BAM
+      # 11. sorting
+      - technique: EDAM:operation_3802                      # Data sorting
+        participants:
+          - {participation: HAS_PARTICIPANT, entity: urn:paper:ref-CR75}                     # SAMtools
+      # 12. indexing
+      - technique: EDAM:operation_0227                      # Indexing
+        participants:
+          - {participation: HAS_PARTICIPANT, entity: urn:paper:ref-CR75}                     # SAMtools
+      # 13. gene read counts
+      - technique: EDAM:operation_3800                      # RNA-Seq quantification
+        participants:
+          - {participation: HAS_PARTICIPANT, entity: urn:paper:ref-CR76}                     # featureCounts
+          - {participation: HAS_PARTICIPANT, entity_label: Rsubread}
+          - {participation: HAS_INPUT, entity: urn:draft:ds-gtf-grch38}
+          - {participation: HAS_OUTPUT, entity_label: Gene read counts}
+      # 14. voom transformation
+      - technique_label: voom transformation
+        participants:
+          - {participation: HAS_PARTICIPANT, entity: urn:paper:ref-CR77}                     # limma
+          - {participation: HAS_PARTICIPANT, entity_label: R}
+      # 15. differential expression analysis
+      - technique: OBI:0000650                              # differential expression analysis data transformation
+        participants:
+          - {participation: HAS_PARTICIPANT, entity: urn:paper:ref-CR77}                     # limma
+          - {participation: HAS_PARTICIPANT, entity_label: R}
+          - {participation: HAS_OUTPUT, entity: urn:paper:item-MOESM3}                       # Supplementary Tables 1 and 2
+        attributes:
+          - {setting: ADJUSTED_FOR, value_label: donor}
+
+scientific_accounts:
+  - id: urn:draft:account-rnaseq-methods
+    account_kind: PROCEDURE
+    describes: [urn:draft:act-rnaseq]
+
+step_pointers:
+  - {target: urn:draft:act-rnaseq, locator: "1", exact_text: "RNA was isolated from macrophage lysates (AllPrep DNA/RNA Micro Kit, Qiagen)"}
+  - {target: urn:draft:act-rnaseq, locator: "2", exact_text: "sequencing libraries were prepared from 10 ng RNA using the SMARTer Stranded Total RNA-Seq Kit v2 Pico Input Mammalian (Takara)"}
+  - {target: urn:draft:act-rnaseq, locator: "3", exact_text: "Libraries were sequenced on either the NextSeq 2000 (50 bp paired-end reads: CRISPR, roxadustat and PD-0325901 experiments)"}
+  - {target: urn:draft:act-rnaseq, locator: "4", exact_text: "NovaSeq 6000 (100 bp paired-end reads: overexpression experiments) system"}
+  - {target: urn:draft:act-rnaseq, locator: "5", exact_text: "preprocessed using MultiQC"}
+  - {target: urn:draft:act-rnaseq, locator: "6", exact_text: "Reads were trimmed using Trim Galore (Phred score 24)"}
+  - {target: urn:draft:act-rnaseq, locator: "7", exact_text: "filtered to remove reads <20 bp"}
+  - {target: urn:draft:act-rnaseq, locator: "8", exact_text: "Ribosomal reads (mapping to human ribosomal DNA complete repeating unit; GenBank: U13369 .1) were removed using BBSplit"}
+  - {target: urn:draft:act-rnaseq, locator: "9", exact_text: "Reads were aligned to the human genome (hg38) using HISAT2 (ref. 74)"}
+  - {target: urn:draft:act-rnaseq, locator: "10", exact_text: "converted to BAM files"}
+  - {target: urn:draft:act-rnaseq, locator: "11", exact_text: "sorted"}
+  - {target: urn:draft:act-rnaseq, locator: "12", exact_text: "indexed using SAMtools75"}
+  - {target: urn:draft:act-rnaseq, locator: "13", exact_text: "Gene read counts were obtained using the featureCounts program76 from Rsubread using the GTF annotation file for GRCh38 (v.102)"}
+  - {target: urn:draft:act-rnaseq, locator: "14", exact_text: "voom transformation"}
+  - {target: urn:draft:act-rnaseq, locator: "15", exact_text: "Differential expression analysis was performed in R using limma77 with voom transformation and including donor as a covariate"}

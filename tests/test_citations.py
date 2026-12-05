@@ -22,7 +22,7 @@ def document():
 
 @pytest.fixture
 def record():
-    return json.loads((REPO_ROOT / "schema/citations/example-record.json").read_text())
+    return json.loads((REPO_ROOT / "citations/example-record.json").read_text())
 
 
 @pytest.fixture(scope="module")
@@ -171,6 +171,15 @@ def test_native_citation_date_uses_observed_mint_and_retains_publication_date(re
 ])
 def test_registry_rejects_inconsistent_or_invented_metadata(record, change):
     record.update(change)
+    assert check_citation_metadata(record)
+
+
+def test_registry_record_can_target_a_hypothesis(record):
+    """Anything a paragraph span can anchor can have a citation record; the class must still match the id."""
+    digest = record["target_id"].split(".", 1)[1]
+    record.update(target_class="Hypothesis", target_id=f"dapper:Hypothesis.{digest}")
+    assert not [e for e in check_citation_metadata(record) if "target" in e]
+    record["target_id"] = f"dapper:Claim.{digest}"
     assert check_citation_metadata(record)
 
 

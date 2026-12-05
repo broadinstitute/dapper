@@ -1,0 +1,600 @@
+"""The paper-encoding skill's checker (skills/paper-to-scientific-accounts/scripts/check_paper.py).
+
+A three-unit paper made here (a result, the methods paragraph behind it, and the figure legend), encoded the way
+the skill says: a REPORT account with the result Claim, a PROCEDURE account describing the Activity by its
+steps, each step quoted from the paragraph, and a DISPLAY account for the legend. The checker must accept it,
+supply what it supplies, and refuse the faults the skill warns about.
+"""
+from __future__ import annotations
+
+import json
+import os
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+import pytest
+import yaml
+
+from conftest import REPO_ROOT
+
+CHECK = REPO_ROOT / "skills" / "paper-to-scientific-accounts" / "scripts" / "check_paper.py"
+RESULT = ("Silenced cells released about 40% less insulin than control cells (Fig. 1a). "
+          "Gene X may therefore act in the secretory pathway.")
+METHODS = ("Beta cells were transfected with a short interfering RNA against Gene X. "
+           "Insulin in the supernatant was measured by ELISA.")
+LEGEND = "Gene X silencing lowers insulin release. a, Insulin released by control and silenced cells."
+
+
+def paper(ws: Path) -> None:
+    """What prepare_paper.py would write for the three units."""
+    (ws / "paper").mkdir(parents=True)
+    (ws / "output" / "units").mkdir(parents=True)
+    at = RESULT.index("1a")
+    units = [
+        {"id": "main-01", "order": 1, "kind": "main", "section": "Results", "text": RESULT, "text_readable": RESULT,
+         "pointers": [{"pointer_kind": "FIGURE", "start": at, "end": at + 2, "exact_text": "1a",
+                       "target": "urn:paper:item-Fig1", "locator": "a"}]},
+        {"id": "methods-01", "order": 2, "kind": "methods", "section": "Methods > Insulin release", "text": METHODS,
+         "text_readable": METHODS, "pointers": []},
+        {"id": "fig-01", "order": 3, "kind": "figure-legend", "section": "Results", "label": "Fig. 1",
+         "text": LEGEND, "text_readable": LEGEND, "pointers": [], "item": "urn:paper:item-Fig1"},
+    ]
+    (ws / "paper" / "units.json").write_text(json.dumps(units))
+    (ws / "paper" / "scope.json").write_text(json.dumps([u["id"] for u in units]))
+    (ws / "paper" / "references.json").write_text("{}")
+    (ws / "paper" / "meta.json").write_text(json.dumps({"pmcid": "PMC0000001", "pmid": "1", "doi": "10.0000/test",
+                                                        "title": "Gene X and insulin release"}))
+    fixed = {
+        "publications": [{"id": "urn:paper:publication", "name": "Gene X and insulin release",
+                          "title": "Gene X and insulin release", "citation": "Someone et al. Gene X and insulin release.",
+                          "doi": "doi:10.0000/test", "pmid": "1"}],
+        "persons": [{"id": "urn:paper:author-01", "name": "A Someone", "given_name": "A", "family_name": "Someone"}],
+        "files": [{"id": "urn:paper:file-xml", "filename": "sources/PMC0000001.xml", "mime_type": "application/xml",
+                   "description": "The full text, as fetched.", "sha256": "0" * 64, "size_in_bytes": 1},
+                  {"id": "urn:paper:item-Fig1", "name": "Fig. 1", "filename": "fig1.jpg",
+                   "description": "Fig. 1 of the article."}],
+        "activities": [{"id": "urn:paper:activity-fetch", "name": "Fetch the full text", "command": "curl -o x y"},
+                       {"id": "urn:paper:activity-authoring", "name": "Research and authoring of the article",
+                        "activity_type": "publication_authoring", "description": "The research and its writing."},
+                       {"id": "urn:paper:activity-extraction", "name": "Extraction of the article",
+                        "activity_type": "literature_extraction", "description": "An agent encoded the article."}],
+        "was_generated_by_edges": [{"subject": "urn:paper:file-xml", "predicate": "prov:wasGeneratedBy",
+                                    "object": "urn:paper:activity-fetch"}],
+        "used_edges": [{"subject": "urn:paper:activity-extraction", "predicate": "prov:used", "object": "urn:paper:file-xml"}],
+    }
+    (ws / "paper" / "fixed_records.yaml").write_text(yaml.safe_dump(fixed, sort_keys=False))
+
+
+def encoding() -> dict[str, dict]:
+    """The encoder's files, as the skill asks for them."""
+    return {
+        "shared": {"activities": [{
+            "id": "urn:draft:act-assay", "name": "Gene X silencing and insulin release assay",
+            "steps": [
+                {"technique": "OBI:0001152", "participants": [
+                    {"participation": "HAS_INPUT", "entity": "CL:0000169"},
+                    {"participation": "HAS_INPUT", "entity_label": "short interfering RNA against Gene X", "role": "OBI:0000847"}]},
+                {"technique": "OBI:0000661", "participants": [
+                    {"participation": "HAS_INPUT", "entity": "CHEBI:145810", "role": "OBI:0000067"}]}]}]},
+        "main-01": {
+            "propositions": [{"id": "urn:draft:prop-1", "statement": "Cultured beta cells in which Gene X was silenced "
+                              "released about 40% less insulin than control cells.", "proposition_kind": "RESULT"},
+                             {"id": "urn:draft:prop-2", "statement": "Gene X acts in the secretory pathway of beta cells.",
+                              "proposition_kind": "BIOLOGICAL_INTERPRETATION"}],
+            "claim_scores": [{"id": "urn:draft:score-1", "score_kind": "MEASUREMENT", "value": 40, "unit": "%",
+                              "value_qualifier": "APPROXIMATELY", "metric": "reduction in insulin release",
+                              "interpretation": "Insulin released by silenced cells relative to control cells."}],
+            "claims": [{"id": "urn:draft:claim-1", "proposition": "urn:draft:prop-1", "assertion_strength": "ASSERTED",
+                        "has_score": ["urn:draft:score-1"], "was_generated_by": "urn:draft:act-assay"},
+                       # the authors' inference: generated by their research and writing, the checker's default
+                       {"id": "urn:draft:claim-2", "proposition": "urn:draft:prop-2", "assertion_strength": "SUGGESTED",
+                        "has_evidence": ["urn:draft:ev-1"]}],
+            "evidence_items": [{"id": "urn:draft:ev-1", "source_claims": ["urn:draft:claim-1"],
+                                "target_proposition": "urn:draft:prop-2", "direction": "SUPPORTS",
+                                "explanation": "The article infers a secretory role from the reduced release.",
+                                "context": "Inference from one perturbation readout in cell culture."}],
+            "scientific_accounts": [{"id": "urn:draft:account-main-01", "account_kind": "REPORT",
+                                     "context": "Gene X was silenced in beta cells and insulin release compared.",
+                                     "component_claims": ["urn:draft:claim-1", "urn:draft:claim-2"]}],
+            "paragraphs": [{"id": "urn:draft:para-main-01", "location": "main-01",
+                            "scientific_account": "urn:draft:account-main-01",
+                            "citations": [{"target_id": "urn:draft:claim-1", "exact_text": RESULT.split(". Gene")[0]},
+                                          {"target_id": "urn:draft:claim-2",
+                                           "exact_text": "Gene X may therefore act in the secretory pathway."}]}]},
+        "methods-01": {
+            "scientific_accounts": [{"id": "urn:draft:account-methods-01", "account_kind": "PROCEDURE",
+                                     "describes": ["urn:draft:act-assay"]}],
+            "paragraphs": [{"id": "urn:draft:para-methods-01", "location": "methods-01",
+                            "scientific_account": "urn:draft:account-methods-01",
+                            "step_spans": [
+                                {"activity": "urn:draft:act-assay", "step": 1,
+                                 "exact_text": "Beta cells were transfected with a short interfering RNA against Gene X."},
+                                {"activity": "urn:draft:act-assay", "step": 2,
+                                 "exact_text": "Insulin in the supernatant was measured by ELISA."}]}]},
+        "fig-01": {
+            "scientific_accounts": [{"id": "urn:draft:account-fig-01", "account_kind": "DISPLAY",
+                                     "context": "Insulin released by control and silenced cells, per culture."}],
+            "paragraphs": [{"id": "urn:draft:para-fig-01", "location": "fig-01",
+                            "scientific_account": "urn:draft:account-fig-01",
+                            "citations": [{"target_id": "urn:draft:claim-1",
+                                           "exact_text": "Gene X silencing lowers insulin release."}]}]},
+    }
+
+
+def write(ws: Path, files: dict[str, dict]) -> None:
+    for name, content in files.items():
+        path = ws / "output" / ("shared.yaml" if name == "shared" else f"units/{name}.yaml")
+        path.write_text(yaml.safe_dump(content, sort_keys=False))
+
+
+def check(ws: Path) -> tuple[int, dict, str]:
+    r = subprocess.run([sys.executable, str(CHECK), "--workspace", str(ws), "--offline"], capture_output=True, text=True)
+    report = json.loads((ws / "output" / "check.json").read_text()) if (ws / "output" / "check.json").exists() else {}
+    return r.returncode, report, r.stdout + r.stderr
+
+
+@pytest.fixture(scope="module")
+def checked(tmp_path_factory):
+    ws = tmp_path_factory.mktemp("paper")
+    paper(ws)
+    write(ws, encoding())
+    code, report, printed = check(ws)
+    return ws, code, report, printed
+
+
+def test_an_encoding_written_as_the_skill_says_passes(checked):
+    ws, code, report, printed = checked
+    errors = [f for f in report.get("findings", []) if f["severity"] == "error"]
+    assert code == 0 and not errors, printed
+    assert report["summary"]["coverage"] == {"encoded": 3, "declined": 0, "missing": 0}
+
+
+def test_the_checker_supplies_step_pointers_and_what_a_legend_describes(checked):
+    ws = checked[0]
+    minted = yaml.safe_load((ws / "output" / "minted.yaml").read_text())
+    by_kind = {a["account_kind"]: a for a in minted["scientific_accounts"]}
+    activity = next(a for a in minted["activities"] if a.get("steps"))
+    assert by_kind["PROCEDURE"]["describes"] == [activity["id"]]
+    figure = next(f for f in minted["files"] if f.get("name") == "Fig. 1")
+    assert by_kind["DISPLAY"]["describes"] == [figure["id"]], "the legend's account describes its figure"
+    methods = next(p for p in minted["paragraphs"] if p["location"].startswith("methods-01"))
+    steps = [x for x in methods["pointers"] if x["pointer_kind"] == "STEP"]
+    assert [(x["target"], x["locator"]) for x in steps] == [(activity["id"], "1"), (activity["id"], "2")]
+    assert methods["text"][steps[1]["start"]:steps[1]["end"]] == "Insulin in the supernatant was measured by ELISA."
+    assert "step_spans" not in methods, "an encoder-only key does not reach the document"
+    claim = next(c for c in minted["claims"] if c.get("has_score"))
+    assert claim["was_generated_by"] == activity["id"] and claim["source_locator"] == "Fig. 1a"
+    metrics = json.loads((ws / "output" / "metrics.json").read_text())
+    assert metrics["accounts_by_kind"] == {"DISPLAY": 1, "PROCEDURE": 1, "REPORT": 1}
+    assert metrics["procedures"]["steps"] == 2 and metrics["procedures"]["step_pointers"] == 2
+    assert metrics["procedures"]["participants_with_identifier"] == 2
+
+
+def test_the_faults_the_skill_warns_about_are_reported(checked, tmp_path):
+    ws = tmp_path / "paper"
+    shutil.copytree(checked[0] / "paper", ws / "paper")
+    (ws / "output" / "units").mkdir(parents=True)
+    files = encoding()
+    del files["main-01"]["scientific_accounts"][0]["account_kind"]                    # no kind
+    files["methods-01"]["paragraphs"][0]["step_spans"][1]["exact_text"] = "measured by mass spectrometry"
+    files["fig-01"]["scientific_accounts"][0]["account_kind"] = "REPORT"               # a legend that argues
+    files["fig-01"]["scientific_accounts"][0]["component_claims"] = ["urn:draft:claim-1"]
+    write(ws, files)
+    code, report, printed = check(ws)
+    messages = [(f["severity"], f["check"], f["message"]) for f in report["findings"]]
+    assert code == 1
+    assert any(s == "error" and c == "kind" and "account_kind is required" in m and "REPORT" in m for s, c, m in messages), printed
+    assert any(s == "error" and c == "anchor" and "must occur exactly once" in m for s, c, m in messages), printed
+    assert any(s == "warning" and c == "anchor" and "step(s) 2" in m for s, c, m in messages), printed
+    assert any(s == "warning" and c == "kind" and "which is a DISPLAY account" in m for s, c, m in messages), printed
+
+
+# ---- tracing numbers and panels back to data ------------------------------------------------------------------
+def test_the_checker_lists_what_a_trace_accounts_for(checked):
+    skeleton = json.loads((checked[0] / "output" / "provenance.skeleton.json").read_text())
+    assert [(x["item"], x["kind"]) for x in skeleton] == [("score:urn:draft:score-1", "number"), ("panel:Fig. 1a", "panel"),
+                                                          ("display:urn:paper:item-Fig1", "display")]
+    assert skeleton[0]["value"] == 40 and skeleton[1]["claims"] == ["urn:draft:claim-1"]
+
+
+def test_a_trace_is_checked_against_the_files_and_scored_by_level(checked, tmp_path):
+    openpyxl = pytest.importorskip("openpyxl")
+    ws = tmp_path / "paper"
+    shutil.copytree(checked[0] / "paper", ws / "paper")
+    (ws / "output" / "units").mkdir(parents=True)
+    (ws / "sources").mkdir()
+    write(ws, encoding())
+    book = openpyxl.Workbook()
+    sheet = book.active
+    sheet.title = "Fig. 1a"
+    sheet["A1"], sheet["B1"], sheet["A2"], sheet["B2"] = "condition", "reduction (%)", "silenced", 39.6
+    book.save(ws / "sources" / "source_data.xlsx")
+    (ws / "output" / "provenance.yaml").write_text(yaml.safe_dump({
+        "datasets": [{"id": "urn:draft:ds-rnaseq", "name": "Insulin assay data", "alternate_identifier": ["GEO:GSE000001"],
+                      "identifier_type": "accession", "access_level": "public", "was_generated_by": "urn:draft:act-assay"}],
+        "files": [{"id": "urn:draft:file-source", "name": "Source data Fig. 1", "filename": "source_data.xlsx"}],
+        "value_locators": [{"id": "urn:draft:loc-1", "file": "urn:draft:file-source", "sheet": "Fig. 1a", "cell": "B2",
+                            "value_text": "39.6"}]}))
+    ledger = [
+        {"item": "score:urn:draft:score-1",
+         "value_source": {"path": "sources/source_data.xlsx", "locator": "urn:draft:loc-1"}},
+        {"item": "panel:Fig. 1a", "data": [{"record": "urn:draft:ds-rnaseq"}],
+         "workflow": {"activity": "urn:draft:act-assay"}},
+    ]
+    (ws / "output" / "provenance.json").write_text(json.dumps(ledger))
+    code, report, printed = check(ws)
+    assert code == 0, printed
+    trace = json.loads((ws / "output" / "metrics.json").read_text())["provenance"]
+    assert trace["by_kind"]["number"] == {"items": 1, "not_attempted": 0, "L0": 0, "L1": 0, "L2": 0, "L3": 1}
+    assert trace["by_kind"]["panel"]["L2"] == 1, "open data and the quoted procedure: reconstructible, not read"
+    assert trace["level_3_read_by"]["workbook cell"] == 1
+
+    sheet["B2"] = 12.0                                  # the cell the trace names does not hold the number
+    book.save(ws / "sources" / "source_data.xlsx")
+    ledger.append({"item": "panel:Fig. 9z", "untraceable_reason": "x"})
+    ledger[1] = {"item": "panel:Fig. 1a"}               # nothing traced and no reason given
+    (ws / "output" / "provenance.json").write_text(json.dumps(ledger))
+    code, report, printed = check(ws)
+    messages = [f["message"] for f in report["findings"] if f["check"] == "provenance"]
+    assert code == 1
+    assert any("Fig. 1a!B2 holds '12'" in m for m in messages), printed
+    assert any("not in provenance.skeleton.json" in m for m in messages), printed
+    assert any("needs `untraceable_reason`" in m for m in messages), printed
+
+
+def test_a_panel_record_and_a_score_without_a_value_are_traced(checked, tmp_path):
+    """A Claim derived from a Panel is traced as that panel; a result reported only as a P value is a score with no
+    value, and the P value read from a line of a log by a byte span takes it to level 3."""
+    ws = tmp_path / "paper"
+    shutil.copytree(checked[0] / "paper", ws / "paper")
+    (ws / "output" / "units").mkdir(parents=True)
+    (ws / "sources").mkdir()
+    files = encoding()
+    files["shared"]["panels"] = [{"id": "urn:draft:panel-1b", "part_of": "urn:paper:item-Fig1", "panel_label": "b",
+                                  "description": "Insulin released per culture, control against silenced."}]
+    unit = files["main-01"]
+    unit["claim_scores"].append({"id": "urn:draft:score-2", "p_value": 0.83, "statistical_test": "test of the "
+                                 "proportional-hazards assumption", "interpretation": "Whether the hazards of the two "
+                                 "groups were proportional."})
+    unit["claims"][0]["has_score"].append("urn:draft:score-2")
+    unit["claims"][0]["was_derived_from"] = ["urn:draft:panel-1b"]
+    write(ws, files)
+    log = "Test of proportional-hazards assumption\n  global test   chi2 = 0.05   Prob>chi2 = 0.83\n"
+    (ws / "sources" / "model.log").write_text(log)
+    start = log.encode().index(b"0.83")
+    (ws / "output" / "provenance.yaml").write_text(yaml.safe_dump({
+        "files": [{"id": "urn:draft:file-log", "name": "Model log", "filename": "model.log"}],
+        "value_locators": [{"id": "urn:draft:loc-p", "file": "urn:draft:file-log", "byte_start": start, "byte_length": 4,
+                            "value_text": "0.83", "selector": "line=1,2", "media_type": "text/plain"}]}))
+    (ws / "sources" / "figure1.csv").write_text("culture,insulin\ncontrol,10.2\nsilenced,6.1\n")
+    (ws / "output" / "provenance.json").write_text(json.dumps([
+        {"item": "score:urn:draft:score-2", "value_source": {"path": "sources/model.log", "locator": "urn:draft:loc-p"}},
+        {"item": "panel:urn:draft:panel-1b", "value_source": {"path": "sources/figure1.csv", "file_record": "urn:draft:file-fig1"}}]))
+    prov = yaml.safe_load((ws / "output" / "provenance.yaml").read_text())
+    prov["files"].append({"id": "urn:draft:file-fig1", "name": "Source data Fig. 1", "filename": "figure1.csv"})
+    (ws / "output" / "provenance.yaml").write_text(yaml.safe_dump(prov))
+    code, report, printed = check(ws)
+    assert code == 0, printed
+    minted = yaml.safe_load((ws / "output" / "minted.yaml").read_text())
+    panel = minted["panels"][0]
+    assert panel["source_data"] and panel["panel_label"] == "b", "the trace records where the panel's data are"
+    score = next(s for s in minted["claim_scores"] if s.get("p_value") == 0.83)
+    assert len(score["value_locators"]) == 1 and "value" not in score
+    skeleton = json.loads((ws / "output" / "provenance.skeleton.json").read_text())
+    items = {x["item"]: x for x in skeleton}
+    assert items["score:urn:draft:score-2"]["value"] is None
+    assert items["score:urn:draft:score-2"]["statistics"] == {"p_value": 0.83}
+    assert items["panel:urn:draft:panel-1b"]["label"] == "Fig. 1b"
+    assert "panel:Fig. 1a" in items, "a label no Panel record stands for is still traced from the figure"
+    trace = json.loads((ws / "output" / "metrics.json").read_text())["provenance"]
+    assert trace["by_kind"]["number"]["L3"] == 1 and trace["level_3_read_by"]["byte span"] == 1
+
+
+def test_a_panel_record_stands_for_its_label_in_the_skeleton():
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("check_paper", CHECK)
+    cp = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(cp)
+    doc = {"files": [{"id": "urn:paper:item-Fig2", "name": "Fig. 2"}],
+           "panels": [{"id": "urn:draft:p2b", "part_of": "urn:paper:item-Fig2", "panel_label": "b"}],
+           "claims": [{"id": "c1", "source_locator": "Fig. 2b; Fig. 2c",
+                       "was_derived_from": ["urn:paper:item-Fig2", "urn:draft:p2b"]}]}
+    assert [x["item"] for x in cp.provenance_skeleton(doc, {})] == ["panel:urn:draft:p2b", "panel:Fig. 2c",
+                                                                    "display:urn:paper:item-Fig2"]
+    doc["claims"][0]["source_locator"] = "Fig. 2b"
+    assert [x["item"] for x in cp.provenance_skeleton(doc, {})] == ["panel:urn:draft:p2b", "display:urn:paper:item-Fig2"]
+
+
+MODEL_TEXT = ("The network has two stages. The trunk processes the alignment through 48 Evoformer blocks. "
+              "The structure module turns the pair representation into atomic coordinates.")
+
+
+def test_a_model_description_is_a_model_account_by_its_stages(checked, tmp_path):
+    """Pattern 11 as written in references/patterns.md: the stages are steps of the Activity the account describes,
+    each quoted from the paragraph."""
+    ws = tmp_path / "paper"
+    shutil.copytree(checked[0] / "paper", ws / "paper")
+    (ws / "output" / "units").mkdir(parents=True)
+    units = json.loads((ws / "paper" / "units.json").read_text())
+    units.append({"id": "main-02", "order": 4, "kind": "main", "section": "Results", "text": MODEL_TEXT,
+                  "text_readable": MODEL_TEXT, "pointers": []})
+    (ws / "paper" / "units.json").write_text(json.dumps(units))
+    (ws / "paper" / "scope.json").write_text(json.dumps([u["id"] for u in units]))
+    files = encoding()
+    files["shared"]["activities"].append({
+        "id": "urn:draft:act-model", "name": "The network's computation, from alignment to coordinates",
+        "steps": [
+            {"technique_label": "Evoformer trunk", "participants": [
+                {"participation": "HAS_INPUT", "entity_label": "multiple sequence alignment"},
+                {"participation": "HAS_OUTPUT", "entity_label": "pair representation"}]},
+            {"technique_label": "structure module", "participants": [
+                {"participation": "HAS_OUTPUT", "entity_label": "atomic coordinates"}]}]})
+    files["main-02"] = {
+        "scientific_accounts": [{"id": "urn:draft:account-main-02", "account_kind": "MODEL",
+                                 "describes": ["urn:draft:act-model"]}],
+        "paragraphs": [{"id": "urn:draft:para-main-02", "location": "main-02",
+                        "scientific_account": "urn:draft:account-main-02",
+                        "step_spans": [
+                            {"activity": "urn:draft:act-model", "step": 1,
+                             "exact_text": "The trunk processes the alignment through 48 Evoformer blocks."},
+                            {"activity": "urn:draft:act-model", "step": 2,
+                             "exact_text": "The structure module turns the pair representation into atomic coordinates."}]}]}
+    write(ws, files)
+    code, report, printed = check(ws)
+    findings = [(f["severity"], f["check"], f["message"]) for f in report["findings"] if f["severity"] != "note"]
+    assert code == 0 and not [f for f in findings if f[0] == "error"], printed
+    assert not any(c == "kind" for _, c, _ in findings), printed
+    minted = yaml.safe_load((ws / "output" / "minted.yaml").read_text())
+    account = next(a for a in minted["scientific_accounts"] if a["account_kind"] == "MODEL")
+    assert len(account["describes"]) == 1 and not account.get("component_claims")
+
+    files["main-02"]["scientific_accounts"][0]["component_claims"] = ["urn:draft:claim-1"]   # a MODEL account argues
+    write(ws, files)
+    code, report, printed = check(ws)
+    assert code == 1 and any("describes and holds no claims" in f["message"] for f in report["findings"]), printed
+
+
+def test_a_located_number_is_the_scores_value_when_it_has_one():
+    """A cell holding a score's n or P does not take a score with a value to level 3; a P value is matched as
+    printed, not as any number inside its bound."""
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("check_paper", CHECK)
+    cp = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(cp)
+    with_value = {"value": 1.59, "sample_size": 7, "p_value": 0.05, "p_value_qualifier": "LESS_THAN"}
+    assert [k for k, _, _ in cp._score_numbers(with_value)] == ["value"]
+    without = {"sample_size": 7, "p_value": 0.05, "p_value_qualifier": "LESS_THAN"}
+    numbers = cp._score_numbers(without)
+    assert any(cp._same_number("7", v, q) for _, v, q in numbers)
+    assert not any(cp._same_number("0.0001", v, q) for _, v, q in numbers)
+
+
+def _trace_workspace(checked, tmp_path, *, extra_score=None):
+    ws = tmp_path / "paper"
+    shutil.copytree(checked[0] / "paper", ws / "paper")
+    (ws / "output" / "units").mkdir(parents=True)
+    (ws / "sources").mkdir()
+    files = encoding()
+    if extra_score:
+        files["main-01"]["claim_scores"].append(extra_score)
+        files["main-01"]["claims"][0]["has_score"].append(extra_score["id"])
+    write(ws, files)
+    (ws / "sources" / "figure1.csv").write_text("culture,insulin\ncontrol,10.2\nsilenced,6.1\n")
+    return ws
+
+
+def test_a_number_computed_from_cells_is_recomputed_and_reaches_level_3(checked, tmp_path):
+    """A mean the paper reports and no cell holds: the derivation names the cells, the checker reads them again,
+    computes the mean and compares it with the score's value."""
+    ws = _trace_workspace(checked, tmp_path, extra_score={
+        "id": "urn:draft:score-3", "score_kind": "MEASUREMENT", "value": 8.15, "unit": "ng/ml", "metric": "mean insulin",
+        "interpretation": "Mean insulin released over the two cultures."})
+    prov = {"files": [{"id": "urn:draft:file-fig1", "name": "Source data Fig. 1", "filename": "figure1.csv"}],
+            "value_derivations": [{"id": "urn:draft:der-mean", "operation": "MEAN", "result": 8.15,
+                                   "ranges": [{"file": "urn:draft:file-fig1", "cell_range": "B2:B3", "value_count": 2}]}]}
+    (ws / "output" / "provenance.yaml").write_text(yaml.safe_dump(prov))
+    ledger = [{"item": "score:urn:draft:score-3", "value_source": {"derivation": "urn:draft:der-mean"}}]
+    (ws / "output" / "provenance.json").write_text(json.dumps(ledger))
+    code, report, printed = check(ws)
+    assert code == 0, printed
+    trace = json.loads((ws / "output" / "metrics.json").read_text())["provenance"]
+    assert trace["level_3_read_by"]["computed from cells"] == 1 and trace["by_kind"]["number"]["L3"] == 1
+    minted = yaml.safe_load((ws / "output" / "minted.yaml").read_text())
+    score = next(s for s in minted["claim_scores"] if s.get("value") == 8.15)
+    assert len(score["value_derivations"]) == 1, "the score names how its value is computed"
+    # a derivation that does not give the score's value is refused
+    prov["value_derivations"][0].update(operation="SUM", result=16.3)
+    (ws / "output" / "provenance.yaml").write_text(yaml.safe_dump(prov))
+    code, report, printed = check(ws)
+    assert code != 0 and "none of the score's numbers" in printed
+
+
+def test_every_figure_and_table_says_where_its_data_are_or_that_there_are_none(checked, tmp_path):
+    ws = _trace_workspace(checked, tmp_path)
+    skeleton = json.loads((checked[0] / "output" / "provenance.skeleton.json").read_text())
+    assert any(x["item"] == "display:urn:paper:item-Fig1" and x["display"] == "figure" for x in skeleton)
+    (ws / "output" / "provenance.json").write_text(json.dumps([
+        {"item": "display:urn:paper:item-Fig1", "source_data_status": "NO_SOURCE_DATA"}]))
+    code, report, printed = check(ws)
+    assert code != 0 and "source_data_searched" in printed, "a 'no source data' label says where the search looked"
+    (ws / "output" / "provenance.json").write_text(json.dumps([
+        {"item": "display:urn:paper:item-Fig1", "source_data_status": "NO_SOURCE_DATA",
+         "source_data_searched": "the article page's supplementary files; no data availability statement"}]))
+    code, report, printed = check(ws)
+    assert code == 0, printed
+    minted = yaml.safe_load((ws / "output" / "minted.yaml").read_text())
+    fig = next(f for f in minted["files"] if f.get("name") == "Fig. 1")
+    assert fig["source_data_status"] == "NO_SOURCE_DATA" and "supplementary" in fig["source_data_searched"]
+    trace = json.loads((ws / "output" / "metrics.json").read_text())["provenance"]
+    assert trace["source_data"]["display"]["NO_SOURCE_DATA"] == 1
+    # an entry for a figure that neither names its data nor labels them is an error
+    (ws / "output" / "provenance.json").write_text(json.dumps([
+        {"item": "display:urn:paper:item-Fig1", "untraceable_reason": "looked"}]))
+    code, report, printed = check(ws)
+    assert code != 0 and "source_data_status" in printed
+
+
+CWL = """cwlVersion: v1.2
+class: Workflow
+inputs:
+  insulin_table: File
+outputs:
+  figure:
+    type: File
+    outputSource: plot/figure
+steps:
+  plot:
+    run: plot.cwl
+    in: {table: insulin_table}
+    out: [figure]
+"""
+
+
+def test_a_pipeline_run_names_its_definition_and_its_ports(checked, tmp_path):
+    """The run of a CWL pipeline is one Activity: what it used and generated fill the workflow's own inputs and
+    outputs, and no intermediate file is recorded."""
+    ws = _trace_workspace(checked, tmp_path)
+    (ws / "output" / "pipelines").mkdir()
+    (ws / "output" / "pipelines" / "fig1.cwl").write_text(CWL)
+    prov = {"files": [{"id": "urn:draft:file-fig1", "name": "Source data Fig. 1", "filename": "figure1.csv"},
+                      {"id": "urn:draft:file-cwl", "name": "Fig. 1 pipeline", "filename": "fig1.cwl",
+                       "location": "output/pipelines/fig1.cwl"}],
+            "pipelines": [{"id": "urn:draft:pipe-fig1", "name": "Fig. 1 from its source data",
+                           "definition": "urn:draft:file-cwl", "workflow_language": "EDAM:format_3857",
+                           "language_version": "v1.2", "origin": "RECONSTRUCTED"}],
+            "activities": [{"id": "urn:draft:act-fig1", "name": "Plot Fig. 1", "pipeline": "urn:draft:pipe-fig1"}],
+            "used_edges": [{"subject": "urn:draft:act-fig1", "predicate": "prov:used", "object": "urn:draft:file-fig1",
+                            "port": "insulin_table"}],
+            "was_generated_by_edges": [{"subject": "urn:paper:item-Fig1", "predicate": "prov:wasGeneratedBy",
+                                        "object": "urn:draft:act-fig1", "port": "figure"}]}
+    (ws / "output" / "provenance.yaml").write_text(yaml.safe_dump(prov))
+    code, report, printed = check(ws)
+    assert code == 0, printed
+    metrics = json.loads((ws / "output" / "metrics.json").read_text())
+    minted = yaml.safe_load((ws / "output" / "minted.yaml").read_text())
+    assert minted["pipelines"][0]["origin"] == "RECONSTRUCTED"
+    assert minted["activities"] and any(a.get("pipeline") for a in minted["activities"])
+    prov["used_edges"][0]["port"] = "counts"
+    (ws / "output" / "provenance.yaml").write_text(yaml.safe_dump(prov))
+    code, report, printed = check(ws)
+    assert code != 0 and "not an input of fig1.cwl" in printed
+    assert metrics is not None
+
+
+def test_an_approximate_bound_is_a_bound_with_value_approximate():
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("check_paper", CHECK)
+    cp = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(cp)
+    score = {"value": 30, "value_qualifier": "LESS_THAN", "value_approximate": True}
+    numbers = cp._score_numbers(score)
+    assert cp._matches("32", *numbers[0][1:]) and not cp._matches("34", *numbers[0][1:])
+    assert not cp._matches("32", *cp._score_numbers({"value": 30, "value_qualifier": "LESS_THAN"})[0][1:])
+
+
+def test_a_claim_derived_from_a_panel_does_not_also_derive_from_its_figure(checked, tmp_path):
+    ws = tmp_path / "paper"
+    shutil.copytree(checked[0] / "paper", ws / "paper")
+    (ws / "output" / "units").mkdir(parents=True)
+    files = encoding()
+    files["shared"]["panels"] = [{"id": "urn:draft:panel-1a", "part_of": "urn:paper:item-Fig1", "panel_label": "a",
+                                  "description": "Insulin released by control and silenced cells."}]
+    files["main-01"]["claims"][0]["was_derived_from"] = ["urn:draft:panel-1a"]
+    write(ws, files)
+    code, report, printed = check(ws)
+    assert code == 0, printed
+    merged = yaml.safe_load((ws / "output" / "minted.yaml").read_text())
+    claim = next(c for c in merged["claims"] if len(c.get("was_derived_from") or []) and
+                 any(str(d).startswith("dapper:Panel.") for d in c["was_derived_from"]))
+    assert len(claim["was_derived_from"]) == 1, "the panel stands for 'Fig. 1a'; the figure's File is not added"
+
+
+def test_a_citation_start_must_be_where_its_quote_is(checked, tmp_path):
+    ws = tmp_path / "paper"
+    shutil.copytree(checked[0] / "paper", ws / "paper")
+    (ws / "output" / "units").mkdir(parents=True)
+    files = encoding()
+    files["main-01"]["paragraphs"][0]["citations"][1]["start"] = 3
+    write(ws, files)
+    code, report, printed = check(ws)
+    assert code != 0 and "is not at start 3" in printed
+
+
+def test_a_number_computed_from_other_computed_numbers_is_recomputed(checked, tmp_path):
+    """A percentage of a sum: the outer derivation names the inner one as an operand, and the checker recomputes
+    both from the cells."""
+    ws = _trace_workspace(checked, tmp_path, extra_score={
+        "id": "urn:draft:score-3", "score_kind": "MEASUREMENT", "value": 50, "unit": "%",
+        "metric": "share of insulin in one culture", "interpretation": "The mean as a share of the total."})
+    block = {"file": "urn:draft:file-fig1", "cell_range": "B2:B3", "value_count": 2}
+    prov = {"files": [{"id": "urn:draft:file-fig1", "name": "Source data Fig. 1", "filename": "figure1.csv"}],
+            "value_derivations": [
+                {"id": "urn:draft:der-mean", "operation": "MEAN", "result": 8.15, "ranges": [block]},
+                {"id": "urn:draft:der-sum", "operation": "SUM", "result": 16.3, "ranges": [block]},
+                {"id": "urn:draft:der-share", "operation": "PERCENTAGE", "result": 50.0,
+                 "operands": ["urn:draft:der-mean", "urn:draft:der-sum"]}]}
+    (ws / "output" / "provenance.yaml").write_text(yaml.safe_dump(prov))
+    ledger = [{"item": "score:urn:draft:score-3", "value_source": {"derivation": "urn:draft:der-share"}}]
+    (ws / "output" / "provenance.json").write_text(json.dumps(ledger))
+    code, report, printed = check(ws)
+    assert code == 0, printed
+    trace = json.loads((ws / "output" / "metrics.json").read_text())["provenance"]
+    assert trace["by_kind"]["number"]["L3"] == 1
+    prov["value_derivations"][1]["result"] = 16.0
+    (ws / "output" / "provenance.yaml").write_text(yaml.safe_dump(prov))
+    code, report, printed = check(ws)
+    assert code != 0 and "urn:draft:der-sum" in printed, "an inner derivation that does not recompute is refused"
+
+
+def test_speculation_is_left_out(checked, tmp_path):
+    ws = tmp_path / "paper"
+    shutil.copytree(checked[0] / "paper", ws / "paper")
+    (ws / "output" / "units").mkdir(parents=True)
+    files = encoding()
+    files["main-01"]["claims"][1]["assertion_strength"] = "SPECULATED"
+    write(ws, files)
+    code, report, printed = check(ws)
+    assert code != 0 and "leaves speculation and plans out" in printed
+
+
+def _copied_skill(tmp_path: Path) -> Path:
+    """The skill folder as `npx skills add` leaves it: a copy outside the DAPPER checkout."""
+    skill = tmp_path / "paper-to-scientific-accounts"
+    shutil.copytree(CHECK.parents[1], skill, ignore=shutil.ignore_patterns("__pycache__"))
+    return skill
+
+
+def _run_copy(skill: Path, ws: Path, env_home: Path | None) -> str:
+    env = {k: v for k, v in os.environ.items() if k != "DAPPER_HOME"}
+    if env_home is not None:
+        env["DAPPER_HOME"] = str(env_home)
+    r = subprocess.run([sys.executable, str(skill / "scripts" / "check_paper.py"), "--workspace", str(ws), "--offline"],
+                       capture_output=True, text=True, env=env)
+    return r.stdout + r.stderr
+
+
+def test_a_copied_skill_finds_dapper_through_dapper_home(tmp_path):
+    skill = _copied_skill(tmp_path)
+    ws = tmp_path / "ws"
+    paper(ws)
+    assert "cannot find a DAPPER checkout: set DAPPER_HOME" in _run_copy(skill, ws, None)
+    out = _run_copy(skill, ws, REPO_ROOT)
+    assert "cannot find a DAPPER checkout" not in out and "this skill is version" not in out
+
+
+def test_a_skill_of_another_release_is_refused(tmp_path):
+    skill = _copied_skill(tmp_path)
+    text = (skill / "SKILL.md").read_text()
+    (skill / "SKILL.md").write_text(text.replace("  version: ", "  version: 9.9.9-", 1))
+    ws = tmp_path / "ws"
+    paper(ws)
+    assert "this skill is version 9.9.9-" in _run_copy(skill, ws, REPO_ROOT)
+
+
+@pytest.mark.parametrize("name", ["paper-to-scientific-accounts", "review-paper-accounts"])
+def test_skill_versions_match_the_schema(name):
+    front = yaml.safe_load((REPO_ROOT / "skills" / name / "SKILL.md").read_text().split("---", 2)[1])
+    schema = yaml.safe_load((REPO_ROOT / "schema" / "dapper.yaml").read_text())
+    assert str(front["metadata"]["version"]) == str(schema["version"])

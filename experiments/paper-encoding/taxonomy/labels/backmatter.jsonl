@@ -1,0 +1,98 @@
+{"pid": "ets2/p090", "gist": "gives the publisher's standard disclaimer of neutrality on maps and affiliations"}
+{"sid": "ets2/p090/s01", "fn": ["ADMIN"], "strength": "-", "rel": "NONE", "to": [], "xpar": "NONE", "note": ""}
+{"pid": "ets2/p091", "gist": "names the authors who contributed equally"}
+{"sid": "ets2/p091/s01", "fn": ["ADMIN"], "strength": "-", "rel": "NONE", "to": [], "xpar": "NONE", "note": ""}
+{"pid": "alphafold/p057", "gist": "credits the named peer reviewers of the paper"}
+{"sid": "alphafold/p057/s01", "fn": ["ADMIN"], "strength": "-", "rel": "NONE", "to": [], "xpar": "NONE", "note": ""}
+{"pid": "alphafold/p058", "gist": "gives the publisher's standard disclaimer of neutrality on maps and affiliations"}
+{"sid": "alphafold/p058/s01", "fn": ["ADMIN"], "strength": "-", "rel": "NONE", "to": [], "xpar": "NONE", "note": ""}
+{"pid": "alphafold/p059", "gist": "names the authors who contributed equally"}
+{"sid": "alphafold/p059/s01", "fn": ["ADMIN"], "strength": "-", "rel": "NONE", "to": [], "xpar": "NONE", "note": ""}
+{"pid": "alphafold/p060", "gist": "tells the reader where the online supplementary material is"}
+{"sid": "alphafold/p060/s01", "fn": ["NAVIGATION"], "strength": "-", "rel": "NONE", "to": [], "xpar": "RESTATES", "note": "torn with AVAILABILITY: it locates the supplement (part of the text) but also says how to obtain material"}
+{"pid": "alphafold/p061", "gist": "thanks people and teams for help and records one author's grant support"}
+{"sid": "alphafold/p061/s01", "fn": ["ADMIN"], "strength": "-", "rel": "NONE", "to": [], "xpar": "NONE", "note": ""}
+{"sid": "alphafold/p061/s02", "fn": ["ADMIN"], "strength": "-", "rel": "NEXT", "to": [1], "xpar": "NONE", "note": ""}
+{"sid": "alphafold/p061/s03", "fn": ["ADMIN"], "strength": "-", "rel": "NEXT", "to": [2], "xpar": "NONE", "note": ""}
+{"pid": "alphafold/p062", "gist": "lists which authors did which part of the work"}
+{"sid": "alphafold/p062/s01", "fn": ["ADMIN"], "strength": "-", "rel": "NONE", "to": [], "xpar": "NONE", "note": ""}
+{"sid": "alphafold/p062/s02", "fn": ["ADMIN"], "strength": "-", "rel": "NEXT", "to": [1], "xpar": "NONE", "note": ""}
+{"sid": "alphafold/p062/s03", "fn": ["ADMIN"], "strength": "-", "rel": "NEXT", "to": [2], "xpar": "NONE", "note": ""}
+{"sid": "alphafold/p062/s04", "fn": ["ADMIN"], "strength": "-", "rel": "NEXT", "to": [3], "xpar": "NONE", "note": ""}
+{"sid": "alphafold/p062/s05", "fn": ["ADMIN"], "strength": "-", "rel": "NEXT", "to": [4], "xpar": "NONE", "note": ""}
+{"sid": "alphafold/p062/s06", "fn": ["ADMIN"], "strength": "-", "rel": "NEXT", "to": [5], "xpar": "NONE", "note": ""}
+{"sid": "alphafold/p062/s07", "fn": ["ADMIN"], "strength": "-", "rel": "NEXT", "to": [6], "xpar": "NONE", "note": ""}
+{"sid": "alphafold/p062/s08", "fn": ["ADMIN"], "strength": "-", "rel": "NEXT", "to": [7], "xpar": "NONE", "note": ""}
+{"sid": "alphafold/p062/s09", "fn": ["ADMIN"], "strength": "-", "rel": "NEXT", "to": [8], "xpar": "NONE", "note": ""}
+{"sid": "alphafold/p062/s10", "fn": ["ADMIN"], "strength": "-", "rel": "NEXT", "to": [9], "xpar": "NONE", "note": ""}
+{"pid": "alphafold/p063", "gist": "states that all the input data can be obtained from public sources"}
+{"sid": "alphafold/p063/s01", "fn": ["AVAILABILITY"], "strength": "-", "rel": "NONE", "to": [], "xpar": "NONE", "note": ""}
+{"pid": "alphafold/p064", "gist": "says which structure database copies were used for what, with download locations"}
+{"sid": "alphafold/p064/s01", "fn": ["METHOD", "AVAILABILITY"], "strength": "-", "rel": "NONE", "to": [], "xpar": "RESTATES", "note": "main clause says what data were used (METHOD); the bracket has its own 'see also' direction to where the data can be fetched, so AVAILABILITY added; torn on whether the bracket earns a code"}
+{"sid": "alphafold/p064/s02", "fn": ["METHOD"], "strength": "-", "rel": "ELABORATES", "to": [1], "xpar": "RESTATES", "note": ""}
+{"sid": "alphafold/p064/s03", "fn": ["METHOD"], "strength": "-", "rel": "NEXT", "to": [2], "xpar": "RESTATES", "note": "AVAILABILITY considered for the bracketed download URL; treated as a bracketed pointer"}
+{"pid": "alphafold/p065", "gist": "identifies by accession number the experimental structures shown in the paper"}
+{"sid": "alphafold/p065/s01", "fn": ["METHOD"], "strength": "-", "rel": "NONE", "to": [], "xpar": "NONE", "note": "torn with AVAILABILITY: the accession numbers, which locate the deposited structures, are nearly the whole content; main clause says which data were shown"}
+{"pid": "alphafold/p066", "gist": "names the sequence databases and versions used for alignments and distillation, with locations"}
+{"sid": "alphafold/p066/s01", "fn": ["METHOD"], "strength": "-", "rel": "NONE", "to": [], "xpar": "RESTATES", "note": "AVAILABILITY considered for the bracketed URLs; without the brackets it says only what was used"}
+{"sid": "alphafold/p066/s02", "fn": ["METHOD"], "strength": "-", "rel": "NEXT", "to": [1], "xpar": "RESTATES", "note": ""}
+{"pid": "alphafold/p067", "gist": "says where the model's source code, weights and inference script can be obtained"}
+{"sid": "alphafold/p067/s01", "fn": ["AVAILABILITY"], "strength": "-", "rel": "NONE", "to": [], "xpar": "NONE", "note": ""}
+{"pid": "alphafold/p068", "gist": "names the software libraries and versions used to build the neural networks"}
+{"sid": "alphafold/p068/s01", "fn": ["METHOD"], "strength": "-", "rel": "NONE", "to": [], "xpar": "RESTATES", "note": "AVAILABILITY considered for the bracketed URLs of third-party software; it says what was used, not where this work's code is"}
+{"sid": "alphafold/p068/s02", "fn": ["BACKGROUND"], "strength": "A", "rel": "ELABORATES", "to": [1], "xpar": "NONE", "note": "torn with METHOD: a fact about an existing tool, given to explain why no version is listed for software the authors used"}
+{"pid": "alphafold/p069", "gist": "names the search and relaxation software and versions used, with locations"}
+{"sid": "alphafold/p069/s01", "fn": ["METHOD"], "strength": "-", "rel": "NONE", "to": [], "xpar": "RESTATES", "note": ""}
+{"sid": "alphafold/p069/s02", "fn": ["METHOD"], "strength": "-", "rel": "NEXT", "to": [1], "xpar": "RESTATES", "note": ""}
+{"sid": "alphafold/p069/s03", "fn": ["METHOD"], "strength": "-", "rel": "NEXT", "to": [2], "xpar": "RESTATES", "note": ""}
+{"pid": "alphafold/p070", "gist": "names the software and versions used to build the custom sequence database"}
+{"sid": "alphafold/p070/s01", "fn": ["METHOD"], "strength": "-", "rel": "NONE", "to": [], "xpar": "RESTATES", "note": ""}
+{"pid": "alphafold/p071", "gist": "names the software and versions used for analysis, scoring and structure pictures"}
+{"sid": "alphafold/p071/s01", "fn": ["METHOD"], "strength": "-", "rel": "NONE", "to": [], "xpar": "NONE", "note": ""}
+{"sid": "alphafold/p071/s02", "fn": ["METHOD"], "strength": "-", "rel": "NEXT", "to": [1], "xpar": "NONE", "note": ""}
+{"sid": "alphafold/p071/s03", "fn": ["METHOD"], "strength": "-", "rel": "NEXT", "to": [2], "xpar": "NONE", "note": ""}
+{"pid": "alphafold/p072", "gist": "declares authors' patent applications and that the rest have no competing interests"}
+{"sid": "alphafold/p072/s01", "fn": ["ADMIN"], "strength": "-", "rel": "NONE", "to": [], "xpar": "NONE", "note": ""}
+{"sid": "alphafold/p072/s02", "fn": ["ADMIN"], "strength": "-", "rel": "NEXT", "to": [1], "xpar": "NONE", "note": ""}
+{"pid": "opensafely/p055", "gist": "states the authors' shared group membership and thanks those who helped"}
+{"sid": "opensafely/p055/s01", "fn": ["OTHER"], "strength": "-", "rel": "NONE", "to": [], "xpar": "NONE", "note": "states the authors' group affiliation; ADMIN is nearest but its list has no authorship or affiliation item"}
+{"sid": "opensafely/p055/s02", "fn": ["ADMIN"], "strength": "-", "rel": "NONE", "to": [], "xpar": "NONE", "note": ""}
+{"pid": "opensafely/p056", "gist": "declares how the work and each author were funded and funders' lack of role"}
+{"sid": "opensafely/p056/s01", "fn": ["ADMIN"], "strength": "-", "rel": "NONE", "to": [], "xpar": "NONE", "note": ""}
+{"sid": "opensafely/p056/s02", "fn": ["ADMIN"], "strength": "-", "rel": "ELABORATES", "to": [1], "xpar": "NONE", "note": ""}
+{"sid": "opensafely/p056/s03", "fn": ["ADMIN"], "strength": "-", "rel": "NEXT", "to": [2], "xpar": "NONE", "note": ""}
+{"sid": "opensafely/p056/s04", "fn": ["ADMIN"], "strength": "-", "rel": "NEXT", "to": [3], "xpar": "NONE", "note": ""}
+{"sid": "opensafely/p056/s05", "fn": ["ADMIN"], "strength": "-", "rel": "NEXT", "to": [4], "xpar": "NONE", "note": ""}
+{"sid": "opensafely/p056/s06", "fn": ["ADMIN"], "strength": "-", "rel": "NEXT", "to": [5], "xpar": "NONE", "note": ""}
+{"sid": "opensafely/p056/s07", "fn": ["ADMIN"], "strength": "-", "rel": "NEXT", "to": [6], "xpar": "NONE", "note": ""}
+{"sid": "opensafely/p056/s08", "fn": ["ADMIN"], "strength": "-", "rel": "NEXT", "to": [7], "xpar": "NONE", "note": ""}
+{"sid": "opensafely/p056/s09", "fn": ["ADMIN"], "strength": "-", "rel": "NEXT", "to": [8], "xpar": "NONE", "note": ""}
+{"sid": "opensafely/p056/s10", "fn": ["ADMIN"], "strength": "-", "rel": "NEXT", "to": [9], "xpar": "NONE", "note": ""}
+{"sid": "opensafely/p056/s11", "fn": ["ADMIN"], "strength": "-", "rel": "NEXT", "to": [10], "xpar": "NONE", "note": ""}
+{"sid": "opensafely/p056/s12", "fn": ["ADMIN"], "strength": "-", "rel": "RESTATES", "to": [8], "xpar": "NONE", "note": ""}
+{"sid": "opensafely/p056/s13", "fn": ["ADMIN"], "strength": "-", "rel": "NEXT", "to": [12], "xpar": "NONE", "note": ""}
+{"sid": "opensafely/p056/s14", "fn": ["ADMIN"], "strength": "-", "rel": "NONE", "to": [], "xpar": "NONE", "note": "disclaimer that views are not the funders'; taken as part of the funding statement, OTHER considered since ADMIN's list names no disclaimer except publisher's notes"}
+{"sid": "opensafely/p056/s15", "fn": ["ADMIN"], "strength": "-", "rel": "NEXT", "to": [14], "xpar": "NONE", "note": ""}
+{"pid": "opensafely/p057", "gist": "declares authors' employment and past posts as competing interests, none for the rest"}
+{"sid": "opensafely/p057/s01", "fn": ["ADMIN"], "strength": "-", "rel": "NONE", "to": [], "xpar": "NONE", "note": ""}
+{"sid": "opensafely/p057/s02", "fn": ["ADMIN"], "strength": "-", "rel": "NEXT", "to": [1], "xpar": "NONE", "note": ""}
+{"sid": "opensafely/p057/s03", "fn": ["ADMIN"], "strength": "-", "rel": "NEXT", "to": [2], "xpar": "NONE", "note": ""}
+{"pid": "opensafely/p058", "gist": "names the two authors who act as guarantors"}
+{"sid": "opensafely/p058/s01", "fn": ["ADMIN"], "strength": "-", "rel": "NONE", "to": [], "xpar": "NONE", "note": ""}
+{"pid": "opensafely/p059", "gist": "lists which authors did which part of the work"}
+{"sid": "opensafely/p059/s01", "fn": ["ADMIN"], "strength": "-", "rel": "NONE", "to": [], "xpar": "NONE", "note": ""}
+{"sid": "opensafely/p059/s02", "fn": ["ADMIN"], "strength": "-", "rel": "NEXT", "to": [1], "xpar": "NONE", "note": ""}
+{"sid": "opensafely/p059/s03", "fn": ["ADMIN"], "strength": "-", "rel": "NEXT", "to": [2], "xpar": "NONE", "note": ""}
+{"pid": "opensafely/p060", "gist": "declares patients had no part in the design and offers a public contact route"}
+{"sid": "opensafely/p060/s01", "fn": ["METHOD"], "strength": "-", "rel": "NONE", "to": [], "xpar": "NONE", "note": "torn with ADMIN: a patient-involvement declaration; METHOD because it says how the study design was arrived at (who took no part), like 'no blinding was done'"}
+{"sid": "opensafely/p060/s02", "fn": ["OTHER"], "strength": "-", "rel": "CONTRASTS", "to": [1], "xpar": "NONE", "note": "tells patients and the public how to contact the authors about the study (public engagement channel); METHOD is nearest ('built') but it is no part of how the study was done"}
+{"sid": "opensafely/p060/s03", "fn": ["OUTLOOK"], "strength": "A", "rel": "ELABORATES", "to": [2], "xpar": "NONE", "note": "torn with ADMIN: closes a patient-involvement declaration, but says what will be done next with the feedback"}
+{"pid": "opensafely/p061", "gist": "says where data were held, that code is shared, patient data not, access pending"}
+{"sid": "opensafely/p061/s01", "fn": ["METHOD"], "strength": "-", "rel": "NONE", "to": [], "xpar": "RESTATES", "note": "torn with AVAILABILITY: says what was done with the data and where, as the lead-in to what is and is not shared"}
+{"sid": "opensafely/p061/s02", "fn": ["AVAILABILITY"], "strength": "-", "rel": "NEXT", "to": [1], "xpar": "RESTATES", "note": ""}
+{"sid": "opensafely/p061/s03", "fn": ["AVAILABILITY"], "strength": "-", "rel": "CONTRASTS", "to": [2], "xpar": "NONE", "note": ""}
+{"sid": "opensafely/p061/s04", "fn": ["AVAILABILITY", "OUTLOOK"], "strength": "-", "rel": "RESPONDS_TO", "to": [3], "xpar": "NONE", "note": "torn on order: an access route that does not exist yet, so partly a statement of what will be done next; the opening clause on rapid delivery without funding is METHOD-like justification"}
+{"pid": "opensafely/p062", "gist": "names the software used and says where the code and codelists are"}
+{"sid": "opensafely/p062/s01", "fn": ["METHOD"], "strength": "-", "rel": "NONE", "to": [], "xpar": "NONE", "note": ""}
+{"sid": "opensafely/p062/s02", "fn": ["AVAILABILITY"], "strength": "-", "rel": "NEXT", "to": [1], "xpar": "RESTATES", "note": ""}
+{"sid": "opensafely/p062/s03", "fn": ["AVAILABILITY"], "strength": "-", "rel": "NEXT", "to": [2], "xpar": "RESTATES", "note": ""}

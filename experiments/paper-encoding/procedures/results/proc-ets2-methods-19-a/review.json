@@ -1,0 +1,549 @@
+{
+ "workspace": "proc-ets2-methods-19-a",
+ "items": [
+  {
+   "n": 1,
+   "kind": "action",
+   "quote": "RNA was isolated",
+   "verdict": "typed",
+   "where": "step 1 technique OBI:0666666 (RNA extraction)",
+   "note": ""
+  },
+  {
+   "n": 2,
+   "kind": "participant",
+   "quote": "RNA",
+   "verdict": "typed",
+   "where": "step 1 HAS_OUTPUT OBI:0000880 (RNA extract); step 2 HAS_INPUT CHEBI:33697 (ribonucleic acid)",
+   "note": ""
+  },
+  {
+   "n": 3,
+   "kind": "participant",
+   "quote": "macrophage lysates",
+   "verdict": "typed",
+   "where": "step 1 HAS_INPUT OBI:1000036 (cell lysate)",
+   "note": "Broader than the text: the term is any cell lysate; that the lysates were of macrophages is not recorded anywhere."
+  },
+  {
+   "n": 4,
+   "kind": "participant",
+   "quote": "AllPrep DNA/RNA Micro Kit",
+   "verdict": "label",
+   "where": "step 1 participants[1] entity_label 'AllPrep DNA/RNA Micro Kit'",
+   "note": "Kit named only by label; its role is a term (see commission)."
+  },
+  {
+   "n": 5,
+   "kind": "source",
+   "quote": "Qiagen",
+   "verdict": "missing",
+   "where": "",
+   "note": "Supplier of the isolation kit is not recorded."
+  },
+  {
+   "n": 6,
+   "kind": "action",
+   "quote": "sequencing libraries were prepared",
+   "verdict": "wrong",
+   "where": "step 2 technique OBI:0000711 (library preparation)",
+   "note": "The label matches, but the definition is a library created 'from fragments of DNA using cloning vectors or oligonucleotides with the role of adaptors'. The paragraph says the libraries were prepared from RNA and mentions neither DNA fragments nor adaptors; making the two agree needs knowledge of the method, so by the definition the term does not mean what the text says."
+  },
+  {
+   "n": 7,
+   "kind": "participant",
+   "quote": "sequencing libraries",
+   "verdict": "label",
+   "where": "step 2 HAS_OUTPUT entity_label 'sequencing libraries'; steps 3 and 4 HAS_INPUT same label",
+   "note": ""
+  },
+  {
+   "n": 8,
+   "kind": "amount",
+   "quote": "10 ng RNA",
+   "verdict": "typed",
+   "where": "step 2 participants[0] CHEBI:33697 has_quantitative_value 10 UO:0000024 (nanogram)",
+   "note": ""
+  },
+  {
+   "n": 9,
+   "kind": "dependency",
+   "quote": "prepared from 10 ng RNA",
+   "verdict": "typed",
+   "where": "position: step 1 (output RNA extract) precedes step 2 (input ribonucleic acid)",
+   "note": "Recorded by step order only; the output of step 1 and the input of step 2 are different terms, so nothing but position says they are the same RNA."
+  },
+  {
+   "n": 10,
+   "kind": "participant",
+   "quote": "SMARTer Stranded Total RNA-Seq Kit v2 Pico Input Mammalian",
+   "verdict": "label",
+   "where": "step 2 participants[1] entity_label",
+   "note": ""
+  },
+  {
+   "n": 11,
+   "kind": "source",
+   "quote": "Takara",
+   "verdict": "missing",
+   "where": "",
+   "note": "Supplier of the library kit is not recorded."
+  },
+  {
+   "n": 12,
+   "kind": "dependency",
+   "quote": "according to the manufacturer’s instructions",
+   "verdict": "missing",
+   "where": "",
+   "note": "No has_part and no setting records that the kit maker's protocol was followed."
+  },
+  {
+   "n": 13,
+   "kind": "action",
+   "quote": "Libraries were sequenced",
+   "verdict": "typed",
+   "where": "steps 3 and 4 technique OBI:0600047 (sequencing assay)",
+   "note": ""
+  },
+  {
+   "n": 14,
+   "kind": "dependency",
+   "quote": "Libraries were sequenced on either",
+   "verdict": "typed",
+   "where": "position: step 2 precedes steps 3 and 4, whose HAS_INPUT is 'sequencing libraries'",
+   "note": "Order is by position and the material link is by a repeated label. That the two instruments were alternatives ('either ... or') is not recorded; see commission."
+  },
+  {
+   "n": 15,
+   "kind": "participant",
+   "quote": "NextSeq 2000",
+   "verdict": "typed",
+   "where": "step 3 HAS_PARTICIPANT EFO:0010963 (Illumina NextSeq 2000)",
+   "note": ""
+  },
+  {
+   "n": 16,
+   "kind": "amount",
+   "quote": "50 bp",
+   "verdict": "typed",
+   "where": "step 3 attribute GENEPIO:0000076 (read length) 50 UO:0000244 (base pair)",
+   "note": "On the NextSeq step, as the text has it."
+  },
+  {
+   "n": 17,
+   "kind": "setting",
+   "quote": "50 bp paired-end reads",
+   "verdict": "typed",
+   "where": "step 3 attribute NCIT:C175894 (Sequencing Library Read Layout Indicator) = FBcv:0003221 (paired-end layout)",
+   "note": ""
+  },
+  {
+   "n": 18,
+   "kind": "other",
+   "quote": "CRISPR",
+   "verdict": "missing",
+   "where": "",
+   "note": "Which experiments were run on the NextSeq 2000 is not recorded."
+  },
+  {
+   "n": 19,
+   "kind": "other",
+   "quote": "roxadustat",
+   "verdict": "missing",
+   "where": "",
+   "note": "As item 18."
+  },
+  {
+   "n": 20,
+   "kind": "other",
+   "quote": "PD-0325901 experiments",
+   "verdict": "missing",
+   "where": "",
+   "note": "As item 18."
+  },
+  {
+   "n": 21,
+   "kind": "participant",
+   "quote": "NovaSeq 6000",
+   "verdict": "typed",
+   "where": "step 4 HAS_PARTICIPANT OBI:0002630 (Illumina NovaSeq 6000)",
+   "note": ""
+  },
+  {
+   "n": 22,
+   "kind": "amount",
+   "quote": "100 bp",
+   "verdict": "typed",
+   "where": "step 4 attribute GENEPIO:0000076 (read length) 100 UO:0000244 (base pair)",
+   "note": "On the NovaSeq step, as the text has it."
+  },
+  {
+   "n": 23,
+   "kind": "setting",
+   "quote": "100 bp paired-end reads",
+   "verdict": "typed",
+   "where": "step 4 attribute NCIT:C175894 = FBcv:0003221 (paired-end layout)",
+   "note": ""
+  },
+  {
+   "n": 24,
+   "kind": "other",
+   "quote": "overexpression experiments",
+   "verdict": "missing",
+   "where": "",
+   "note": "Which experiments were run on the NovaSeq 6000 is not recorded."
+  },
+  {
+   "n": 25,
+   "kind": "action",
+   "quote": "preprocessed",
+   "verdict": "typed",
+   "where": "step 5 technique EDAM:operation_3219 (Read pre-processing)",
+   "note": "The definition adds 'sequence reads' and a purpose (quality and reliability) that the paragraph does not state; the label matches 'preprocessed'."
+  },
+  {
+   "n": 26,
+   "kind": "participant",
+   "quote": "MultiQC",
+   "verdict": "label",
+   "where": "step 5 HAS_PARTICIPANT entity_label 'MultiQC'",
+   "note": "No citation in the text, so no record to point at."
+  },
+  {
+   "n": 27,
+   "kind": "action",
+   "quote": "Reads were trimmed",
+   "verdict": "typed",
+   "where": "step 6 technique OBI:0002585 (sequence trimming)",
+   "note": ""
+  },
+  {
+   "n": 28,
+   "kind": "participant",
+   "quote": "Trim Galore",
+   "verdict": "label",
+   "where": "step 6 HAS_PARTICIPANT entity_label 'Trim Galore'",
+   "note": ""
+  },
+  {
+   "n": 29,
+   "kind": "setting",
+   "quote": "Phred score 24",
+   "verdict": "typed",
+   "where": "step 6 attribute GENEPIO:0000089 (phred quality score) 24, no unit",
+   "note": "Dimensionless score."
+  },
+  {
+   "n": 30,
+   "kind": "action",
+   "quote": "filtered to remove reads <20 bp",
+   "verdict": "typed",
+   "where": "step 7 technique EDAM:operation_3695 (Data filtering)",
+   "note": "Generic term; what was filtered on is carried by the attribute."
+  },
+  {
+   "n": 31,
+   "kind": "setting",
+   "quote": "<20 bp",
+   "verdict": "typed",
+   "where": "step 7 attribute GENEPIO:0100829 (minimum posttrimming read length) 20 UO:0000244 (base pair)",
+   "note": "No value_qualifier; the bound is carried by the attribute type (minimum length 20 = reads under 20 removed)."
+  },
+  {
+   "n": 32,
+   "kind": "action",
+   "quote": "Ribosomal reads (mapping to human ribosomal DNA complete repeating unit; GenBank: U13369 .1) were removed",
+   "verdict": "typed",
+   "where": "step 8 technique EDAM:operation_3695 (Data filtering)",
+   "note": "Generic term; that it is a removal of ribosomal reads is carried only by the participant label."
+  },
+  {
+   "n": 33,
+   "kind": "participant",
+   "quote": "Ribosomal reads",
+   "verdict": "label",
+   "where": "step 8 HAS_INPUT entity_label 'Ribosomal reads'",
+   "note": ""
+  },
+  {
+   "n": 34,
+   "kind": "participant",
+   "quote": "human ribosomal DNA complete repeating unit",
+   "verdict": "typed",
+   "where": "step 8 HAS_INPUT urn:draft:ds-u13369 (Dataset record, minted dapper:Dataset.0BEr...)",
+   "note": "A record of the document, though the record holds a name only."
+  },
+  {
+   "n": 35,
+   "kind": "source",
+   "quote": "GenBank: U13369 .1",
+   "verdict": "label",
+   "where": "Dataset urn:draft:ds-u13369 name",
+   "note": "Accession appears only inside the Dataset's name."
+  },
+  {
+   "n": 36,
+   "kind": "participant",
+   "quote": "BBSplit",
+   "verdict": "label",
+   "where": "step 8 HAS_PARTICIPANT entity_label 'BBSplit'",
+   "note": ""
+  },
+  {
+   "n": 37,
+   "kind": "source",
+   "quote": "https://sourceforge.net/projects/bbmap/",
+   "verdict": "missing",
+   "where": "",
+   "note": "The URL given for BBSplit is not recorded."
+  },
+  {
+   "n": 38,
+   "kind": "action",
+   "quote": "Reads were aligned",
+   "verdict": "typed",
+   "where": "step 9 technique OBI:0002567 (sequence alignment)",
+   "note": ""
+  },
+  {
+   "n": 39,
+   "kind": "participant",
+   "quote": "the human genome",
+   "verdict": "typed",
+   "where": "step 9 HAS_INPUT urn:draft:ds-hg38 (Dataset record) with role OBI:0002477 (reference genome role)",
+   "note": "That it is the human genome is in the record's name only. The role is not counted as a commission: its definition (played by a genome when used during sequence alignment) restates 'aligned to the human genome', unlike the reagent role on the kits."
+  },
+  {
+   "n": 40,
+   "kind": "setting",
+   "quote": "hg38",
+   "verdict": "label",
+   "where": "Dataset urn:draft:ds-hg38 name 'human genome (hg38)'",
+   "note": "Build appears only inside the Dataset's name."
+  },
+  {
+   "n": 41,
+   "kind": "participant",
+   "quote": "HISAT2",
+   "verdict": "typed",
+   "where": "step 9 HAS_PARTICIPANT urn:paper:ref-CR74 (Kim et al. 2019, HISAT2)",
+   "note": ""
+  },
+  {
+   "n": 42,
+   "kind": "source",
+   "quote": "ref. 74",
+   "verdict": "typed",
+   "where": "step 9 urn:paper:ref-CR74; minted paragraph REFERENCE pointer '74'",
+   "note": ""
+  },
+  {
+   "n": 43,
+   "kind": "action",
+   "quote": "converted to BAM files",
+   "verdict": "typed",
+   "where": "step 10 technique EDAM:operation_0335 (Data formatting)",
+   "note": "Generic: 'reformat a file of data'; the target format is only in the output label."
+  },
+  {
+   "n": 44,
+   "kind": "participant",
+   "quote": "BAM files",
+   "verdict": "label",
+   "where": "step 10 HAS_OUTPUT entity_label 'BAM files'",
+   "note": ""
+  },
+  {
+   "n": 45,
+   "kind": "action",
+   "quote": "sorted",
+   "verdict": "typed",
+   "where": "step 11 technique EDAM:operation_3802 (Data sorting)",
+   "note": ""
+  },
+  {
+   "n": 46,
+   "kind": "action",
+   "quote": "indexed",
+   "verdict": "typed",
+   "where": "step 12 technique EDAM:operation_0227 (Indexing)",
+   "note": ""
+  },
+  {
+   "n": 47,
+   "kind": "participant",
+   "quote": "SAMtools",
+   "verdict": "typed",
+   "where": "steps 10, 11, 12 HAS_PARTICIPANT urn:paper:ref-CR75 (Li et al. 2009, SAMtools)",
+   "note": ""
+  },
+  {
+   "n": 48,
+   "kind": "source",
+   "quote": "SAMtools75",
+   "verdict": "typed",
+   "where": "urn:paper:ref-CR75",
+   "note": ""
+  },
+  {
+   "n": 49,
+   "kind": "action",
+   "quote": "Gene read counts were obtained",
+   "verdict": "typed",
+   "where": "step 13 technique OBI:0002568 (sequence data feature count tabulation)",
+   "note": ""
+  },
+  {
+   "n": 50,
+   "kind": "participant",
+   "quote": "Gene read counts",
+   "verdict": "typed",
+   "where": "step 13 HAS_OUTPUT OBI:0002582 (sequence library feature count data)",
+   "note": ""
+  },
+  {
+   "n": 51,
+   "kind": "participant",
+   "quote": "featureCounts program",
+   "verdict": "typed",
+   "where": "step 13 HAS_PARTICIPANT urn:paper:ref-CR76 (Liao et al. 2014, featureCounts)",
+   "note": ""
+  },
+  {
+   "n": 52,
+   "kind": "source",
+   "quote": "program76",
+   "verdict": "typed",
+   "where": "urn:paper:ref-CR76",
+   "note": ""
+  },
+  {
+   "n": 53,
+   "kind": "participant",
+   "quote": "Rsubread",
+   "verdict": "label",
+   "where": "step 13 HAS_PARTICIPANT entity_label 'Rsubread'",
+   "note": "That featureCounts is 'from' Rsubread is not expressed; the two are sibling participants."
+  },
+  {
+   "n": 54,
+   "kind": "participant",
+   "quote": "GTF annotation file",
+   "verdict": "typed",
+   "where": "step 13 HAS_INPUT urn:draft:file-gtf (File record)",
+   "note": ""
+  },
+  {
+   "n": 55,
+   "kind": "setting",
+   "quote": "GRCh38",
+   "verdict": "label",
+   "where": "File urn:draft:file-gtf name",
+   "note": "Assembly appears only inside the File's name."
+  },
+  {
+   "n": 56,
+   "kind": "setting",
+   "quote": "v.102",
+   "verdict": "label",
+   "where": "File urn:draft:file-gtf name",
+   "note": "Version appears only inside the File's name; no IAO:0000129 setting."
+  },
+  {
+   "n": 57,
+   "kind": "action",
+   "quote": "Differential expression analysis was performed",
+   "verdict": "typed",
+   "where": "step 14 technique OBI:0000650 (differential expression analysis data transformation)",
+   "note": ""
+  },
+  {
+   "n": 58,
+   "kind": "participant",
+   "quote": "R",
+   "verdict": "label",
+   "where": "step 14 HAS_PARTICIPANT entity_label 'R'",
+   "note": ""
+  },
+  {
+   "n": 59,
+   "kind": "participant",
+   "quote": "limma",
+   "verdict": "typed",
+   "where": "step 14 HAS_PARTICIPANT urn:paper:ref-CR77 (Ritchie et al. 2015, limma)",
+   "note": ""
+  },
+  {
+   "n": 60,
+   "kind": "source",
+   "quote": "limma77",
+   "verdict": "typed",
+   "where": "urn:paper:ref-CR77",
+   "note": ""
+  },
+  {
+   "n": 61,
+   "kind": "action",
+   "quote": "voom transformation",
+   "verdict": "label",
+   "where": "step 15 technique_label 'voom transformation'",
+   "note": "Recorded as a separate last step with no participants; see commission on its position."
+  },
+  {
+   "n": 62,
+   "kind": "participant",
+   "quote": "donor",
+   "verdict": "label",
+   "where": "step 14 attribute value_label 'donor'",
+   "note": ""
+  },
+  {
+   "n": 63,
+   "kind": "role",
+   "quote": "as a covariate",
+   "verdict": "typed",
+   "where": "step 14 attribute setting ADJUSTED_FOR",
+   "note": "A DAPPER enumerated value, not an ontology term; its stated meaning (a variable a model was adjusted for) matches 'including ... as a covariate'."
+  },
+  {
+   "n": 64,
+   "kind": "other",
+   "quote": "Differential expression results are shown in Supplementary Tables 1 and 2",
+   "verdict": "typed",
+   "where": "step 14 HAS_OUTPUT urn:paper:item-MOESM3 (File record: Supplementary Tables)",
+   "note": "Points at the whole supplementary-tables file; that it is Tables 1 and 2 is only in the File's description."
+  }
+ ],
+ "commission": [
+  {
+   "where": "steps 3 and 4",
+   "what": "The two sequencing runs are consecutive steps of one ordered list, which reads as NextSeq 2000 sequencing followed by NovaSeq 6000 sequencing of the same libraries. The paragraph says 'either ... or': each set of experiments used one instrument.",
+   "severity": "major"
+  },
+  {
+   "where": "step 1 participants[1] and step 2 participants[1] role OBI:0000086 (reagent role)",
+   "what": "The paragraph states no role for either kit; the term's definition (takes part in a chemical reaction that yields data or a material output) is an inference about what the kits do.",
+   "severity": "minor"
+  },
+  {
+   "where": "step 15",
+   "what": "voom transformation is placed as a step after the differential expression analysis. The paragraph says the analysis was performed 'with voom transformation' and gives no order.",
+   "severity": "minor"
+  },
+  {
+   "where": "activity technique OBI:0001271 (transcription profiling by RNA sequencing assay) and name 'RNA-seq analysis'",
+   "what": "The paragraph never names or classifies the procedure as a whole; the only 'RNA-Seq' in it is part of a kit's name.",
+   "severity": "minor"
+  }
+ ],
+ "does_not_fit": [
+  "The supplier or manufacturer of a kit or reagent (Qiagen, Takara): a participant has no field for it.",
+  "Following a protocol that is not an Activity of the document ('according to the manufacturer's instructions').",
+  "Alternative branches and the condition for each: either instrument A or B, and which experiments each applies to. Steps are one ordered list.",
+  "A material that is one thing derived from another (lysate of macrophages): a participant takes one entity term.",
+  "A URL as the source of a tool that has no cited paper (BBSplit's SourceForge page): a participant holds a term, a record or a label, nothing else.",
+  "One tool being part of another or run inside another (featureCounts from Rsubread, limma in R).",
+  "A part of a File as the place results are shown (Supplementary Tables 1 and 2 within the supplementary-tables file)."
+ ],
+ "summary": "Of 14 actions, 12 carry a term whose looked-up label and definition fit, one (library preparation, defined as from DNA fragments) is wrong and voom is a label; the four cited tools point at their reference records and every number sits on the right step with a matching unit. The untyped remainder is uncited software and kits (labels), build, accession and annotation version held only in record names, and suppliers, the manufacturer's protocol and the experiment-to-instrument assignment, which are absent. The either/or of the two sequencers is flattened into two successive steps."
+}

@@ -1,0 +1,164 @@
+{
+ "a": "proc-ets2-methods-19-a",
+ "b": "proc-ets2-methods-19-b",
+ "steps": [
+  15,
+  15
+ ],
+ "activities": [
+  1,
+  1
+ ],
+ "technique": {
+  "a": 13,
+  "b": 12,
+  "shared": 10,
+  "jaccard": 0.67,
+  "shared_items": [
+   "EDAM:operation_0227 (Indexing)",
+   "EDAM:operation_0335 (Data formatting)",
+   "EDAM:operation_3219 (Read pre-processing)",
+   "EDAM:operation_3695 (Data filtering)",
+   "EDAM:operation_3802 (Data sorting)",
+   "OBI:0000650 (differential expression analysis data transformation)",
+   "OBI:0000711 (library preparation)",
+   "OBI:0002567 (sequence alignment)",
+   "OBI:0600047 (sequencing assay)",
+   "OBI:0666666 (RNA extraction)"
+  ],
+  "only_a": [
+   "OBI:0001271 (transcription profiling by RNA sequencing assay)",
+   "OBI:0002568 (sequence data feature count tabulation)",
+   "OBI:0002585 (sequence trimming)"
+  ],
+  "only_b": [
+   "EDAM:operation_3192 (Sequence trimming)",
+   "EDAM:operation_3800 (RNA-Seq quantification)"
+  ],
+  "by_label": {
+   "shared": 11,
+   "either": 14,
+   "jaccard": 0.79
+  }
+ },
+ "entity": {
+  "a": 15,
+  "b": 13,
+  "shared": 10,
+  "jaccard": 0.56,
+  "shared_items": [
+   "CHEBI:33697 (ribonucleic acid)",
+   "EFO:0010963 (Illumina NextSeq 2000)",
+   "OBI:0002630 (Illumina NovaSeq 6000)",
+   "OBI:1000036 (cell lysate)",
+   "urn:draft:ds-hg38",
+   "urn:paper:item-MOESM3",
+   "urn:paper:ref-CR74",
+   "urn:paper:ref-CR75",
+   "urn:paper:ref-CR76",
+   "urn:paper:ref-CR77"
+  ],
+  "only_a": [
+   "OBI:0000880 (RNA extract)",
+   "OBI:0002582 (sequence library feature count data)",
+   "SO:0000150 (read)",
+   "urn:draft:ds-u13369",
+   "urn:draft:file-gtf"
+  ],
+  "only_b": [
+   "OBI:0000973 (sequence data)",
+   "urn:draft:ds-gtf-grch38",
+   "urn:draft:ds-rdna-u13369"
+  ],
+  "by_label": {
+   "shared": 10,
+   "either": 18,
+   "jaccard": 0.56
+  }
+ },
+ "entity_with_role": {
+  "a": 15,
+  "b": 13,
+  "shared": 9,
+  "jaccard": 0.47,
+  "shared_items": [
+   "CHEBI:33697 (ribonucleic acid) / -",
+   "EFO:0010963 (Illumina NextSeq 2000) / -",
+   "OBI:0002630 (Illumina NovaSeq 6000) / -",
+   "OBI:1000036 (cell lysate) / -",
+   "urn:paper:item-MOESM3 / -",
+   "urn:paper:ref-CR74 / -",
+   "urn:paper:ref-CR75 / -",
+   "urn:paper:ref-CR76 / -",
+   "urn:paper:ref-CR77 / -"
+  ],
+  "only_a": [
+   "OBI:0000880 (RNA extract) / -",
+   "OBI:0002582 (sequence library feature count data) / -",
+   "SO:0000150 (read) / -",
+   "urn:draft:ds-hg38 / OBI:0002477 (reference genome role)",
+   "urn:draft:ds-u13369 / -",
+   "urn:draft:file-gtf / -"
+  ],
+  "only_b": [
+   "OBI:0000973 (sequence data) / -",
+   "urn:draft:ds-gtf-grch38 / -",
+   "urn:draft:ds-hg38 / -",
+   "urn:draft:ds-rdna-u13369 / -"
+  ]
+ },
+ "setting_kind": {
+  "a": 5,
+  "b": 5,
+  "shared": 2,
+  "jaccard": 0.25,
+  "shared_items": [
+   "ADJUSTED_FOR",
+   "GENEPIO:0000089 (phred quality score)"
+  ],
+  "only_a": [
+   "GENEPIO:0000076 (read length)",
+   "GENEPIO:0100829 (minimum posttrimming read length)",
+   "NCIT:C175894 (Sequencing Library Read Layout Indicator)"
+  ],
+  "only_b": [
+   "ANALYSIS_THRESHOLD",
+   "EDAM:format_1915 (Format)",
+   "NCIT:C153362 (Read Length)"
+  ],
+  "by_label": {
+   "shared": 3,
+   "either": 7,
+   "jaccard": 0.43
+  }
+ },
+ "quantity": {
+  "a": 5,
+  "b": 5,
+  "shared": 2,
+  "jaccard": 0.25,
+  "shared_items": [
+   "CHEBI:33697 (ribonucleic acid) / 10 / UO:0000024 (nanogram)",
+   "GENEPIO:0000089 (phred quality score) / 24 / None"
+  ],
+  "only_a": [
+   "GENEPIO:0000076 (read length) / 100 / UO:0000244 (base pair)",
+   "GENEPIO:0000076 (read length) / 50 / UO:0000244 (base pair)",
+   "GENEPIO:0100829 (minimum posttrimming read length) / 20 / UO:0000244 (base pair)"
+  ],
+  "only_b": [
+   "ANALYSIS_THRESHOLD / 20 / UO:0000244 (base pair)",
+   "NCIT:C153362 (Read Length) / 100 / UO:0000244 (base pair)",
+   "NCIT:C153362 (Read Length) / 50 / UO:0000244 (base pair)"
+  ]
+ },
+ "runs_other_procedure": {
+  "a": 0,
+  "b": 0,
+  "shared": 0,
+  "jaccard": null,
+  "shared_items": [],
+  "only_a": [],
+  "only_b": []
+ }
+}

@@ -1,0 +1,102 @@
+[
+ {
+  "n": 1,
+  "kind": "participant",
+  "quote": "TPP macrophages"
+ },
+ {
+  "n": 2,
+  "kind": "action",
+  "quote": "generated"
+ },
+ {
+  "n": 3,
+  "kind": "dependency",
+  "quote": "as described previously"
+ },
+ {
+  "n": 4,
+  "kind": "setting",
+  "quote": "On day 4 of culture"
+ },
+ {
+  "n": 5,
+  "kind": "participant",
+  "quote": "PD-0325901"
+ },
+ {
+  "n": 6,
+  "kind": "amount",
+  "quote": "0.5 μM"
+ },
+ {
+  "n": 7,
+  "kind": "source",
+  "quote": "Sigma-Aldrich"
+ },
+ {
+  "n": 8,
+  "kind": "role",
+  "quote": "vehicle"
+ },
+ {
+  "n": 9,
+  "kind": "participant",
+  "quote": "DMSO"
+ },
+ {
+  "n": 10,
+  "kind": "action",
+  "quote": "added"
+ },
+ {
+  "n": 11,
+  "kind": "other",
+  "quote": "PD-0325901 (0.5 μM, Sigma-Aldrich) or vehicle (DMSO)"
+ },
+ {
+  "n": 12,
+  "kind": "participant",
+  "quote": "Cells"
+ },
+ {
+  "n": 13,
+  "kind": "action",
+  "quote": "collected"
+ },
+ {
+  "n": 14,
+  "kind": "setting",
+  "quote": "on day 6"
+ },
+ {
+  "n": 15,
+  "kind": "participant",
+  "quote": "RNA"
+ },
+ {
+  "n": 16,
+  "kind": "action",
+  "quote": "extracted"
+ },
+ {
+  "n": 17,
+  "kind": "action",
+  "quote": "sequenced"
+ },
+ {
+  "n": 18,
+  "kind": "dependency",
+  "quote": "extracted and sequenced as described"
+ },
+ {
+  "n": 19,
+  "kind": "dependency",
+  "quote": "sequenced as described"
+ },
+ {
+  "n": 20,
+  "kind": "dependency",
+  "quote": "Cells were collected on day 6 and RNA was extracted and sequenced"
+ }
+]

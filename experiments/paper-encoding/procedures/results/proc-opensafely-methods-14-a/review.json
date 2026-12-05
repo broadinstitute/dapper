@@ -1,0 +1,333 @@
+{
+ "workspace": "proc-opensafely-methods-14-a",
+ "items": [
+  {
+   "n": 1,
+   "kind": "action",
+   "quote": "depicted in a flowchart",
+   "verdict": "typed",
+   "where": "step 1 technique OBI:0200111 (data visualization)",
+   "note": "Definition: graphically represent data, outputting images or diagrams. The flowchart itself is only an entity_label (HAS_OUTPUT)."
+  },
+  {
+   "n": 2,
+   "kind": "participant",
+   "quote": "Patient numbers",
+   "verdict": "label",
+   "where": "step 1 participants[0] entity_label 'patient numbers'",
+   "note": ""
+  },
+  {
+   "n": 3,
+   "kind": "action",
+   "quote": "The Kaplan-Meier failure function was estimated",
+   "verdict": "typed",
+   "where": "step 2 technique OBI:0200088 (Kaplan Meier)",
+   "note": "The estimated quantity, the failure function, is only an entity_label on the output."
+  },
+  {
+   "n": 4,
+   "kind": "setting",
+   "quote": "by age group",
+   "verdict": "label",
+   "where": "step 2 attributes[0] setting STRATIFIED_BY, value_label 'age group'",
+   "note": "Kind typed as a DAPPER setting; value is a value_label."
+  },
+  {
+   "n": 5,
+   "kind": "setting",
+   "quote": "and sex",
+   "verdict": "typed",
+   "where": "step 2 attributes[1] setting STRATIFIED_BY, has_qualitative_value PATO:0000047 (biological sex)",
+   "note": ""
+  },
+  {
+   "n": 6,
+   "kind": "action",
+   "quote": "a Cox proportional hazards model was fitted",
+   "verdict": "typed",
+   "where": "step 3 technique OBI:0200195 (proportional hazards model estimation)",
+   "note": "The label does not say Cox; the definition is a proportional hazards model estimating covariate effects on time to failure."
+  },
+  {
+   "n": 7,
+   "kind": "participant",
+   "quote": "For each potential risk factor",
+   "verdict": "label",
+   "where": "step 3 participants[0] entity_label 'potential risk factor'",
+   "note": "That one model was fitted per risk factor ('for each') is not recorded."
+  },
+  {
+   "n": 8,
+   "kind": "setting",
+   "quote": "with days in study as the timescale",
+   "verdict": "label",
+   "where": "step 3 participants[1] HAS_INPUT entity_label 'days in study'",
+   "note": "Present only as a labelled input; that it is the timescale is not recorded."
+  },
+  {
+   "n": 9,
+   "kind": "setting",
+   "quote": "stratified by geographic area (STP)",
+   "verdict": "label",
+   "where": "step 3 attributes[0] setting STRATIFIED_BY, value_label 'geographic area (STP)'",
+   "note": "Kind typed; value is a value_label."
+  },
+  {
+   "n": 10,
+   "kind": "setting",
+   "quote": "adjusted for sex",
+   "verdict": "typed",
+   "where": "step 3 attributes[1] setting ADJUSTED_FOR, has_qualitative_value PATO:0000047 (biological sex)",
+   "note": ""
+  },
+  {
+   "n": 11,
+   "kind": "setting",
+   "quote": "and age",
+   "verdict": "typed",
+   "where": "step 3 attributes[2] setting ADJUSTED_FOR, has_qualitative_value PATO:0000011 (age)",
+   "note": ""
+  },
+  {
+   "n": 12,
+   "kind": "setting",
+   "quote": "modelled using restricted cubic splines",
+   "verdict": "missing",
+   "where": "",
+   "note": "The spline appears only in the Paragraph text and the step pointer, not in step 3."
+  },
+  {
+   "n": 13,
+   "kind": "purpose",
+   "quote": "Violations of the proportional hazards assumption were explored",
+   "verdict": "missing",
+   "where": "",
+   "note": "Step 4 is a generic statistical hypothesis test; the proportional hazards assumption is nowhere in it."
+  },
+  {
+   "n": 14,
+   "kind": "action",
+   "quote": "testing for a zero slope in the scaled Schoenfeld residuals",
+   "verdict": "typed",
+   "where": "step 4 technique OBI:0000673 (statistical hypothesis test)",
+   "note": "Generic parent term: true of 'testing', but which test is not identified."
+  },
+  {
+   "n": 15,
+   "kind": "participant",
+   "quote": "scaled Schoenfeld residuals",
+   "verdict": "label",
+   "where": "step 4 participants[0] entity_label 'scaled Schoenfeld residuals'",
+   "note": ""
+  },
+  {
+   "n": 16,
+   "kind": "setting",
+   "quote": "a zero slope",
+   "verdict": "missing",
+   "where": "",
+   "note": "The null (zero slope) is not recorded."
+  },
+  {
+   "n": 17,
+   "kind": "action",
+   "quote": "included in a single multivariable Cox proportional hazards model",
+   "verdict": "typed",
+   "where": "step 5 technique OBI:0200195 (proportional hazards model estimation)",
+   "note": "'single' and 'multivariable' are not recorded; the same term as step 3."
+  },
+  {
+   "n": 18,
+   "kind": "dependency",
+   "quote": "were then included",
+   "verdict": "typed",
+   "where": "step 5 follows steps 3 and 4 in the ordered steps list",
+   "note": "Order is carried by list position only, which the structure treats as part of the Activity's identity; no explicit link to step 3."
+  },
+  {
+   "n": 19,
+   "kind": "participant",
+   "quote": "All potential risk factors",
+   "verdict": "missing",
+   "where": "",
+   "note": "Step 5 lists individual variables; nothing says they are all the potential risk factors of step 3."
+  },
+  {
+   "n": 20,
+   "kind": "setting",
+   "quote": "including age",
+   "verdict": "typed",
+   "where": "step 5 participants[0] HAS_INPUT entity PATO:0000011 (age)",
+   "note": "Recorded as an input participant, not ADJUSTED_FOR as in step 3."
+  },
+  {
+   "n": 21,
+   "kind": "setting",
+   "quote": "(again modelled as a spline)",
+   "verdict": "missing",
+   "where": "",
+   "note": "Spline for age in the multivariable model is not recorded."
+  },
+  {
+   "n": 22,
+   "kind": "setting",
+   "quote": "sex, BMI",
+   "verdict": "typed",
+   "where": "step 5 participants[1] HAS_INPUT entity PATO:0000047 (biological sex)",
+   "note": ""
+  },
+  {
+   "n": 23,
+   "kind": "setting",
+   "quote": "BMI",
+   "verdict": "typed",
+   "where": "step 5 participants[2] HAS_INPUT entity EFO:0004340 (body mass index)",
+   "note": ""
+  },
+  {
+   "n": 24,
+   "kind": "setting",
+   "quote": "smoking",
+   "verdict": "typed",
+   "where": "step 5 participants[3] HAS_INPUT entity EFO:0004318 (smoking behavior)",
+   "note": "Definition: inhaling and exhaling tobacco smoke."
+  },
+  {
+   "n": 25,
+   "kind": "setting",
+   "quote": "index of multiple deprivation quintile",
+   "verdict": "label",
+   "where": "step 5 participants[4] entity_label 'index of multiple deprivation quintile'",
+   "note": ""
+  },
+  {
+   "n": 26,
+   "kind": "setting",
+   "quote": "comorbidities",
+   "verdict": "wrong",
+   "where": "step 5 participants[5] HAS_INPUT entity urn:method:covariates (stub Activity 'Covariates')",
+   "note": "The entity meant to stand for the comorbidities is a procedure record named 'Covariates': a methods section, not comorbidities, and wider than them. An Activity is also outside the documented range of entity (ontology term, Dataset, File, Publication)."
+  },
+  {
+   "n": 27,
+   "kind": "dependency",
+   "quote": "comorbidities listed above",
+   "verdict": "typed",
+   "where": "step 5 participants[5] entity urn:method:covariates (stub: methods section 'Covariates')",
+   "note": "Of the stub headings, 'Covariates' is the one that can be 'listed above' for comorbidities. The reference sits in a participant's entity, not in has_part."
+  },
+  {
+   "n": 28,
+   "kind": "setting",
+   "quote": "stratified by STP",
+   "verdict": "label",
+   "where": "step 5 attributes[0] setting STRATIFIED_BY, value_label 'STP'",
+   "note": "Kind typed; value is a value_label."
+  },
+  {
+   "n": 29,
+   "kind": "action",
+   "quote": "Hazard ratios from the age/sex adjusted and fully adjusted models are reported",
+   "verdict": "wrong",
+   "where": "step 6 technique STATO:0000175 (confidence interval calculation)",
+   "note": "The text's action is reporting hazard ratios; the term is a transformation that determines a confidence interval. Reporting is not recorded."
+  },
+  {
+   "n": 30,
+   "kind": "participant",
+   "quote": "Hazard ratios",
+   "verdict": "typed",
+   "where": "step 6 participants[0] HAS_INPUT entity STATO:0000677 (hazard ratio)",
+   "note": ""
+  },
+  {
+   "n": 31,
+   "kind": "dependency",
+   "quote": "from the age/sex adjusted",
+   "verdict": "missing",
+   "where": "",
+   "note": "Step 6 does not refer to step 3; a step cannot reference another step."
+  },
+  {
+   "n": 32,
+   "kind": "dependency",
+   "quote": "and fully adjusted models",
+   "verdict": "missing",
+   "where": "",
+   "note": "Step 6 does not refer to step 5."
+  },
+  {
+   "n": 33,
+   "kind": "participant",
+   "quote": "confidence intervals",
+   "verdict": "typed",
+   "where": "step 6 participants[1] HAS_OUTPUT entity STATO:0000231 (95% confidence interval)",
+   "note": ""
+  },
+  {
+   "n": 34,
+   "kind": "setting",
+   "quote": "95%",
+   "verdict": "typed",
+   "where": "step 6 participants[1] entity STATO:0000231 (95% confidence interval)",
+   "note": "The level is carried by the term's own label and definition ('covers 95%'), not as a number with UO:0000187 percent. Counted typed because the identifier means the 95% level; a stricter reading of the number rule would make this missing."
+  },
+  {
+   "n": 35,
+   "kind": "action",
+   "quote": "Models were also refitted",
+   "verdict": "typed",
+   "where": "step 7 technique OBI:0200195 (proportional hazards model estimation)",
+   "note": "'Models' in the text are the Cox models above."
+  },
+  {
+   "n": 36,
+   "kind": "dependency",
+   "quote": "also refitted",
+   "verdict": "missing",
+   "where": "",
+   "note": "Step 7 does not say which models (steps 3 and 5) were refitted."
+  },
+  {
+   "n": 37,
+   "kind": "setting",
+   "quote": "with age group fitted as a categorical variable",
+   "verdict": "label",
+   "where": "step 7 participants[0] HAS_INPUT entity_label 'age group'",
+   "note": "'categorical variable' is not recorded."
+  },
+  {
+   "n": 38,
+   "kind": "purpose",
+   "quote": "in order to obtain hazard ratios by age group",
+   "verdict": "typed",
+   "where": "step 7 participants[1] HAS_OUTPUT entity STATO:0000677 (hazard ratio)",
+   "note": "The purpose is recorded as the step's output. 'by age group' is not attached to the output; age group is only a labelled input."
+  }
+ ],
+ "commission": [
+  {
+   "where": "step 6 technique STATO:0000175",
+   "what": "Asserts a confidence interval calculation as a step, with the hazard ratio as its input. The paragraph says only that hazard ratios are reported with 95% confidence intervals (same field as item 29, judged wrong).",
+   "severity": "minor"
+  },
+  {
+   "where": "step 5 participants[5] entity urn:method:covariates",
+   "what": "Asserts the whole 'Covariates' procedure as an input of the multivariable model. The paragraph names only the comorbidities listed above (same field as item 26, judged wrong).",
+   "severity": "minor"
+  }
+ ],
+ "does_not_fit": [
+  "How a model term enters the model: 'modelled using restricted cubic splines', 'fitted as a categorical variable'. A setting has a kind and one value, with no modifier.",
+  "The timescale of a survival model: no setting kind for it, so it became a labelled input.",
+  "What a hypothesis test tests for (the null, 'a zero slope') and what assumption it checks.",
+  "A step referring to another step of the same Activity: which models' residuals were tested, which models' hazard ratios are reported, which models were refitted. has_part takes an Activity only.",
+  "Iteration: 'for each potential risk factor' one model was fitted.",
+  "Purpose ('explored violations of the proportional hazards assumption'), left out by design.",
+  "A reporting statement ('are reported with'): it is not an analysis step and no technique term was used for it.",
+  "A participant defined by another section ('comorbidities listed above'): the only way to say it was an Activity reference in entity.",
+  "The grouping of an output ('hazard ratios by age group')."
+ ],
+ "summary": "The seven sentences map to seven steps in the right order, and most techniques and the simple covariates (age, sex, BMI, smoking) carry terms whose definitions fit. Lost or label-only: splines, the timescale, STP, age group, the Schoenfeld residuals and their null, and every link between steps. Two identifiers do not mean what the text says: a 'Covariates' procedure standing in for comorbidities, and a confidence interval calculation standing in for reporting."
+}

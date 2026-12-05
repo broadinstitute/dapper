@@ -1,0 +1,31 @@
+activities:
+  - id: urn:draft:act-1
+    name: MEK inhibition in TPP macrophages
+    steps:
+      - has_part: urn:method:monocyte-derived-macrophage-differentiation
+        participants:
+          - {participation: HAS_OUTPUT, entity_label: TPP macrophages}
+      - technique: OBI:0000274
+        participants:
+          - {participation: HAS_INPUT, entity: CHEBI:88249, role: OBI:0000847,
+             has_quantitative_value: {has_numeric_value: 0.5, has_unit: UO:0000064}}
+          - {participation: HAS_INPUT, entity: CHEBI:28262, role: OBI:0000214}
+        attributes:
+          - {has_attribute_type: EFO:0000724,
+             has_quantitative_value: {has_numeric_value: 4, has_unit: UO:0000033}}
+      - technique: OBI:0000659
+        participants:
+          - {participation: HAS_INPUT, entity_label: TPP macrophages}
+        attributes:
+          - {has_attribute_type: EFO:0000724,
+             has_quantitative_value: {has_numeric_value: 6, has_unit: UO:0000033}}
+      - has_part: urn:method:rna-seq-analysis
+scientific_accounts:
+  - id: urn:draft:account-1
+    account_kind: PROCEDURE
+    describes: [urn:draft:act-1]
+step_pointers:
+  - {target: urn:draft:act-1, locator: "1", exact_text: "TPP macrophages were generated as described previously."}
+  - {target: urn:draft:act-1, locator: "2", exact_text: "On day 4 of culture, PD-0325901 (0.5 μM, Sigma-Aldrich) or vehicle (DMSO) was added."}
+  - {target: urn:draft:act-1, locator: "3", exact_text: "Cells were collected on day 6"}
+  - {target: urn:draft:act-1, locator: "4", exact_text: "RNA was extracted and sequenced as described."}

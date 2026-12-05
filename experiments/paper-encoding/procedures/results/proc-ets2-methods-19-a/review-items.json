@@ -1,0 +1,322 @@
+[
+ {
+  "n": 1,
+  "kind": "action",
+  "quote": "RNA was isolated"
+ },
+ {
+  "n": 2,
+  "kind": "participant",
+  "quote": "RNA"
+ },
+ {
+  "n": 3,
+  "kind": "participant",
+  "quote": "macrophage lysates"
+ },
+ {
+  "n": 4,
+  "kind": "participant",
+  "quote": "AllPrep DNA/RNA Micro Kit"
+ },
+ {
+  "n": 5,
+  "kind": "source",
+  "quote": "Qiagen"
+ },
+ {
+  "n": 6,
+  "kind": "action",
+  "quote": "sequencing libraries were prepared"
+ },
+ {
+  "n": 7,
+  "kind": "participant",
+  "quote": "sequencing libraries"
+ },
+ {
+  "n": 8,
+  "kind": "amount",
+  "quote": "10 ng RNA"
+ },
+ {
+  "n": 9,
+  "kind": "dependency",
+  "quote": "prepared from 10 ng RNA"
+ },
+ {
+  "n": 10,
+  "kind": "participant",
+  "quote": "SMARTer Stranded Total RNA-Seq Kit v2 Pico Input Mammalian"
+ },
+ {
+  "n": 11,
+  "kind": "source",
+  "quote": "Takara"
+ },
+ {
+  "n": 12,
+  "kind": "dependency",
+  "quote": "according to the manufacturer’s instructions"
+ },
+ {
+  "n": 13,
+  "kind": "action",
+  "quote": "Libraries were sequenced"
+ },
+ {
+  "n": 14,
+  "kind": "dependency",
+  "quote": "Libraries were sequenced on either"
+ },
+ {
+  "n": 15,
+  "kind": "participant",
+  "quote": "NextSeq 2000"
+ },
+ {
+  "n": 16,
+  "kind": "amount",
+  "quote": "50 bp"
+ },
+ {
+  "n": 17,
+  "kind": "setting",
+  "quote": "50 bp paired-end reads"
+ },
+ {
+  "n": 18,
+  "kind": "other",
+  "quote": "CRISPR"
+ },
+ {
+  "n": 19,
+  "kind": "other",
+  "quote": "roxadustat"
+ },
+ {
+  "n": 20,
+  "kind": "other",
+  "quote": "PD-0325901 experiments"
+ },
+ {
+  "n": 21,
+  "kind": "participant",
+  "quote": "NovaSeq 6000"
+ },
+ {
+  "n": 22,
+  "kind": "amount",
+  "quote": "100 bp"
+ },
+ {
+  "n": 23,
+  "kind": "setting",
+  "quote": "100 bp paired-end reads"
+ },
+ {
+  "n": 24,
+  "kind": "other",
+  "quote": "overexpression experiments"
+ },
+ {
+  "n": 25,
+  "kind": "action",
+  "quote": "preprocessed"
+ },
+ {
+  "n": 26,
+  "kind": "participant",
+  "quote": "MultiQC"
+ },
+ {
+  "n": 27,
+  "kind": "action",
+  "quote": "Reads were trimmed"
+ },
+ {
+  "n": 28,
+  "kind": "participant",
+  "quote": "Trim Galore"
+ },
+ {
+  "n": 29,
+  "kind": "setting",
+  "quote": "Phred score 24"
+ },
+ {
+  "n": 30,
+  "kind": "action",
+  "quote": "filtered to remove reads <20 bp"
+ },
+ {
+  "n": 31,
+  "kind": "setting",
+  "quote": "<20 bp"
+ },
+ {
+  "n": 32,
+  "kind": "action",
+  "quote": "Ribosomal reads (mapping to human ribosomal DNA complete repeating unit; GenBank: U13369 .1) were removed"
+ },
+ {
+  "n": 33,
+  "kind": "participant",
+  "quote": "Ribosomal reads"
+ },
+ {
+  "n": 34,
+  "kind": "participant",
+  "quote": "human ribosomal DNA complete repeating unit"
+ },
+ {
+  "n": 35,
+  "kind": "source",
+  "quote": "GenBank: U13369 .1"
+ },
+ {
+  "n": 36,
+  "kind": "participant",
+  "quote": "BBSplit"
+ },
+ {
+  "n": 37,
+  "kind": "source",
+  "quote": "https://sourceforge.net/projects/bbmap/"
+ },
+ {
+  "n": 38,
+  "kind": "action",
+  "quote": "Reads were aligned"
+ },
+ {
+  "n": 39,
+  "kind": "participant",
+  "quote": "the human genome"
+ },
+ {
+  "n": 40,
+  "kind": "setting",
+  "quote": "hg38"
+ },
+ {
+  "n": 41,
+  "kind": "participant",
+  "quote": "HISAT2"
+ },
+ {
+  "n": 42,
+  "kind": "source",
+  "quote": "ref. 74"
+ },
+ {
+  "n": 43,
+  "kind": "action",
+  "quote": "converted to BAM files"
+ },
+ {
+  "n": 44,
+  "kind": "participant",
+  "quote": "BAM files"
+ },
+ {
+  "n": 45,
+  "kind": "action",
+  "quote": "sorted"
+ },
+ {
+  "n": 46,
+  "kind": "action",
+  "quote": "indexed"
+ },
+ {
+  "n": 47,
+  "kind": "participant",
+  "quote": "SAMtools"
+ },
+ {
+  "n": 48,
+  "kind": "source",
+  "quote": "SAMtools75"
+ },
+ {
+  "n": 49,
+  "kind": "action",
+  "quote": "Gene read counts were obtained"
+ },
+ {
+  "n": 50,
+  "kind": "participant",
+  "quote": "Gene read counts"
+ },
+ {
+  "n": 51,
+  "kind": "participant",
+  "quote": "featureCounts program"
+ },
+ {
+  "n": 52,
+  "kind": "source",
+  "quote": "program76"
+ },
+ {
+  "n": 53,
+  "kind": "participant",
+  "quote": "Rsubread"
+ },
+ {
+  "n": 54,
+  "kind": "participant",
+  "quote": "GTF annotation file"
+ },
+ {
+  "n": 55,
+  "kind": "setting",
+  "quote": "GRCh38"
+ },
+ {
+  "n": 56,
+  "kind": "setting",
+  "quote": "v.102"
+ },
+ {
+  "n": 57,
+  "kind": "action",
+  "quote": "Differential expression analysis was performed"
+ },
+ {
+  "n": 58,
+  "kind": "participant",
+  "quote": "R"
+ },
+ {
+  "n": 59,
+  "kind": "participant",
+  "quote": "limma"
+ },
+ {
+  "n": 60,
+  "kind": "source",
+  "quote": "limma77"
+ },
+ {
+  "n": 61,
+  "kind": "action",
+  "quote": "voom transformation"
+ },
+ {
+  "n": 62,
+  "kind": "participant",
+  "quote": "donor"
+ },
+ {
+  "n": 63,
+  "kind": "role",
+  "quote": "as a covariate"
+ },
+ {
+  "n": 64,
+  "kind": "other",
+  "quote": "Differential expression results are shown in Supplementary Tables 1 and 2"
+ }
+]

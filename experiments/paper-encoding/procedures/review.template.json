@@ -1,0 +1,12 @@
+{
+  "workspace": "proc-<paper>-<unit>-a",
+  "items": [
+    {"n": 1, "kind": "action", "quote": "words of the paragraph", "verdict": "typed",
+     "where": "step 2 technique OBI:0000000 (label as looked up)", "note": ""}
+  ],
+  "commission": [
+    {"where": "step 3 participants[1]", "what": "what the encoding asserts that the paragraph does not say", "severity": "minor"}
+  ],
+  "does_not_fit": ["one line per kind of content the structure had no place for"],
+  "summary": "three sentences at most"
+}
