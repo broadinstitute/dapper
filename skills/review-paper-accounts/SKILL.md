@@ -1,6 +1,8 @@
 ---
 name: review-paper-accounts
 description: Review and score how faithfully a published paper has been encoded as DAPPER ScientificAccounts (one account and Paragraph per paragraph or legend), and how well the records can be cited and built on. Use this whenever someone asks to check, review, audit, grade or score a paper-to-DAPPER extraction, a literature ScientificAccount encoding, or the output of the paper-to-scientific-accounts skill, including comparing two encodings of the same paper or judging whether a DAPPER schema change helped.
+metadata:
+  version: 0.3.0-a1
 ---
 
 # Review a paper encoding for faithfulness (checklist 4)
@@ -32,8 +34,8 @@ Under the encoding's workspace:
   checker supplies.
 - `output/declined.json`: units the encoder declined, with reasons.
 - `output/check.json` and `output/metrics.json`: the mechanical layer.
-- The DAPPER checkout (`<DAPPER>`: two folders above this skill; if the skill folder is a link, above where it
-  points): `schema/*.yaml` define every class and field; `docs/guides/claims.md`,
+- The DAPPER checkout (`<DAPPER>`: `$DAPPER_HOME` when it is set, as it must be for a skill installed with
+  `npx skills add`; otherwise two folders above this skill, or, if the skill folder is a link, above where it points): `schema/*.yaml` define every class and field; `docs/guides/claims.md`,
   `docs/guides/papers.md` and `docs/guides/procedures.md` (steps, and which ontology terms fit) explain the model.
 - `output/located.yaml`, when the encoder located the encoding in the paper's PDF. Open `portal/paper.html`
   with it and the PDF to see each record at its words; the places are not scored.

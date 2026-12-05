@@ -46,6 +46,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import re
 import sys
 import tempfile
@@ -96,12 +97,35 @@ def normalise(text: str) -> str:
 
 
 def find_dapper(explicit: str | None) -> Path:
-    candidates = [Path(explicit)] if explicit else []
+    """The DAPPER checkout: --dapper, else $DAPPER_HOME, else the checkout this script sits in."""
+    candidates = [Path(explicit).expanduser()] if explicit else []
+    if os.environ.get("DAPPER_HOME"):
+        candidates.append(Path(os.environ["DAPPER_HOME"]).expanduser())
     candidates += [p for p in HERE.parents]
     for c in candidates:
         if (c / "schema" / "dapper.yaml").exists() and (c / "identity" / "dapper_identity.py").exists():
             return c.resolve()
-    sys.exit("cannot find a DAPPER checkout; pass --dapper /path/to/dapper")
+    sys.exit("cannot find a DAPPER checkout: set DAPPER_HOME to your DAPPER clone, or pass --dapper /path/to/dapper")
+
+
+def skill_version(skill_dir: Path) -> str | None:
+    """metadata.version from a skill's SKILL.md front matter."""
+    text = (skill_dir / "SKILL.md").read_text() if (skill_dir / "SKILL.md").exists() else ""
+    if not text.startswith("---"):
+        return None
+    front = yaml.safe_load(text.split("---", 2)[1]) or {}
+    version = (front.get("metadata") or {}).get("version")
+    return str(version) if version is not None else None
+
+
+def check_versions(root: Path, skill_dir: Path = HERE.parent) -> None:
+    """Refuse to run when the skill and the DAPPER checkout are different releases."""
+    mine = skill_version(skill_dir)
+    schema = yaml.safe_load((root / "schema" / "dapper.yaml").read_text()) or {}
+    theirs = str(schema.get("version")) if schema.get("version") is not None else None
+    if mine and theirs and mine != theirs:
+        sys.exit(f"this skill is version {mine} but the DAPPER checkout at {root} is {theirs}: bring both to the "
+                 f"same release (see docs/guides/paper-skills.md in DAPPER)")
 
 
 def load_yaml(path: Path) -> dict:
@@ -1333,7 +1357,7 @@ def metrics_of(doc: dict, status: dict, origin: dict[str, str], labels: dict, un
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--workspace", required=True, type=Path)
-    parser.add_argument("--dapper", help="DAPPER checkout to check against (default: the one this script is in)")
+    parser.add_argument("--dapper", help="DAPPER checkout to check against (default: $DAPPER_HOME, else the one this script is in)")
     parser.add_argument("--offline", action="store_true", help="skip ontology-term lookups")
     parser.add_argument("--unit", help="check one unit file (with shared.yaml) instead of the whole paper")
     parser.add_argument("--extractor", default=EXTRACTOR_AGENT, help="IRI of the agent the accounts are attributed to")
@@ -1342,6 +1366,7 @@ def main() -> int:
     args = parser.parse_args()
     ws = args.workspace.resolve()
     root = find_dapper(args.dapper)
+    check_versions(root)
     for sub in ("identity", "tools", "lint"):
         sys.path.insert(0, str(root / sub))
     import dapper_identity as di

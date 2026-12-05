@@ -51,6 +51,37 @@ transcribe every sentence: plans and speculation are left out.
 4. Start Claude Code in any folder and type `/`. Both skills should be listed as `/paper-to-scientific-accounts`
    and `/review-paper-accounts`.
 
+### Or install with `npx skills`
+
+The [`skills`](https://github.com/vercel-labs/skills) command-line tool (Node.js 22.20 or later) installs skills
+from a GitHub repository. It copies the skill folders, so the copies cannot find the DAPPER checkout by
+themselves: you still clone DAPPER, and you tell the skills where it is with `DAPPER_HOME`.
+
+1. Clone DAPPER and check out 0.3.0, as in step 1 above.
+2. Set `DAPPER_HOME` in your shell profile (`~/.zshrc` or `~/.bashrc`), then open a new terminal:
+
+   ```bash
+   export DAPPER_HOME=~/src/dapper
+   ```
+
+3. Install both skills for Claude Code, at the same release as the clone:
+
+   ```bash
+   npx skills add broadinstitute/dapper@v0.3.0 \
+     --skill paper-to-scientific-accounts --skill review-paper-accounts -g -a claude-code
+   ```
+
+   `-g` installs them for every project (under `~/.claude/skills/`); `-a claude-code` installs them for Claude
+   Code only. Until 0.3.0 is tagged, pin the commit your clone is on instead of `v0.3.0`:
+   `broadinstitute/dapper@$(git -C ~/src/dapper rev-parse HEAD)`.
+
+4. Check as in steps 3 and 4 above.
+
+Each skill carries its release in its front matter (`metadata.version`, for example `0.3.0-a1`), the same as
+`schema/dapper.yaml` in the clone. The checker compares the two and stops with `this skill is version … but the
+DAPPER checkout … is …` when they differ, so an old skill is never run against a newer schema, or the other way
+round.
+
 ## Choose a paper
 
 The paper must be in PubMed Central under a CC BY licence, because the encoding stores every paragraph
@@ -117,13 +148,16 @@ Each account is highlighted where it was read in the PDF.
 cd ~/src/dapper && git pull
 ```
 
-The links in `~/.claude/skills/` follow the checkout, so there is nothing else to do.
+With the link install, the links in `~/.claude/skills/` follow the checkout, so there is nothing else to do.
+With `npx skills`, move the clone and the skills to the same release: check out the new tag in the clone, then run
+the `npx skills add` command of step 3 again with that tag. `npx skills list -g` shows what is installed.
 
 ## When something goes wrong
 
 | Message | What to do |
 |---|---|
-| `cannot find a DAPPER checkout; pass --dapper /path/to/dapper` | the skill folder was copied, not linked: link it as in step 2, or add `--dapper ~/src/dapper` |
+| `cannot find a DAPPER checkout: set DAPPER_HOME …` | the skill folder is a copy (`npx skills`, or copied by hand): set `DAPPER_HOME` to the clone, or link the skill as in step 2 |
+| `this skill is version … but the DAPPER checkout … is …` | the skill and the clone are different releases: bring them to the same one (Update, above) |
 | `refused: … does not carry a CC BY licence` | choose another paper |
 | `Under the threshold of 80%: this PDF is probably another rendition…` | the PDF is not the version of record, or the full text in PMC is the author manuscript; the encoding is still good, only the placement is skipped |
 | `uv: command not found` | install `uv` (above) |

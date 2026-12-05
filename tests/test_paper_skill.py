@@ -8,6 +8,7 @@ supply what it supplies, and refuse the faults the skill warns about.
 from __future__ import annotations
 
 import json
+import os
 import shutil
 import subprocess
 import sys
@@ -556,3 +557,44 @@ def test_speculation_is_left_out(checked, tmp_path):
     write(ws, files)
     code, report, printed = check(ws)
     assert code != 0 and "leaves speculation and plans out" in printed
+
+
+def _copied_skill(tmp_path: Path) -> Path:
+    """The skill folder as `npx skills add` leaves it: a copy outside the DAPPER checkout."""
+    skill = tmp_path / "paper-to-scientific-accounts"
+    shutil.copytree(CHECK.parents[1], skill, ignore=shutil.ignore_patterns("__pycache__"))
+    return skill
+
+
+def _run_copy(skill: Path, ws: Path, env_home: Path | None) -> str:
+    env = {k: v for k, v in os.environ.items() if k != "DAPPER_HOME"}
+    if env_home is not None:
+        env["DAPPER_HOME"] = str(env_home)
+    r = subprocess.run([sys.executable, str(skill / "scripts" / "check_paper.py"), "--workspace", str(ws), "--offline"],
+                       capture_output=True, text=True, env=env)
+    return r.stdout + r.stderr
+
+
+def test_a_copied_skill_finds_dapper_through_dapper_home(tmp_path):
+    skill = _copied_skill(tmp_path)
+    ws = tmp_path / "ws"
+    paper(ws)
+    assert "cannot find a DAPPER checkout: set DAPPER_HOME" in _run_copy(skill, ws, None)
+    out = _run_copy(skill, ws, REPO_ROOT)
+    assert "cannot find a DAPPER checkout" not in out and "this skill is version" not in out
+
+
+def test_a_skill_of_another_release_is_refused(tmp_path):
+    skill = _copied_skill(tmp_path)
+    text = (skill / "SKILL.md").read_text()
+    (skill / "SKILL.md").write_text(text.replace("  version: ", "  version: 9.9.9-", 1))
+    ws = tmp_path / "ws"
+    paper(ws)
+    assert "this skill is version 9.9.9-" in _run_copy(skill, ws, REPO_ROOT)
+
+
+@pytest.mark.parametrize("name", ["paper-to-scientific-accounts", "review-paper-accounts"])
+def test_skill_versions_match_the_schema(name):
+    front = yaml.safe_load((REPO_ROOT / "skills" / name / "SKILL.md").read_text().split("---", 2)[1])
+    schema = yaml.safe_load((REPO_ROOT / "schema" / "dapper.yaml").read_text())
+    assert str(front["metadata"]["version"]) == str(schema["version"])

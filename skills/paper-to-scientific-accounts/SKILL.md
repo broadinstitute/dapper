@@ -1,6 +1,8 @@
 ---
 name: paper-to-scientific-accounts
 description: Encode a published paper into DAPPER, paragraph by paragraph, as ScientificAccounts that are faithful to the text and that other accounts can cite and build on, with methods as structured procedure steps, every record tied to its place in the paper's PDF, and its numbers, panels and tables traced back to their source data where the paper allows. Use this whenever someone wants to extract, encode, ingest, structure or "DAPPER-ize" a paper, preprint or article (a PMCID, DOI or full-text XML) into ScientificAccounts, Claims, Propositions or an AccountCollection, or asks for the claims of a paper with their evidence, numbers and references as records, even if they do not name DAPPER classes.
+metadata:
+  version: 0.3.0-a1
 ---
 
 # Encode a paper as DAPPER ScientificAccounts
@@ -33,8 +35,11 @@ to…"): they are not claims anyone can build on.
 
 Requires DAPPER 0.3.0-a1 with the paper-encoding classes (`AccountCollection`, `TextPointer`,
 `Claim.assertion_strength`, the `ClaimScore` quantity fields, `account_kind`, `ActivityStep`, page-region
-`ValueLocator`s). `<DAPPER>` below is the checkout that holds this skill: when the skill folder is a link
-(installed under `~/.claude/skills/`), the checkout is two folders above where it points (`realpath` of this folder). Before the first run, read
+`ValueLocator`s). `<DAPPER>` below is the DAPPER checkout: `$DAPPER_HOME` when it is set (a skill installed with `npx skills
+add` is a copy and needs it), otherwise the checkout that holds this skill, two folders above this folder or, when
+the folder is a link, above where it points (`realpath`). If neither holds `schema/dapper.yaml`, stop and ask the
+user to clone DAPPER and set `DAPPER_HOME`. This skill's version (`metadata.version` above) must match
+`<DAPPER>/schema/dapper.yaml`; the checker refuses to run otherwise. Before the first run, read
 `references/patterns.md` here (the record patterns, with YAML) and `<DAPPER>/docs/guides/procedures.md` (how a
 methods paragraph becomes steps, and which ontologies to look in), and skim `<DAPPER>/docs/guides/papers.md` and
 `<DAPPER>/docs/guides/claims.md`. Look a field up in `<DAPPER>/schema/` when
