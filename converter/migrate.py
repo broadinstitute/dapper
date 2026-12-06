@@ -272,9 +272,15 @@ def from_0_3_0_a1(doc: dict, dismech_pages: dict[str, str] | None = None) -> lis
     return set_account_kinds(doc)
 
 
+def from_0_3_0(doc: dict, dismech_pages: dict[str, str] | None = None) -> list[str]:
+    """0.3.0 to 0.3.1. Nothing changes shape: 0.3.1 adds an optional context kind (DevelopmentalStageContext),
+    so every 0.3.0 record is valid as it is and keeps its id."""
+    return []
+
+
 # Each step: from-version -> (to-version, function). The function edits the
 # document in place, returns notes, and raises Refusal when it cannot convert.
-STEPS = {"0.2.1-a1": ("0.3.0-a1", to_0_3_0), "0.3.0-a1": ("0.3.0", from_0_3_0_a1)}
+STEPS = {"0.2.1-a1": ("0.3.0-a1", to_0_3_0), "0.3.0-a1": ("0.3.0", from_0_3_0_a1), "0.3.0": ("0.3.1", from_0_3_0)}
 
 
 def current_version() -> str:

@@ -2,7 +2,7 @@
 name: paper-to-scientific-accounts
 description: Encode a published paper into DAPPER, paragraph by paragraph, as ScientificAccounts that are faithful to the text and that other accounts can cite and build on, with methods as structured procedure steps, every record tied to its place in the paper's PDF, and its numbers, panels and tables traced back to their source data where the paper allows. Use this whenever someone wants to extract, encode, ingest, structure or "DAPPER-ize" a paper, preprint or article (a PMCID, DOI or full-text XML) into ScientificAccounts, Claims, Propositions or an AccountCollection, or asks for the claims of a paper with their evidence, numbers and references as records, even if they do not name DAPPER classes.
 metadata:
-  version: 0.3.0
+  version: 0.3.1
 ---
 
 # Encode a paper as DAPPER ScientificAccounts
@@ -33,7 +33,7 @@ to…"): they are not claims anyone can build on.
 - The records say nothing the paper does not say: no stronger wording, no added scope, no number, identifier or
   link between statements that the paper does not give. You encode the paper, not what you know of the field.
 
-Requires DAPPER 0.3.0 with the paper-encoding classes (`AccountCollection`, `TextPointer`,
+Requires DAPPER 0.3.1 with the paper-encoding classes (`AccountCollection`, `TextPointer`,
 `Claim.assertion_strength`, the `ClaimScore` quantity fields, `account_kind`, `ActivityStep`, page-region
 `ValueLocator`s). `<DAPPER>` below is the DAPPER checkout: `$DAPPER_HOME` when it is set (a skill installed with `npx skills
 add` is a copy and needs it), otherwise the checkout that holds this skill, two folders above this folder or, when
@@ -71,7 +71,9 @@ You write:
   `--unit` runs), so fold it into one that is named. A unit file may name records of `shared.yaml` and of other
   unit files.
 - Quote every `exact_text` and every statement in YAML (`"…"`): a ": " inside a quote ("chromosome 21:
-  40466236") otherwise breaks the file, and the error points at the line, not the cause.
+  40466236") otherwise breaks the file, and the error points at the line, not the cause. Quote any other value
+  that holds ": ", " #" (the rest of the line becomes a comment) or, inside `{…}` or `[…]`, a comma
+  (`{context_type: TissueContext, tissue: "UBERON:0002101"}`, `scope: "Forelimb, E11.5"`).
 - `output/units/<unit id>.yaml`: one file per unit, holding exactly one ScientificAccount and one Paragraph and
   the records only that unit uses. Plural record groups (`propositions`, `claims`, `claim_scores`,
   `evidence_items`, `questions`, `knowledge_gaps`, `hypotheses`, `activities`, `datasets`, `causal_variables`,
@@ -211,9 +213,13 @@ both put words in the authors' mouths, and a reviewer cannot tell them from the 
 - **What it is about.** Put the identifiers of the entities the statement names in `about_entities` (genes,
   variants, diseases, cell types, compounds, datasets, accessions the paper prints). Use the
   `subject_entity`/`relation`/`object_entity` triple only when the statement really is one binary relation.
-- **Scope.** Typed `contexts` for the organism, tissue, cell type, cell line or trait the unit states; words in
-  `scope` for conditions that have no context kind (a stimulation, a benchmark, a cohort, "in a majority of
-  cases", "especially when no homologue is available"). One context per kind: a result shown in two cell types
+- **Scope.** Typed `contexts` for the organism, tissue, cell type, cell line, developmental stage or trait the
+  unit states; words in `scope` for conditions that have no context kind (a stimulation, a benchmark, a cohort,
+  "in a majority of cases", "especially when no homologue is available"). Stage ontologies name spans, not
+  days: use the stage whose definition contains the paper's day (P0 is Theiler stage 27, P0 to P3), or for a
+  range ("E11.5–E15.5") the narrowest stage containing all of it, found among the stage's ancestors in OLS. Keep
+  the paper's words ("P0", "E11.5–E15.5") in `scope`. This is the one place a broader term is right (section 5).
+  A result reported at two stages separately is two Propositions, as for two cell types. One context per kind: a result shown in two cell types
   is two Propositions. This applies to a cited study's setting as much as to the paper's own, and to legends:
   a panel's cells and organism belong on its Propositions. When you make a statement self-contained, keep its
   scope exactly: do not drop an exception the paper states or narrow a general statement to its example.
@@ -413,11 +419,15 @@ an identifier the paper prints, or look the term up and copy it exactly:
 curl -fsS "https://www.ebi.ac.uk/ols4/api/search?q=inflammatory+macrophage&ontology=cl&rows=5&fieldList=obo_id,label,description"
 ```
 
-Ontologies: `ncbitaxon`, `uberon`, `cl`, `mondo`, `efo`, `go`, `hp`, `chebi`; for steps, `obi`, `stato`,
+Ontologies: `ncbitaxon`, `uberon`, `cl`, `mondo`, `efo`, `go`, `hp`, `chebi`; for a developmental stage,
+`mmusdv` (mouse: embryonic day 11.5 is Theiler stage 19, `MmusDv:0000026`, by its definition), `hsapdv` (human)
+or `uberon` (other species); for steps, `obi`, `stato`,
 `edam`, `pato` and `uo` too (`docs/guides/procedures.md` lists the terms already confirmed). A term must mean what
 the text says by its definition, not by its label: read the definition (the `description` above). A term with
 no definition (most of UO, some ChEBI) is judged by its label and its parent term. A human gene is
-`HGNC.SYMBOL:<symbol>`; a variant `dbSNP:rs…`; a cell line from Cellosaurus is `cellosaurus:<digits>`. Outside
+`HGNC.SYMBOL:<symbol>`; a mouse gene is `MGI:<digits>`, the `Mus musculus` row of
+`curl -fsS "https://www.alliancegenome.org/api/search?q=<symbol>&category=gene_search_result"`, which also finds
+a gene the paper names by a synonym (Prx1 is Prrx1); a variant `dbSNP:rs…`; a cell line from Cellosaurus is `cellosaurus:<digits>`. Outside
 biomedicine, an accession the paper prints (`PDB:6Y4F`) or a looked-up `wikidata:Q…` works; the checker does
 not verify those, so you must (space Wikidata requests a second apart; it rate-limits bursts). Choose the term that is the thing the paper names: as specific as its words,
 and no more ("intestinal mucosa" is not "colonic mucosa"; the CASP14 assessment is not the CASP series). If

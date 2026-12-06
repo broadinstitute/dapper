@@ -59,7 +59,8 @@ POINTER_KINDS = {"bibr": "reference", "fig": "figure", "table": "table",
 
 
 # Panel letters that directly follow a figure number: "e", "a–d", "e, f" (a list only when it is closed off).
-PANELS = re.compile(r"[a-z](?:[–-][a-z])?(?![a-z])(?:,\s?[a-z](?:[–-][a-z])?(?=[,;.)\s]|$)(?!\s[a-z]{2}))*")
+PANELS = re.compile(r"[a-zA-Z](?:[–-][a-zA-Z])?(?![a-zA-Z])(?:,\s?[a-zA-Z](?:[–-][a-zA-Z])?(?=[,;.)\s]|$)"
+                    r"(?!\s[a-zA-Z]{2}))*")
 
 
 def tag(e) -> str:
@@ -368,7 +369,8 @@ def items_of(root) -> dict[str, dict]:
 RANGE_DASH = ("–", "-", "‒", "—", "−")
 SUPPLEMENT_LABEL = re.compile(
     r"(Supplementary|Extended Data)\s+(Figs?\.?|Figures?|Tables?|Videos?|Methods|Notes?|Data|Algorithms?|Information)"
-    r"[\s\d,.a-z–-]*$")
+    # what may sit between the label and the number: other numbers, panel letters ("1a", "1A, B"), "and"
+    r"(?:[\s\d,.a-z–-]|(?<=[\d\s,–-])[A-Z](?![A-Za-z]))*$")
 
 
 def expand_ranges(unit: dict, references: dict) -> None:
@@ -405,7 +407,7 @@ def pointers_of(unit: dict, items: dict[str, dict], references: dict) -> list[di
             # the panel letters after the figure number, whether the markup tags "2b" or "Figure 2b"
             panel = re.sub(r"^(?:[A-Za-z. ]*?)\d+", "", a["text"]).strip() if a["kind"] == "figure" else \
                 (a["text"] if a["kind"] == "supplementary" else "")
-            if a["kind"] == "supplementary" and re.fullmatch(r"[\d.a-z–-]+", a["text"]):
+            if a["kind"] == "supplementary" and re.fullmatch(r"[\d.a-zA-Z–-]+(?:,\s?[a-zA-Z](?:[–-][a-zA-Z])?)*", a["text"]):
                 # "Supplementary Figs. 12, 13": a bare number says nothing without the label before it
                 label = SUPPLEMENT_LABEL.search(unit["text"][max(0, a["start"] - 80):a["start"]])
                 if label:
@@ -505,8 +507,9 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("pmcid", help="PubMed Central id, e.g. PMC11168933")
     parser.add_argument("--workspace", required=True, type=Path)
-    parser.add_argument("--methods", default="6",
-                        help="methods paragraphs in scope: 'all', 'none', or a number sampled evenly (default 6)")
+    parser.add_argument("--methods", default="all",
+                        help="methods paragraphs in scope: 'all' (default), 'none', or a number sampled evenly "
+                             "across the Methods section")
     parser.add_argument("--extended", action="store_true", help="put extended-data legends in scope")
     parser.add_argument("--only", default="", help="comma-separated unit ids: the scope is exactly these")
     args = parser.parse_args()

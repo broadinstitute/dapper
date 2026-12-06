@@ -1,4 +1,4 @@
-"""Tissue, cell-type, cell-line and organism contexts; contexts on evidence;
+"""Tissue, cell-type, cell-line, organism and developmental-stage contexts; contexts on evidence;
 knowledge gaps an account identifies and the propositions they concern."""
 import pytest
 
@@ -12,6 +12,8 @@ KINDS = [
     ("CellTypeContext", "cell_type", "CL:0011108", "http://purl.obolibrary.org/obo/CL_0011108"),
     ("CellLineContext", "cell_line", "cellosaurus:0025", "https://www.cellosaurus.org/CVCL_0025"),
     ("OrganismContext", "organism", "NCBITaxon:10090", "http://purl.obolibrary.org/obo/NCBITaxon_10090"),
+    ("DevelopmentalStageContext", "developmental_stage", "MmusDv:0000026", "http://purl.obolibrary.org/obo/MmusDv_0000026"),
+    ("DevelopmentalStageContext", "developmental_stage", "HsapDv:0000054", "http://purl.obolibrary.org/obo/HsapDv_0000054"),
 ]
 
 
