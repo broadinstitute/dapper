@@ -70,6 +70,7 @@ EXTRA_PREFIXES = {
     "HGNC.SYMBOL": "https://identifiers.org/hgnc.symbol:",
     "HGNC": "https://identifiers.org/hgnc:",
     "dbSNP": "https://identifiers.org/dbsnp:",
+    "MGI": "http://www.informatics.jax.org/accession/MGI:",
     "GO": "http://purl.obolibrary.org/obo/GO_",
     "HP": "http://purl.obolibrary.org/obo/HP_",
     "CHEBI": "http://purl.obolibrary.org/obo/CHEBI_",
@@ -87,7 +88,7 @@ EXTRA_PREFIXES = {
 OLS_ONTOLOGY = {"NCBITaxon": "ncbitaxon", "UBERON": "uberon", "CL": "cl", "MONDO": "mondo", "EFO": "efo",
                 "CLO": "clo", "GO": "go", "HP": "hp", "CHEBI": "chebi", "OBI": "obi", "SO": "so", "PR": "pr",
                 "NCIT": "ncit", "RO": "ro", "PATO": "pato", "UO": "uo", "STATO": "stato", "IAO": "iao", "COB": "cob",
-                "BFO": "bfo", "EUPATH": "eupath"}
+                "BFO": "bfo", "EUPATH": "eupath", "MmusDv": "mmusdv", "HsapDv": "hsapdv"}
 PROSE_FIELDS = ("statement", "explanation", "context", "closing_remarks", "text", "gap_description", "description",
                 "scope", "interpretation")
 
@@ -888,8 +889,8 @@ def supply_paper_structure(ws: Path, doc: dict, version: str, out: Check) -> Non
                         and c["start"] <= pointer["start"] and pointer["end"] <= c["end"]:
                     name, locator = names.get(pointer["target"], ""), (pointer.get("locator") or "").strip()
                     if pointer["pointer_kind"] == "FIGURE":
-                        # "Fig. 2" + panel "b"; a locator that is not panel letters is not appended
-                        label = name + locator if re.fullmatch(r"[a-z](?:\s?[–,-]\s?[a-z])*", locator) else name
+                        # "Fig. 2" + panel "b" or "B"; a locator that is not panel letters is not appended
+                        label = name + locator if re.fullmatch(r"[a-zA-Z](?:\s?[–,-]\s?[a-zA-Z])*", locator) else name
                     else:
                         label = locator or name
                     entry = (pointer["target"], label.strip())
@@ -1174,6 +1175,8 @@ def lookup_term(curie: str, cache: dict) -> dict:
             docs = json.load(urllib.request.urlopen(request, timeout=30))["response"]["docs"]
             result = {"checked": True, "exists": bool(docs), "label": docs[0]["name"] if docs else None,
                       "obsolete": bool(docs and docs[0].get("status") != "Approved")}
+        elif prefix == "MGI":
+            result = lookup_mgi(local)
         elif prefix == "dbSNP":
             url = f"https://rest.ensembl.org/variation/human/{urllib.parse.quote(local)}?content-type=application/json"
             try:
@@ -1187,6 +1190,30 @@ def lookup_term(curie: str, cache: dict) -> dict:
         return {"checked": False, "error": str(exc)}
     cache[curie] = result
     return result
+
+
+def lookup_mgi(local: str) -> dict:
+    """An MGI id: a gene from the Alliance of Genome Resources, which answers an id it does not hold with 400;
+    anything else (an allele, a transgene, a strain) from MGI's own accession page, titled "Error Page" for an
+    id MGI does not have."""
+    try:
+        gene = json.load(urllib.request.urlopen(
+            f"https://www.alliancegenome.org/api/gene/MGI:{urllib.parse.quote(local)}", timeout=30))["gene"]
+        return {"checked": True, "exists": True, "label": gene["geneSymbol"]["displayText"],
+                "obsolete": bool(gene.get("obsolete"))}
+    except urllib.error.HTTPError as exc:
+        if exc.code != 400:
+            raise
+    page = urllib.request.urlopen(f"https://www.informatics.jax.org/accession/MGI:{urllib.parse.quote(local)}",
+                                  timeout=30).read().decode("utf-8", "replace")
+    title = re.search(r"<title>\s*([^<]*?)\s*</title>", page)
+    title = title.group(1) if title else ""
+    if title == "Error Page":
+        return {"checked": True, "exists": False, "label": None, "obsolete": False}
+    if " Detail" in title:
+        return {"checked": True, "exists": True, "label": title.split(" MGI ")[0].split(" Detail")[0].strip(),
+                "obsolete": False}
+    return {"checked": False}
 
 
 def curies_in(record: dict) -> list[tuple[str, str]]:
@@ -1228,7 +1255,7 @@ def check_terms(ws: Path, doc: dict, out: Check) -> dict:
     for _, r in records(doc):
         for field, curie in curies_in(r):
             prefix = curie.split(":")[0]
-            if prefix not in OLS_ONTOLOGY and prefix not in ("cellosaurus", "HGNC.SYMBOL", "dbSNP"):
+            if prefix not in OLS_ONTOLOGY and prefix not in ("cellosaurus", "HGNC.SYMBOL", "MGI", "dbSNP"):
                 continue
             result = lookup_term(curie, cache)
             if not result.get("checked"):

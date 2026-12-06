@@ -24,7 +24,7 @@ description: >-
   dapper.yaml imports them all. A project that needs only attribution and
   provenance can import this module alone.
 license: https://opensource.org/license/mit
-version: 0.3.0
+version: 0.3.1
 
 # ---------------------------------------------------------------------------
 # MIRRORING INVARIANT (NIH/OD — the profile's hard rule)
@@ -644,9 +644,10 @@ slots:
       Typed settings a record applies to: what a Dataset represents or an
       Activity targets, where a Proposition is claimed to hold, or where an
       EvidenceItem's evidence was obtained. Kinds are defined in biology.yaml
-      (ancestry, trait, tissue, cell type, cell line, organism). At most one
-      context of each kind. Contexts are part of identity, including their order, so
-      list them sorted by context_type. Omit when none applies.
+      (ancestry, trait, tissue, cell type, cell line, organism, developmental
+      stage). At most one context of each kind. Contexts are part of identity,
+      including their order, so list them sorted by context_type. Omit when
+      none applies.
   has_embedding:
     is_a: relationship
     mixins: [unhashable]  # inverse of Embedding.embedding_of; a derived representation never changes what a node is
@@ -776,7 +777,8 @@ classes:
       ancestry group a dataset represents or the trait an analysis targets.
       Abstract: core says only that records can have contexts, and domain
       modules define the kinds (biology.yaml: AncestryContext, TraitContext,
-      TissueContext, CellTypeContext, CellLineContext, OrganismContext).
+      TissueContext, CellTypeContext, CellLineContext, OrganismContext,
+      DevelopmentalStageContext).
       A value object without its own identifier; it is part of the owning
       record's identity.
     attributes:

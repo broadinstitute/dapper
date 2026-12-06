@@ -598,3 +598,90 @@ def test_skill_versions_match_the_schema(name):
     front = yaml.safe_load((REPO_ROOT / "skills" / name / "SKILL.md").read_text().split("---", 2)[1])
     schema = yaml.safe_load((REPO_ROOT / "schema" / "dapper.yaml").read_text())
     assert str(front["metadata"]["version"]) == str(schema["version"])
+
+
+def _prepare():
+    """prepare_paper.py as a module: its parsing needs no network."""
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("prepare_paper", CHECK.parent / "prepare_paper.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def test_every_methods_paragraph_is_in_scope_by_default():
+    prepare = _prepare()
+    units = [{"id": f"methods-{i:02}", "kind": "methods", "order": i} for i in range(1, 21)]
+    assert prepare.scope_of(units, "all", False) == [u["id"] for u in units]
+    assert len(prepare.scope_of(units, "6", False)) == 6
+    r = subprocess.run([sys.executable, str(CHECK.parent / "prepare_paper.py"), "--help"], capture_output=True, text=True)
+    assert "'all' (default)" in r.stdout
+
+
+@pytest.mark.parametrize("after, panels", [("a, b and", "a"), ("A, B)", "A, B"), ("A–C)", "A–C"), ("B. Next", "B"),
+                                           (" shows", None), ("And then", None)])
+def test_panel_letters_after_a_figure_number_are_read_in_either_case(after, panels):
+    match = _prepare().PANELS.match(after)
+    assert (match.group(0) if match else None) == panels
+
+
+@pytest.mark.parametrize("text, anchor, locator", [
+    ("(Supplementary Fig. 1A).", "1A", "Supplementary Fig. 1A"),
+    ("(Supplementary Fig. 3A, B).", "3A, B", "Supplementary Fig. 3A, B"),
+    ("(Supplementary Fig. 2b).", "2b", "Supplementary Fig. 2b"),
+    # the nearest label before the number names it, not an earlier one in the same parenthesis
+    ("(Supplementary Table 1 and Supplementary Fig. 4C).", "4C", "Supplementary Fig. 4C"),
+])
+def test_a_bare_supplementary_number_takes_the_label_before_it(text, anchor, locator):
+    start = text.index(anchor, text.index("Supplementary Fig."))
+    unit = {"text": text, "anchors": [{"start": start, "end": start + len(anchor), "text": anchor,
+                                       "kind": "supplementary", "target": "S1"}]}
+    pointer, = _prepare().pointers_of(unit, {"S1": {}}, {})
+    assert pointer["locator"] == locator
+
+
+def test_an_upper_case_panel_letter_is_named_on_the_claim(checked, tmp_path):
+    ws = tmp_path / "paper"
+    shutil.copytree(checked[0] / "paper", ws / "paper")
+    (ws / "output" / "units").mkdir(parents=True)
+    units = json.loads((ws / "paper" / "units.json").read_text())
+    units[0]["text"] = units[0]["text_readable"] = RESULT.replace("1a", "1A")
+    units[0]["pointers"][0].update(exact_text="1A", locator="A")
+    (ws / "paper" / "units.json").write_text(json.dumps(units))
+    files = encoding()
+    files["main-01"]["paragraphs"][0]["citations"][0]["exact_text"] = RESULT.replace("1a", "1A").split(". Gene")[0]
+    write(ws, files)
+    code, report, printed = check(ws)
+    assert code == 0, printed
+    minted = yaml.safe_load((ws / "output" / "minted.yaml").read_text())
+    claim = next(c for c in minted["claims"] if c.get("has_score"))
+    assert claim["source_locator"] == "Fig. 1A"
+
+
+def test_a_mouse_gene_is_looked_up_and_an_unknown_one_reported(monkeypatch, tmp_path):
+    import importlib.util
+    import io
+    import urllib.error
+    spec = importlib.util.spec_from_file_location("check_paper", CHECK)
+    cp = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(cp)
+    asked = []
+
+    def answer(url, timeout=None):
+        asked.append(url)
+        if url == "https://www.alliancegenome.org/api/gene/MGI:1201673":
+            return io.BytesIO(json.dumps({"gene": {"geneSymbol": {"displayText": "Shox2"}}}).encode())
+        if "alliancegenome" in url:
+            raise urllib.error.HTTPError(url, 400, "Bad Request", {}, io.BytesIO(b'{"errors":["No gene found"]}'))
+        if url.endswith("MGI:2450929"):  # a transgene: not a gene, so MGI's own page answers
+            return io.BytesIO(b"<title>Tg(Prrx1-cre)1Cjt Transgene Detail MGI Mouse (MGI:2450929)</title>")
+        return io.BytesIO(b"<html><head><title>Error Page</title></head></html>")
+    monkeypatch.setattr(cp.urllib.request, "urlopen", answer)
+    assert cp.lookup_term("MGI:1201673", {}) == {"checked": True, "exists": True, "label": "Shox2", "obsolete": False}
+    assert cp.lookup_term("MGI:2450929", {})["exists"] is True
+    assert cp.lookup_term("MGI:99999999", {})["exists"] is False
+    assert asked[0] == "https://www.alliancegenome.org/api/gene/MGI:1201673"
+    (tmp_path / "output").mkdir()
+    out = cp.Check()
+    cp.check_terms(tmp_path, {"propositions": [{"id": "p1", "about_entities": ["MGI:99999999"]}]}, out)
+    assert any("MGI:99999999 does not exist" in f["message"] for f in out.findings)

@@ -24,12 +24,12 @@ transcribe every sentence: plans and speculation are left out.
 
 ## Install
 
-1. Clone DAPPER and check out the 0.3.0 release:
+1. Clone DAPPER and check out the 0.3.1 release:
 
    ```bash
    git clone git@github.com:broadinstitute/dapper.git ~/src/dapper
    cd ~/src/dapper
-   git checkout 0.3.0
+   git checkout 0.3.1
    ```
 
 2. Link both skills into your personal Claude Code skills folder. Link them rather than copy them: the
@@ -57,7 +57,7 @@ The [`skills`](https://github.com/vercel-labs/skills) command-line tool (Node.js
 from a GitHub repository. It copies the skill folders, so the copies cannot find the DAPPER checkout by
 themselves: you still clone DAPPER, and you tell the skills where it is with `DAPPER_HOME`.
 
-1. Clone DAPPER and check out 0.3.0, as in step 1 above.
+1. Clone DAPPER and check out 0.3.1, as in step 1 above.
 2. Set `DAPPER_HOME` in your shell profile (`~/.zshrc` or `~/.bashrc`), then open a new terminal:
 
    ```bash
@@ -67,16 +67,16 @@ themselves: you still clone DAPPER, and you tell the skills where it is with `DA
 3. Install both skills for Claude Code, at the same release as the clone:
 
    ```bash
-   npx skills add broadinstitute/dapper@0.3.0 \
+   npx skills add broadinstitute/dapper@0.3.1 \
      --skill paper-to-scientific-accounts --skill review-paper-accounts -g -a claude-code
    ```
 
    `-g` installs them for every project (under `~/.claude/skills/`); `-a claude-code` installs them for Claude
-   Code only. `@0.3.0` pins the release tag, the same one the clone is on.
+   Code only. `@0.3.1` pins the release tag, the same one the clone is on.
 
 4. Check as in steps 3 and 4 above.
 
-Each skill carries its release in its front matter (`metadata.version`, for example `0.3.0`), the same as
+Each skill carries its release in its front matter (`metadata.version`, for example `0.3.1`), the same as
 `schema/dapper.yaml` in the clone. The checker compares the two and stops with `this skill is version … but the
 DAPPER checkout … is …` when they differ, so an old skill is never run against a newer schema, or the other way
 round.
@@ -86,8 +86,9 @@ round.
 The paper must be in PubMed Central under a CC BY licence, because the encoding stores every paragraph
 verbatim. The first script refuses any other licence. You need the paper's PMCID (for example `PMC11168933`).
 
-By default the scope is the abstract, the main text, the main figure legends and the first six methods
-paragraphs. Ask for more or less when you start (all methods, extended-data legends, or a list of units).
+By default the scope is the abstract, the main text, the main figure legends and every methods paragraph.
+Ask for more or less when you start: extended-data legends, a sample of methods paragraphs spread across the
+Methods section (`--methods 6`), no methods (`--methods none`), or a list of units.
 
 ## Encode
 
@@ -103,7 +104,9 @@ downloads, save the PDF of the published article into the workspace's `sources/`
 is, as above. It must be the version of record, not a preprint or author manuscript: the placement stops when
 fewer than 80% of the sentences match.
 
-An encoding of 15 to 25 paragraphs took our agents 30 to 65 minutes and 120,000 to 360,000 tokens.
+An encoding of 15 to 25 paragraphs took our agents 30 to 65 minutes and 120,000 to 360,000 tokens. One of 36
+paragraphs, split among seven helper agents, took 76 minutes. Those encodings sampled the methods; a research
+paper often has 20 to 30 methods paragraphs, so encoding them all can take about twice as long.
 
 **Provenance (optional).** Section 8 traces the paper's numbers, figure panels and tables back to the released
 data and code. It takes about as long again. Ask for it separately, on a copy of the finished workspace:

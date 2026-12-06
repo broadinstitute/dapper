@@ -9,6 +9,28 @@ Contents: 1. a result with a number · 2. a statement about earlier work · 3. a
 panels · 8. a causal assertion · 9. a genetic association · 10. what the unit file looks like · 11. a model's
 description (MODEL)
 
+## Fields the checker requires
+
+Each of these has cost an encoding a failed check. The examples below follow them.
+
+- A Claim names its scores in `has_score` (a list of ClaimScore ids). There is no `scores` field.
+- A ClaimScore holds at least one statistic: `value`, `p_value`, `sample_size`, `statistical_test`,
+  `interval_lower`, `interval_upper` or `standard_error`. `sample_unit` says what `sample_size` counts, so it
+  never stands alone.
+- An EvidenceItem with `source_claims` also needs `target_proposition`, `direction`, `explanation` and
+  `context`.
+- A ScientificAccount has an `account_kind` that fits its unit (the skill's section 4, Step 0).
+
+Contexts, one of each kind, sorted by `context_type`. A mouse result at embryonic day 11.5, in the forelimb:
+
+```yaml
+contexts:
+  - {context_type: DevelopmentalStageContext, developmental_stage: "MmusDv:0000026"}   # Theiler stage 19, E11.5
+  - {context_type: OrganismContext, organism: "NCBITaxon:10090"}
+  - {context_type: TissueContext, tissue: "UBERON:0002102"}                          # forelimb
+scope: "Forelimbs at E11.5."
+```
+
 ## 1. A result with a number
 
 > Silenced cells released about 40% less insulin than control cells (Fig. 1a; n = 6 cultures, P < 0.01,

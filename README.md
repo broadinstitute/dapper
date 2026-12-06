@@ -5,8 +5,9 @@ related biomedical knowledge products.
 
 ## Release
 
-Use [0.3.0](https://github.com/broadinstitute/dapper/releases/tag/0.3.0)
-to pin the model described here ([release notes](docs/releases/0.3.0.md)). It
+Use [0.3.1](https://github.com/broadinstitute/dapper/releases/tag/0.3.1)
+to pin the model described here ([release notes](docs/releases/0.3.1.md)). It is
+0.3.0 with fixes to the paper skills and a context for developmental stage. 0.3.0
 consolidates 0.3.0-a1 with the records and skills for encoding published papers.
 0.3.0-a1 splits the schema into concept modules
 (`core.yaml`, `claims.yaml` and one per domain) that `dapper.yaml` imports,
