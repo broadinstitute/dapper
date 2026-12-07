@@ -10,7 +10,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "converter"))
 from migrate import Refusal, migrate  # noqa: E402
 
-FIXTURES = ROOT / "tests" / "fixtures" / "dapper-0.2.1"
+FIXTURES = ROOT / "tests" / "fixtures" / "dapper-0.2.1-a1"
 FIXTURES_A1 = ROOT / "tests" / "fixtures" / "dapper-0.3.0-a1"
 DENT_PAGE = "https://dismech.monarchinitiative.org/pages/disorders/Dent_Disease.html"
 
@@ -172,7 +172,7 @@ def test_alpha_records_with_no_reshaped_field_keep_their_ids():
 
 @pytest.mark.parametrize("name", ["example_account_collection", "example_scientific_account", "example_geneset_graph"])
 def test_a_0_3_0_document_keeps_every_id(name):
-    """0.3.1 changes no shape: the examples, unchanged since the 0.3.0 tag, convert with every id kept."""
-    doc = yaml.safe_load((ROOT / "examples" / f"{name}.yaml").read_text())
+    """0.3.1 changes no shape: documents of the 0.3.0 tag convert with every id kept."""
+    doc = yaml.safe_load((ROOT / "tests" / "fixtures" / "dapper-0.3.0" / f"{name}.yaml").read_text())
     _, ids, notes = migrate(doc, "0.3.0")
     assert ids and all(old == new for old, new in ids.items()) and not notes

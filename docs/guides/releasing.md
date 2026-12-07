@@ -35,9 +35,10 @@ with a step that changes nothing. That records that the move was checked.
 
 1. The schema change, with `version:` raised in every module.
 2. The converter step in `converter/migrate.py` and its entry in `STEPS`.
-3. **Fixtures of the previous release**, under `tests/fixtures/dapper-<previous version>/`: documents copied
-   unchanged from the previous release's tag that use every reshaped class. Do not re-mint them; they are the
-   input the step must handle.
+3. **Fixtures of the previous release**, under `tests/fixtures/dapper-<previous version>/`, the folder named with
+   the exact version string in `STEPS`: documents copied unchanged from the previous release's tag that use every
+   reshaped class. Do not re-mint them; they are the input the step must handle. A document that needs more than
+   itself to convert (a DISMECH page a 0.2.1 record never stored) names it in the folder's `_inputs.yaml`.
 4. Tests in `tests/test_migrate.py` showing that each fixture converts, re-mints and verifies, that records
    using no reshaped field keep their ids, and that each refusal fires.
 5. The release notes' migration section, naming what the converter does and what it refuses.
@@ -45,6 +46,19 @@ with a step that changes nothing. That records that the move was checked.
    profile change.
 
 The release is published (tagged) only when all six are in place and the suite passes.
+
+`tests/test_migration_chain.py` enforces 1 to 3 for every release at once, on every pull request:
+
+- `STEPS` is one unbroken chain ending at the version in `schema/dapper.yaml`, and every schema module declares
+  that version. Raising `version:` without a step fails.
+- Every release a step starts from has fixtures.
+- Every fixture of every earlier release runs through all the steps after it: no refusal, every original record
+  in the id map, ids that verify, every record fitting this release's schema (each key a slot of its class, each
+  required slot present).
+- A converted document is final: migrating it again changes nothing.
+
+It checks that the steps build on each other without errors. Whether each step converts *correctly* is what the
+step's own tests in `tests/test_migrate.py` show.
 
 ## Using the converter
 
