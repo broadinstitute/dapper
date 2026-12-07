@@ -1,0 +1,6 @@
+# What a document of this release needs, besides itself, to convert (tests/test_migration_chain.py): the
+# keyword arguments migrate() takes, per fixture file. A 0.2.1 record whose DISMECH fields name a disease but no
+# page cannot be converted without the page; the converter refuses it otherwise (tests/test_migrate.py).
+example_claim_provenance_trace:
+  dismech_pages:
+    MONDO:0015612: https://dismech.monarchinitiative.org/pages/disorders/Dent_Disease.html
