@@ -85,7 +85,7 @@ def without_line_numbers(words: list[dict]) -> list[dict]:
 
 def page_furniture(pages: list[tuple[float, list[dict]]]) -> set[tuple[int, int]]:
     """(page, word index) of the page numbers, running headers and footers: lines in the top or bottom 7% of a page
-    that are a page number or repeat (digits aside) on at least 40% of the pages. They are drawn in the text flow,
+    that are a page number or repeat (digits aside) on two pages of a short paper, or three of a long one. They are drawn in the text flow,
     so a paragraph that runs over a page would not match."""
     def lines_in_band(height: float, words: list[dict]) -> dict[float, list[int]]:
         lines: dict[float, list[int]] = {}
@@ -95,7 +95,8 @@ def page_furniture(pages: list[tuple[float, list[dict]]]) -> set[tuple[int, int]
         return lines
 
     def shape(words: list[dict], indices: list[int]) -> str:
-        return re.sub(r"\d+", "#", " ".join(words[i]["text"] for i in indices).lower())
+        # digits made alike and a page number at either end dropped: "448 | Nature" and "Nature | 449" are one
+        return re.sub(r"^[#|•·\s]+|[#|•·\s]+$", "", re.sub(r"\d+", "#", " ".join(words[i]["text"] for i in indices).lower()))
 
     banded = [lines_in_band(height, words) for height, words in pages]
     counts: dict[str, int] = {}
@@ -106,7 +107,7 @@ def page_furniture(pages: list[tuple[float, list[dict]]]) -> set[tuple[int, int]
     for number, ((height, words), lines) in enumerate(zip(pages, banded), 1):
         for indices in lines.values():
             text = " ".join(words[i]["text"] for i in indices)
-            repeated = len(pages) >= 3 and counts[shape(words, indices)] >= max(2, 0.4 * len(pages))
+            repeated = len(pages) >= 2 and counts[shape(words, indices)] >= min(3, max(2, 0.4 * len(pages)))
             if repeated or re.fullmatch(r"(page\s*)?\d{1,4}(\s*(of|/)\s*\d+)?", text, re.I):
                 out.update((number, i) for i in indices)
     return out

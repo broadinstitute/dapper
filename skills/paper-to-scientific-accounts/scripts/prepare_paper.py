@@ -28,23 +28,37 @@ TextPointers, which the checker puts on the unit's Paragraph.
 
 The paper must carry a CC BY licence: an encoding stores every paragraph verbatim.
 
-A manuscript (a draft, a submitted version, a preprint: anything not in PubMed Central) is read from its PDF by
-manuscript.py, which writes the same JATS XML the PubMed Central path fetches, so the units come out the same way.
+Any paper not in PubMed Central (a draft, a preprint, or a published article PMC does not hold) is read from its
+PDF by manuscript.py, which writes the same JATS XML the PubMed Central path fetches, so the units come out the
+same way. It reads an author's one-column draft and a journal's two-column typesetting alike.
+
+    uv run prepare_paper.py --manuscript paper.pdf --pmid 43149787 --workspace runs/cag
+    uv run prepare_paper.py --manuscript draft.docx --workspace runs/draft --relaxed
+
 A Word file (.docx, .doc, .odt, .rtf) is exported to PDF first, with LibreOffice when it is installed; otherwise
 export it to PDF yourself and pass the PDF. The PDF is the source: it is what the records are later placed on.
 For a manuscript, `sources/` holds the PDF (and the Word file, if one was given) and `sources/<key>.xml`, the
-JATS that was read from the PDF. It must be set in one column, as authors write it: a two-column page (a journal's
-typesetting) is refused. No licence check applies; the manuscript stays its authors'.
+JATS that was read from the PDF. With --pmid or --doi (or a DOI printed on the PDF) the title, authors, year,
+journal and licence come from PubMed or Crossref; a paper with a DOI is cited as published, one without as an
+unpublished manuscript. Either way no licence check applies: the encoding stays on this machine unless its
+licence (CC BY) or its authors allow sharing it.
+
+Every manuscript reading writes paper/reading.json: what was left out, and the units that look misread (starting or
+stopping mid-sentence, or reading like a figure's lettering). A reading that looks unusable (no body text, or most
+units in doubt) is refused with exit code 5; --relaxed encodes it anyway, and also tries LibreOffice on file types
+other than PDF and Word.
 """
 from __future__ import annotations
 
 import argparse
 import hashlib
 import json
+import mimetypes
 import re
 import shutil
 import subprocess
 import sys
+import urllib.parse
 import xml.etree.ElementTree as ET
 from datetime import datetime, timezone
 from pathlib import Path
@@ -52,6 +66,14 @@ from pathlib import Path
 import yaml
 
 EUROPE_PMC = "https://www.ebi.ac.uk/europepmc/webservices/rest/{pmcid}/fullTextXML"
+PUBMED = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id={pmid}&retmode=xml&tool=dapper-paper-skill"
+PUBMED_SEARCH = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&term={term}&retmode=json&tool=dapper-paper-skill"
+CROSSREF = "https://api.crossref.org/works/{doi}"
+LICENCE_URL = {"CC BY": "https://creativecommons.org/licenses/by/{v}/", "CC BY-SA": "https://creativecommons.org/licenses/by-sa/{v}/",
+               "CC BY-NC": "https://creativecommons.org/licenses/by-nc/{v}/",
+               "CC BY-ND": "https://creativecommons.org/licenses/by-nd/{v}/",
+               "CC BY-NC-SA": "https://creativecommons.org/licenses/by-nc-sa/{v}/",
+               "CC BY-NC-ND": "https://creativecommons.org/licenses/by-nc-nd/{v}/"}
 XLINK = "{http://www.w3.org/1999/xlink}href"
 
 # Top-level section titles that are not part of the scientific text.
@@ -535,13 +557,23 @@ def file_record(record_id: str, path: Path, ws: Path, mime: str, description: st
 
 def manuscript_records(meta: dict, ws: Path, pdf: Path, xml_path: Path, original: Path | None, export: dict | None,
                        converted_at: str, items: dict[str, dict], references: dict) -> dict:
-    """The records every encoding of this manuscript shares: the paper as an unpublished manuscript, its PDF (the
-    file the records are placed on), the JATS read from it, and how each was made. Draft ids, as for an article."""
+    """The records every encoding of this manuscript shares: the paper (published, when it has a DOI, otherwise an
+    unpublished manuscript), its PDF (the file the records are placed on), the JATS read from it, and how each was
+    made. Draft ids, as for an article."""
     persons = persons_of(meta)
     first = meta["authors"][0] if meta["authors"] else {}
     lead = first.get("family_name") or first.get("collab", "")
-    citation = " ".join(f"{lead + ' et al. ' if lead else ''}{meta['title']}. Unpublished manuscript ({meta['year']}).".split())
+    if meta.get("doi"):
+        where = f"{meta['journal']} " if meta.get("journal") else ""
+        citation = " ".join(f"{lead + ' et al. ' if lead else ''}{meta['title']}. {where}({meta['year']}). "
+                            f"https://doi.org/{meta['doi']}".split())
+    else:
+        citation = " ".join(f"{lead + ' et al. ' if lead else ''}{meta['title']}. Unpublished manuscript ({meta['year']}).".split())
     publication = {"id": "urn:paper:publication", "name": meta["title"], "title": meta["title"], "citation": citation}
+    if meta.get("doi"):
+        publication["doi"] = f"doi:{meta['doi']}"
+    if meta.get("pmid"):
+        publication["pmid"] = meta["pmid"]
     references_records = []
     for rid, r in references.items():
         record = {"id": f"urn:paper:ref-{rid}", "name": f"Reference {r['label'] or rid} of {meta['title']}",
@@ -602,7 +634,8 @@ def soffice() -> str | None:
 
 
 def export_pdf(original: Path, sources: Path) -> tuple[Path | None, dict | None, str]:
-    """Export a Word file to PDF with LibreOffice. Returns the PDF, how it was made, or why it could not be."""
+    """Export a Word file (or, when relaxed, any file LibreOffice opens) to PDF with LibreOffice. Returns the PDF,
+    how it was made, or why it could not be."""
     office = soffice()
     if office is None:
         return None, None, (f"{original.name} is not a PDF and LibreOffice is not installed to export it. Export it to "
@@ -615,8 +648,9 @@ def export_pdf(original: Path, sources: Path) -> tuple[Path | None, dict | None,
         return None, None, f"LibreOffice could not export {original.name}: {done.stderr.strip() or done.stdout.strip()}"
     version = subprocess.run([office, "--version"], capture_output=True, text=True).stdout.strip()
     at = datetime.fromtimestamp(pdf.stat().st_mtime, timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    mime = WORD.get(original.suffix.lower()) or mimetypes.guess_type(original.name)[0] or "application/octet-stream"
     return pdf, {"command": f"soffice --headless --convert-to pdf --outdir sources sources/{original.name}",
-                 "version": version, "at": at, "mime": WORD[original.suffix.lower()]}, ""
+                 "version": version, "at": at, "mime": mime}, ""
 
 
 def parse_authors(text: str) -> list[dict]:
@@ -631,6 +665,157 @@ def parse_authors(text: str) -> list[dict]:
             given = " ".join(given_words)
         authors.append({"given_name": given, "family_name": family, "orcid": "", "corresponding": False})
     return authors
+
+
+def fetch(url: str) -> bytes | None:
+    done = subprocess.run(["curl", "-fsSL", "--max-time", "30", url], capture_output=True)
+    return done.stdout if done.returncode == 0 and done.stdout else None
+
+
+def from_pubmed(pmid: str) -> dict:
+    """A paper's title, authors, journal, year and ids from PubMed."""
+    data = fetch(PUBMED.format(pmid=pmid))
+    if data is None:
+        return {}
+    root = ET.fromstring(data)
+    article = root.find(".//Article")
+    if article is None:
+        return {}
+    authors = []
+    for a in article.findall("AuthorList/Author"):
+        if a.findtext("CollectiveName"):
+            authors.append({"collab": a.findtext("CollectiveName")})
+            continue
+        orcid = next((re.sub(r"^https?://orcid\.org/", "", (i.text or "").strip()) for i in a.findall("Identifier")
+                      if i.get("Source") == "ORCID"), "")
+        authors.append({"given_name": a.findtext("ForeName") or a.findtext("Initials") or "",
+                        "family_name": a.findtext("LastName") or "", "orcid": orcid, "corresponding": False})
+    ids = {i.get("IdType"): (i.text or "").strip() for i in root.findall(".//PubmedData/ArticleIdList/ArticleId")}
+    year = (article.findtext("Journal/JournalIssue/PubDate/Year") or root.findtext(".//ArticleDate/Year")
+            or (article.findtext("Journal/JournalIssue/PubDate/MedlineDate") or "")[:4])
+    return {"title": " ".join("".join(article.find("ArticleTitle").itertext()).split()).rstrip("."),
+            "authors": authors, "journal": article.findtext("Journal/Title") or "", "year": year,
+            "doi": ids.get("doi", ""), "pmid": pmid, "pmcid": ids.get("pmc", ""), "from": "PubMed"}
+
+
+def from_crossref(doi: str) -> dict:
+    """A paper's title, authors, journal, year and licence from Crossref (which knows a DOI before PubMed does)."""
+    data = fetch(CROSSREF.format(doi=doi))
+    if data is None:
+        return {}
+    m = json.loads(data).get("message", {})
+    authors = []
+    for a in m.get("author", []):
+        if a.get("name") and not a.get("family"):
+            authors.append({"collab": a["name"]})
+            continue
+        authors.append({"given_name": a.get("given", ""), "family_name": a.get("family", ""),
+                        "orcid": re.sub(r"^https?://orcid\.org/", "", a.get("ORCID", "")), "corresponding": False})
+    parts = (m.get("issued") or m.get("published") or {}).get("date-parts") or [[None]]
+    licence = next((l["URL"] for l in m.get("license", []) if "creativecommons.org" in l.get("URL", "")), "")
+    title = " ".join(re.sub(r"<[^>]+>", "", (m.get("title") or [""])[0]).split())
+    return {"title": title, "authors": authors, "journal": (m.get("container-title") or [""])[0],
+            "year": str(parts[0][0] or ""), "doi": m.get("DOI", doi), "licence": licence, "from": "Crossref"}
+
+
+def published_record(pmid: str, doi: str) -> dict:
+    """What PubMed and Crossref say of the paper: PubMed for a PMID, Crossref for a DOI (and for the licence)."""
+    if not pmid and doi:  # PubMed's id for the DOI, to learn whether PubMed Central holds the paper
+        found = fetch(PUBMED_SEARCH.format(term=urllib.parse.quote(f"{doi}[doi]")))
+        ids = json.loads(found).get("esearchresult", {}).get("idlist", []) if found else []
+        pmid = ids[0] if len(ids) == 1 else ""
+    record = from_pubmed(pmid) if pmid else {}
+    doi = doi or record.get("doi", "")
+    crossref = from_crossref(doi) if doi else {}
+    for key, value in crossref.items():
+        if value and not record.get(key):
+            record[key] = value
+    return record
+
+
+def same_title(a: str, b: str) -> bool:
+    """Whether two titles name one paper: most of the words of the shorter are in the longer, or (a title read
+    from a PDF can run its words together, or stop at its first line) its letters begin or lie within the other's."""
+    words = lambda t: set(re.findall(r"[a-z0-9]{3,}", t.lower()))  # noqa: E731
+    x, y = words(a), words(b)
+    if x and y and len(x & y) >= 0.7 * min(len(x), len(y)):
+        return True
+    squeeze = lambda t: re.sub(r"[^a-z0-9]", "", t.lower())  # noqa: E731
+    short, long = sorted((squeeze(a), squeeze(b)), key=len)
+    return len(short) >= 20 and short in long
+
+
+def set_front(root, record: dict, report: dict, args) -> None:
+    """Write the paper's own details into the JATS front, over what was guessed from the PDF: a title, authors or
+    year given on the command line first, then PubMed or Crossref, then what the PDF itself prints."""
+    meta = next(e for e in root.iter() if e.tag == "article-meta")
+    title = args.title or record.get("title")
+    if title:
+        meta.find("title-group/article-title").text = title
+    authors = parse_authors(args.authors) or record.get("authors") or []
+    group = meta.find("contrib-group")
+    if authors and group is not None:
+        for child in list(group):
+            group.remove(child)
+        for a in authors:
+            contrib = ET.SubElement(group, "contrib", {"contrib-type": "author"})
+            if "collab" in a:
+                ET.SubElement(contrib, "collab").text = a["collab"]
+                continue
+            if a.get("orcid"):
+                ET.SubElement(contrib, "contrib-id", {"contrib-id-type": "orcid"}).text = a["orcid"]
+            name = ET.SubElement(contrib, "name")
+            ET.SubElement(name, "surname").text = a.get("family_name", "")
+            ET.SubElement(name, "given-names").text = a.get("given_name", "")
+    year = args.year or record.get("year")
+    if year:
+        date = meta.find("pub-date") if meta.find("pub-date") is not None else ET.SubElement(meta, "pub-date")
+        (date.find("year") if date.find("year") is not None else ET.SubElement(date, "year")).text = year
+    doi = record.get("doi") or report.get("doi", "")
+    for kind, value in (("doi", doi), ("pmid", record.get("pmid", ""))):
+        if value:
+            meta.insert(0, ET.Element("article-id", {"pub-id-type": kind}))
+            meta[0].text = value
+    if record.get("journal"):
+        front = next(e for e in root.iter() if e.tag == "front")
+        journal = ET.Element("journal-meta")
+        ET.SubElement(ET.SubElement(journal, "journal-title-group"), "journal-title").text = record["journal"]
+        front.insert(0, journal)
+    href = record.get("licence", "")
+    if not href and report.get("licence"):
+        kind, _, version = report["licence"].rpartition(" ")
+        if kind in LICENCE_URL and re.fullmatch(r"\d\.\d", version):
+            href = LICENCE_URL[kind].format(v=version)
+    if href:
+        permissions = ET.SubElement(meta, "permissions")
+        licence = ET.SubElement(permissions, "license", {XLINK: href})
+        ET.SubElement(licence, "license-p").text = report.get("licence") or href
+
+
+SENTENCE_END_RE = re.compile(r"[a-z]{3,}[.!?] [A-Z]")  # two sentences: prose, however many names it holds
+
+
+def doubts_of(units: list[dict]) -> list[dict]:
+    """Units that look misread: a paragraph that starts or stops mid-sentence (its other part is elsewhere, or a
+    figure came between), or text that reads like a figure's or table's lettering rather than prose."""
+    doubts = []
+    for u in units:
+        text = u["text"].strip()
+        words = text.split()
+        why = []
+        first = re.sub(r"^[\W\d]+", "", words[0]) if words else ""
+        if first[:1].islower() and first.isalpha() and first.islower() and u["kind"] != "extended-legend":
+            why.append("starts mid-sentence")
+        if words and not re.search(r"[.!?:;)\]\"”’]\W*\d*[\d,–\-]*$", text):
+            why.append("stops mid-sentence")
+        plain = [w for w in words if re.fullmatch(r"[a-z][a-z\-’']{2,}[.,;:]?", w)]
+        if len(words) >= 4 and len(plain) < 0.33 * len(words) and not SENTENCE_END_RE.search(text):
+            why.append("reads like a figure's or table's lettering")
+        if len(words) < 8 and u["kind"] in ("main", "methods", "abstract"):
+            why.append("very short for a paragraph")
+        if why:
+            doubts.append({"unit": u["id"], "kind": u["kind"], "why": why, "starts": text[:100]})
+    return doubts
 
 
 def prepare_manuscript(args, ws: Path) -> tuple[ET.Element, dict, Path, dict] | int:
@@ -650,22 +835,38 @@ def prepare_manuscript(args, ws: Path) -> tuple[ET.Element, dict, Path, dict] | 
     original, export = None, None
     if suffix == ".pdf":
         pdf = copy
-    elif suffix in WORD:
+    elif suffix in WORD or args.relaxed:
         original = copy
         pdf, export, why = export_pdf(copy, sources)
         if pdf is None:
             print(why, file=sys.stderr)
             return 4
     else:
-        print(f"{given.name}: give the manuscript as a PDF (or a Word file: .docx, .doc, .odt, .rtf)", file=sys.stderr)
+        print(f"{given.name}: give the manuscript as a PDF (or a Word file: .docx, .doc, .odt, .rtf). With --relaxed, "
+              "LibreOffice is tried on any other file type.", file=sys.stderr)
         return 2
     key = args.key or re.sub(r"[^a-z0-9]+", "-", pdf.stem.lower()).strip("-") or "manuscript"
     year = args.year or str(datetime.now(timezone.utc).year)
-    try:
-        root, report = manuscript.to_jats(pdf, title=args.title, authors=parse_authors(args.authors), year=year)
-    except manuscript.NotAManuscript as refusal:
-        print(f"refused: {refusal}", file=sys.stderr)
-        return 5
+    root, report = manuscript.to_jats(pdf, title=args.title, authors=parse_authors(args.authors), year=year)
+    if not report["lines"]:
+        print(f"{pdf.name} has no text to read: it is a scan, or its text is drawn as shapes. Run OCR on it first "
+              "(for example: ocrmypdf in.pdf out.pdf) and pass the result.", file=sys.stderr)
+        return 6
+    record = published_record(args.pmid, args.doi or report.get("doi", "")) if (
+        args.pmid or args.doi or report.get("doi")) else {}
+    if (args.pmid or args.doi) and not record:
+        print("  could not look the paper up in PubMed or Crossref; using what the PDF and the options give",
+              file=sys.stderr)
+    if not (args.pmid or args.doi) and report.get("doi") and record \
+            and not same_title(record.get("title", ""), report["title"]):
+        # the DOI on the first page belongs to something else (a data set, a cited paper): not this paper's
+        print(f"  the DOI on the PDF's first page ({report['doi']}) is of {record.get('title', '')!r}, not this paper; "
+              "ignored (give --doi or --pmid if the paper has one)")
+        record, report["doi"] = {}, ""
+    if not (record.get("doi") or report.get("doi")):
+        report["licence"] = ""  # an unpublished manuscript: whatever licence it mentions, it stays its authors'
+    set_front(root, record, report, args)
+    report["record"] = record
     xml_path = sources / f"{key}.xml"
     ET.indent(root)
     ET.ElementTree(root).write(xml_path, encoding="utf-8", xml_declaration=True)
@@ -693,6 +894,13 @@ def main() -> int:
                         help='the manuscript\'s authors in order, "Given Family; Family, Given" (";" between authors)')
     parser.add_argument("--year", default="", help="the manuscript's year (default: this year)")
     parser.add_argument("--key", default="", help="a short name for the manuscript (default: from the file name)")
+    parser.add_argument("--pmid", default="", help="with --manuscript: the paper's PubMed id, to take its title, "
+                                                  "authors, journal and year from PubMed")
+    parser.add_argument("--doi", default="", help="with --manuscript: the paper's DOI, to take its details from "
+                                                 "Crossref (default: a DOI printed on the PDF's first pages)")
+    parser.add_argument("--relaxed", action="store_true",
+                        help="with --manuscript: never refuse a reading that looks unreliable (encode it, and list the "
+                             "doubtful units in paper/reading.json), and try LibreOffice on any file type")
     parser.add_argument("--workspace", required=True, type=Path)
     parser.add_argument("--methods", default="all",
                         help="methods paragraphs in scope: 'all' (default), 'none', or a number sampled evenly "
@@ -702,6 +910,8 @@ def main() -> int:
     args = parser.parse_args()
     if bool(args.pmcid) == bool(args.manuscript):
         parser.error("give a PMCID, or a manuscript with --manuscript")
+    if (args.pmid or args.doi or args.relaxed) and not args.manuscript:
+        parser.error("--pmid, --doi and --relaxed go with --manuscript")
 
     ws = args.workspace.resolve()
     (ws / "sources").mkdir(parents=True, exist_ok=True)
@@ -717,8 +927,12 @@ def main() -> int:
                      "manuscript": str(context["pdf"].relative_to(ws)), "converter_version": dapper_version(),
                      "command": " ".join(["prepare_paper.py", "--manuscript", f"sources/{args.manuscript.name}",
                                           "--workspace", "."] + (["--title", repr(args.title)] if args.title else [])
-                                         + (["--authors", repr(args.authors)] if args.authors else [])),
-                     "year": meta["year"] or args.year})
+                                         + (["--authors", repr(args.authors)] if args.authors else [])
+                                         + (["--pmid", args.pmid] if args.pmid else [])
+                                         + (["--doi", args.doi] if args.doi else [])
+                                         + (["--relaxed"] if args.relaxed else [])),
+                     "year": meta["year"] or args.year, "reading": "relaxed" if args.relaxed else "default",
+                     "details_from": context["report"]["record"].get("from", "")})
         converted_at = datetime.fromtimestamp(context["xml"].stat().st_mtime, timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
         records = lambda items, references: manuscript_records(  # noqa: E731
             meta, ws, context["pdf"], context["xml"], context["original"], context["export"], converted_at, items,
@@ -771,6 +985,22 @@ def finish(args, ws: Path, root, meta: dict, records, report: dict | None) -> in
         u["pointers"] = pointers_of(u, items, references)
         if u.get("xml_id") in items:
             u["item"] = f"urn:paper:item-{u['xml_id']}"
+    doubts: list[dict] = []
+    if report is not None:
+        doubts = doubts_of(units)
+        body = [u for u in units if u["kind"] in ("main", "methods")]
+        reading = {"pdf": meta["manuscript"], "mode": meta["reading"], "columns": report["columns"],
+                   "units": len(units), "in_doubt": len(doubts), "left_out": report["left_out"], "doubts": doubts}
+        (ws / "paper" / "reading.json").write_text(json.dumps(reading, indent=2, ensure_ascii=False) + "\n")
+        unusable = ("no body text was found" if not body else
+                    f"{len(doubts)} of {len(units)} units look misread" if len(doubts) > 0.35 * len(units) else "")
+        if unusable and not args.relaxed:
+            print(f"refused: {unusable} (see paper/reading.json). Rerun with --relaxed to encode it anyway and say so "
+                  "in your report, or give a better source: the PMCID, if the paper is in PubMed Central, or the "
+                  "authors' own manuscript.", file=sys.stderr)
+            return 5
+        if unusable:
+            print(f"  WARNING (relaxed): {unusable}; encoding it anyway")
     known = {u["id"] for u in units}
     if args.only:
         scope = [i.strip() for i in args.only.split(",") if i.strip()]
@@ -806,8 +1036,25 @@ def finish(args, ws: Path, root, meta: dict, records, report: dict | None) -> in
             print("  WARNING: no abstract found (no \"Abstract\" or \"Summary\" heading). The text before the first "
                   "heading was left out as front matter. Read paper/units.json before encoding.")
         if not meta["authors"]:
-            print("  no authors given: pass them with --authors \"Given Family; Given Family\"")
-        print("  This is an unpublished manuscript: keep its encoding private until its authors publish it.")
+            print("  no authors given: pass --pmid or --doi, or --authors \"Given Family; Given Family\"")
+        record = report.get("record") or {}
+        if record.get("pmcid"):
+            print(f"  NOTE: this paper is in PubMed Central as {record['pmcid']}. Prefer: prepare_paper.py "
+                  f"{record['pmcid']} --workspace ... (its text comes from the publisher's XML, not read from a PDF)")
+        if meta["doi"]:
+            print(f"  published: doi:{meta['doi']}" + (f" (details from {record['from']})" if record.get("from") else ""))
+        if is_cc_by(meta["licence"], meta["licence_text"]):
+            print(f"  licence {meta['licence']}: the encoding may be shared")
+        elif meta["doi"]:
+            print("  no CC BY licence found: keep the encoding on this machine (it stores paragraphs verbatim)")
+        else:
+            print("  This is an unpublished manuscript: keep its encoding private until its authors publish it.")
+        print(f"  reading: {report['columns']} column{'s' if report['columns'] > 1 else ''}; "
+              f"{len(doubts)} of {len(units)} units in doubt (paper/reading.json)")
+        for d in doubts[:8]:
+            print(f"    {d['unit']}: {', '.join(d['why'])}: {d['starts'][:60]!r}")
+        if len(doubts) > 8:
+            print(f"    ... and {len(doubts) - 8} more")
     print("  units: " + ", ".join(f"{n} {k}" for k, n in kinds.items()))
     print(f"  in scope: {len(scope)} ({', '.join(scope)})")
     return 0

@@ -1,0 +1,16 @@
+% Not a paper's text: a title over a table of figures and short labels, with no paragraph of prose. The reader
+% finds no body text, so prepare_paper.py refuses it unless --relaxed. Build: pdflatex fragments.tex (PDF committed).
+\documentclass[11pt]{article}
+\pagestyle{empty}
+\begin{document}
+{\Large\bfseries Supplementary table of measurements}
+
+\bigskip
+\begin{tabular}{llrrr}
+Group & Fin & Day 0 & Day 7 & Day 14\\
+Control & Tail & 0.0 & 2.1 & 4.2\\
+No gene Y & Tail & 0.0 & 0.9 & 1.8\\
+Control & Pectoral & 0.0 & 1.4 & 2.9\\
+No gene Y & Pectoral & 0.0 & 0.6 & 1.2\\
+\end{tabular}
+\end{document}

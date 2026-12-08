@@ -25,12 +25,12 @@ transcribe every sentence: plans and speculation are left out.
 
 ## Install
 
-1. Clone DAPPER and check out the 0.3.2 release:
+1. Clone DAPPER and check out the 0.3.3 release:
 
    ```bash
    git clone git@github.com:broadinstitute/dapper.git ~/src/dapper
    cd ~/src/dapper
-   git checkout 0.3.2
+   git checkout 0.3.3
    ```
 
 2. Link both skills into your personal Claude Code skills folder. Link them rather than copy them: the
@@ -58,7 +58,7 @@ The [`skills`](https://github.com/vercel-labs/skills) command-line tool (Node.js
 from a GitHub repository. It copies the skill folders, so the copies cannot find the DAPPER checkout by
 themselves: you still clone DAPPER, and you tell the skills where it is with `DAPPER_HOME`.
 
-1. Clone DAPPER and check out 0.3.2, as in step 1 above.
+1. Clone DAPPER and check out 0.3.3, as in step 1 above.
 2. Set `DAPPER_HOME` in your shell profile (`~/.zshrc` or `~/.bashrc`), then open a new terminal:
 
    ```bash
@@ -68,33 +68,38 @@ themselves: you still clone DAPPER, and you tell the skills where it is with `DA
 3. Install both skills at the same release as the clone, for Claude Code or for Codex:
 
    ```bash
-   npx skills add broadinstitute/dapper@0.3.2 \
+   npx skills add broadinstitute/dapper@0.3.3 \
      --skill paper-to-scientific-accounts --skill review-paper-accounts -g -a claude-code
-   npx skills add broadinstitute/dapper@0.3.2 \
+   npx skills add broadinstitute/dapper@0.3.3 \
      --skill paper-to-scientific-accounts --skill review-paper-accounts -g -a codex
    ```
 
    `-g` installs them for every project; `-a claude-code` or `-a codex` picks the agent (give both lines to
-   install for both). `@0.3.2` pins the release tag, the same one the clone is on.
+   install for both). `@0.3.3` pins the release tag, the same one the clone is on.
 
 4. Check as in step 3 above. In Claude Code, type `/` and look for `/paper-to-scientific-accounts`. In Codex,
    type `/skills` to list them; name one in a prompt with `$paper-to-scientific-accounts`. Start Codex from a
    terminal where `DAPPER_HOME` is set, since the skills' scripts read it.
 
-Each skill carries its release in its front matter (`metadata.version`, for example `0.3.2`), the same as
+Each skill carries its release in its front matter (`metadata.version`, for example `0.3.3`), the same as
 `schema/dapper.yaml` in the clone. The checker compares the two and stops with `this skill is version … but the
 DAPPER checkout … is …` when they differ, so an old skill is never run against a newer schema, or the other way
 round.
 
 ## Choose a paper
 
-The paper must be in PubMed Central under a CC BY licence, because the encoding stores every paragraph
-verbatim. The first script refuses any other licence. You need the paper's PMCID (for example `PMC11168933`).
+A paper in PubMed Central under a CC BY licence is read from the publisher's XML. You need its PMCID (for example
+`PMC11168933`). The first script refuses any other licence, because the encoding stores every paragraph
+verbatim.
 
-Or encode your own manuscript: a working draft, a submitted version or your preprint, as a PDF set in one column
-the way you wrote it. If it is a Word or Google Docs file, export it to PDF first and keep that PDF: the
-encoding is read from it, and its records are placed on its pages, so seeing how the claims map to the paper
-needs that same file. The encoding stays on your machine.
+Any other paper is read from its PDF: a published article PubMed Central does not hold (give its PMID or DOI too,
+and its details come from PubMed and Crossref), a preprint, or your own manuscript. Journal layouts in two columns
+and drafts in one are both read. If it is a Word or Google Docs file, export it to PDF first and keep that PDF:
+the encoding is read from it, and its records are placed on its pages, so seeing how the claims map to the paper
+needs that same file. The script lists the paragraphs it may have misread (a paragraph split by a figure, a
+figure's labels read as text) in `paper/reading.json`. If a reading looks unusable it refuses; the agent then
+reruns it with `--relaxed`, which encodes the best reading it has, and says so in its report. The encoding of a
+paper without a CC BY licence stays on your machine.
 
 By default the scope is the abstract, the main text, the main figure legends and every methods paragraph.
 Ask for more or less when you start: extended-data legends, a sample of methods paragraphs spread across the
@@ -108,7 +113,12 @@ Start Claude Code (or Codex) there and ask:
 > Encode PMC11168933 with the paper-to-scientific-accounts skill, in this folder. Do sections 1 to 7. The
 > published PDF is at sources/<file>.pdf.
 
-For a manuscript, put its PDF in the folder and ask:
+For a paper not in PubMed Central, put its PDF in the folder and ask:
+
+> Encode PMID 43149787 from its PDF, paper.pdf, with the paper-to-scientific-accounts skill, in this folder. Do
+> sections 1 to 7, and place the records on paper.pdf.
+
+For your own manuscript:
 
 > Encode my manuscript draft.pdf with the paper-to-scientific-accounts skill, in this folder. The authors are
 > Ada Lovelace; Alan Turing. Do sections 1 to 7, and place the records on draft.pdf.

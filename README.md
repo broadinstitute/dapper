@@ -5,8 +5,8 @@ related biomedical knowledge products.
 
 ## Release
 
-Use [0.3.2](https://github.com/broadinstitute/dapper/releases/tag/0.3.2)
-to pin the model described here ([release notes](docs/releases/0.3.2.md)). It is
+Use [0.3.3](https://github.com/broadinstitute/dapper/releases/tag/0.3.3)
+to pin the model described here ([release notes](docs/releases/0.3.3.md)). It is
 0.3.1 with the paper skills able to encode a working manuscript from its PDF. 0.3.1 is
 0.3.0 with fixes to the paper skills and a context for developmental stage. 0.3.0
 consolidates 0.3.0-a1 with the records and skills for encoding published papers.

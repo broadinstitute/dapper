@@ -1,0 +1,115 @@
+% A paper as a journal typesets it: two columns under a full-width title and abstract, a running header and
+% footer with the page number, a dates notice on the first page, a figure with lettering inside a column, and
+% paragraphs that run from one column (and page) into the next. Build: pdflatex typeset.tex (the PDF is committed).
+\documentclass[twocolumn,10pt]{article}
+\usepackage[a4paper,margin=0.7in,columnsep=0.3in]{geometry}
+\usepackage{fancyhdr}
+\usepackage{caption}
+\usepackage{graphicx}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small Article}
+\fancyfoot[L]{\small Journal of Examples $|$ (2026) 4:117}
+\fancyfoot[R]{\small \thepage}
+\renewcommand{\headrulewidth}{0pt}
+\begin{document}
+\twocolumn[{%
+\begin{flushleft}
+{\Huge\bfseries Fin regrowth in zebrafish needs gene Y}\\[1.2em]
+{\small A. Someone, B. Other \& C. Third}\\[1.5em]
+\end{flushleft}
+{\large Zebrafish regrow an amputated fin within two weeks, rebuilding bone, skin and blood vessels from a mass of
+dividing cells called the blastema. Which genes start this process is still unclear. Here we removed gene Y from
+the zebrafish genome and measured how far the fin grew back after amputation. Fish without gene Y regrew less than
+half of the fin, and their blastema held fewer dividing cells. Gene Y is therefore needed for fin regrowth, and it
+acts early, while the blastema forms.\par}
+\vspace{1.5em}
+}]
+\thispagestyle{fancy}
+{\footnotesize Received: 2 March 2026 \quad Accepted: 9 June 2026}
+
+\section*{Introduction}
+Zebrafish regrow their fins throughout life. After an amputation, cells near the cut lose their mature features,
+divide, and gather into a blastema, which then rebuilds the missing tissue in the right shape and size [1]. Many
+signals that guide this process are known, but the genes that start it remain uncertain [2].
+
+Gene Y encodes a small protein made in the skin of the fin. Its amount rises within a day of amputation, before
+the blastema can be seen, which suggests that it acts at the start of regrowth [3]. No study has yet removed gene
+Y and asked whether the fin still grows back. We did this, and we report how far the fin regrew, how many blastema
+cells divided, and when gene Y was needed. The answer bears on a broader question: whether a single early signal
+from the skin can set the pace of regrowth for the tissues beneath it, which would make the skin a natural target
+for treatments that aim to speed the healing of injured limbs in other animals.
+
+\section*{Results}
+\subsection*{Fish without gene Y regrow less of the fin}
+We removed gene Y with a guided nuclease and raised fish that carried no working copy. These fish looked normal
+and bred well. We amputated half of the tail fin in adults with and without gene Y and measured the regrown length
+every two days for two weeks. Fish with gene Y regrew the whole fin by day fourteen, but fish without it regrew
+less than half (Fig. 1a). The difference was clear by day four and grew larger with time. Fish carrying one working
+copy regrew as much as fish carrying two, so a single copy is enough for normal regrowth.
+
+The regrown fin of fish without gene Y had the normal pattern of rays and joints, but each ray was shorter. Bone
+cells lined the new rays in both groups, and blood vessels reached the tip of the regrown tissue in both groups.
+Gene Y therefore controls how much tissue is made, not what kind of tissue is made or how it is arranged.
+
+\begin{figure}[t]
+\centering
+\setlength{\unitlength}{1mm}
+\begin{picture}(70,42)
+\put(0,40){\bfseries a}
+\put(8,6){\line(1,0){58}}
+\put(8,6){\line(0,1){32}}
+\put(8,6){\line(2,1){56}}
+\put(8,6){\line(4,1){56}}
+\put(30,0){\scriptsize Days after amputation}
+\put(1,14){\rotatebox{90}{\scriptsize Length (mm)}}
+\put(50,36){\scriptsize Control}
+\put(50,22){\scriptsize No gene Y}
+\put(10,2){\tiny 0}\put(36,2){\tiny 7}\put(62,2){\tiny 14}
+\end{picture}
+\caption*{\small\textbf{Fig. 1 $|$ Fin regrowth needs gene Y.} \textbf{a}, Length of the regrown tail fin after
+amputation in fish with gene Y (control) and without it. Each line joins the means of twelve fish.}
+\end{figure}
+
+\subsection*{The blastema holds fewer dividing cells}
+To learn why less tissue was made, we counted the blastema cells that were copying their DNA on day three, when
+the blastema is largest. We labelled dividing cells with a dye that marks newly made DNA and counted them in thin
+sections of the fin. Fish without gene Y had about forty percent fewer labelled cells than fish with it, while the
+number of cells that died did not change. The blastema was also shorter and held fewer cells overall. Gene Y
+therefore acts by raising the number of blastema cells that divide, rather than by keeping cells alive.
+
+\subsection*{Gene Y is needed early}
+We next asked when gene Y is needed. We made fish in which gene Y could be switched off with a drug at a chosen
+time. Switching it off on the day of amputation reduced regrowth as much as removing the gene. Switching it off
+on day five, after the blastema had formed, had no effect on the final length of the fin. Gene Y is therefore
+needed while the blastema forms and not afterwards.
+
+\section*{Discussion}
+Our results show that gene Y is needed for zebrafish fin regrowth, that it acts by raising cell division in the
+blastema, and that it is needed only in the first days after amputation. A gene made in the skin thus sets how
+much tissue grows beneath it. How the protein reaches the blastema cells, and which receptor they use to sense it,
+remain to be found [4].
+
+\section*{Methods}
+\subsection*{Fish}
+Adult zebrafish of the AB strain were kept at twenty eight degrees on a cycle of fourteen hours of light and ten
+hours of dark. All procedures followed the national rules for work with animals and were approved by the local
+ethics committee.
+
+\subsection*{Fin amputation and measurement}
+Fish were put to sleep with a mild anaesthetic, and half of the tail fin was cut away with a scalpel. The fins were
+photographed every two days under a microscope, and the regrown length was measured from the cut to the tip of
+the third ray. Twelve fish were used in each group, and groups were compared with a two sided t test.
+
+{\footnotesize This article is licensed under a Creative Commons Attribution 4.0 International License.\par}
+
+\begin{thebibliography}{9}
+\bibitem{a} A. Poss, Advances in understanding tissue regenerative capacity and mechanisms in animals,
+\emph{Nat. Rev. Genet.} 11, 710 (2010).
+\bibitem{b} B. Pfefferli and A. Jazwinska, The art of fin regeneration in zebrafish, \emph{Regeneration} 2, 72 (2015).
+\bibitem{c} C. Sehring and G. Weidinger, Recent advancements in understanding fin regeneration in zebrafish,
+\emph{WIREs Dev. Biol.} 9, e367 (2020).
+\bibitem{d} D. Wehner and G. Weidinger, Signaling networks organizing regenerative growth of the zebrafish fin,
+\emph{Trends Genet.} 31, 336 (2015).
+\end{thebibliography}
+\end{document}
