@@ -1,15 +1,15 @@
 ---
 name: paper-to-scientific-accounts
-description: Encode a published paper into DAPPER, paragraph by paragraph, as ScientificAccounts that are faithful to the text and that other accounts can cite and build on, with methods as structured procedure steps, every record tied to its place in the paper's PDF, and its numbers, panels and tables traced back to their source data where the paper allows. Use this whenever someone wants to extract, encode, ingest, structure or "DAPPER-ize" a paper, preprint or article (a PMCID, DOI or full-text XML) into ScientificAccounts, Claims, Propositions or an AccountCollection, or asks for the claims of a paper with their evidence, numbers and references as records, even if they do not name DAPPER classes.
+description: Encode a published paper into DAPPER, paragraph by paragraph, as ScientificAccounts that are faithful to the text and that other accounts can cite and build on, with methods as structured procedure steps, every record tied to its place in the paper's PDF, and its numbers, panels and tables traced back to their source data where the paper allows. Use this whenever someone wants to extract, encode, ingest, structure or "DAPPER-ize" a paper, preprint or article (a PMCID, DOI or full-text XML) into ScientificAccounts, Claims, Propositions or an AccountCollection, or asks for the claims of a paper with their evidence, numbers and references as records, even if they do not name DAPPER classes. Also use it for an unpublished working manuscript the user gives as a PDF or a Word file.
 metadata:
-  version: 0.3.1
+  version: 0.3.2
 ---
 
 # Encode a paper as DAPPER ScientificAccounts
 
-You turn one open-access paper into DAPPER records: one `ScientificAccount` and one `Paragraph` for each unit of
-the paper (a paragraph of the abstract or body, a figure or table legend, a methods paragraph), gathered in one
-`AccountCollection`. Each account says what kind of account it is. Most argue: they hold Claims. A methods
+You turn one open-access paper, or a manuscript its authors give you, into DAPPER records: one
+`ScientificAccount` and one `Paragraph` for each unit of the paper (a paragraph of the abstract or body, a figure
+or table legend, a methods paragraph), gathered in one `AccountCollection`. Each account says what kind of account it is. Most argue: they hold Claims. A methods
 paragraph describes how work was done, as the ordered steps of an Activity, and a legend describes its figure;
 neither holds Claims. Last, you tie every record to the words it was read from in the paper's PDF. Nobody can
 answer questions while you work; decide and finish.
@@ -33,7 +33,7 @@ to…"): they are not claims anyone can build on.
 - The records say nothing the paper does not say: no stronger wording, no added scope, no number, identifier or
   link between statements that the paper does not give. You encode the paper, not what you know of the field.
 
-Requires DAPPER 0.3.1 with the paper-encoding classes (`AccountCollection`, `TextPointer`,
+Requires DAPPER 0.3.2 with the paper-encoding classes (`AccountCollection`, `TextPointer`,
 `Claim.assertion_strength`, the `ClaimScore` quantity fields, `account_kind`, `ActivityStep`, page-region
 `ValueLocator`s). `<DAPPER>` below is the DAPPER checkout: `$DAPPER_HOME` when it is set (a skill installed with `npx skills
 add` is a copy and needs it), otherwise the checkout that holds this skill, two folders above this folder or, when
@@ -59,6 +59,37 @@ verbatim), and writes under `<WORKSPACE>/paper/`:
   `pointers` (each in-text pointer to a reference, figure panel, table, supplementary item or section).
 - `scope.json`: the unit ids to encode. The rest is there to read.
 - `references.json`: the reference list. `fixed_records.yaml`: records the checker supplies.
+
+### A manuscript
+
+A manuscript is a paper that is not in PubMed Central: a working draft, a submitted version, an author's preprint.
+It is read from a PDF, and the same PDF is what section 7 places the records on, so the encoding and its
+locations come from one file:
+
+- **A PDF:** give it as it is.
+- **A Word file (or Google Docs, Pages, LaTeX source, Markdown):** export it to PDF first (in Word: File >
+  Save As > PDF; in Google Docs: File > Download > PDF), and give the PDF. Encode that PDF, not the Word file:
+  the paragraphs, citations and value locators are read from the PDF's pages, so they only land in the right
+  place in that PDF. If you were given only a `.docx`, `prepare_paper.py` exports it with LibreOffice when that
+  is installed; otherwise ask the user to export it. Keep the PDF: it is the paper the encoding describes.
+
+```bash
+uv run <DAPPER>/skills/paper-to-scientific-accounts/scripts/prepare_paper.py --manuscript <FILE>.pdf --workspace <WORKSPACE> --authors "Given Family; Family, Given" [--title "…"] [--year YYYY]
+```
+
+It copies the file into `<WORKSPACE>/sources/`, reads the PDF's title, abstract, headings, paragraphs, figure
+and table legends, reference list and in-text citations into `sources/<key>.xml` (the same JATS a PubMed Central
+article arrives as), and writes the same `paper/` files from it, with the same unit ids. Line numbers, running
+headers, page numbers and the front matter before the abstract (authors, affiliations, keywords) are left out;
+give the authors with `--authors`. Read what it prints: it says what it left out, and warns when it found no
+abstract. Then read `paper/units.json` once against the PDF before encoding: a heading read as a paragraph or a
+paragraph split at a page break is easier to see there than to fix later. A PDF set in two columns (a journal's
+typesetting) is refused; for a published paper use its PMCID instead.
+
+A manuscript is unpublished work. Its encoding stays on this machine: do not deposit, upload, publish, push or
+paste it (or the PDF) anywhere — a claims repository, a collection, a git remote, a shared drive, a chat —
+unless the user tells you its authors have agreed. There is no licence check and no DOI; the Publication is
+cited as an unpublished manuscript.
 
 ## 2. What you write, and what you do not
 
@@ -461,7 +492,9 @@ not be expressed, grouped; conventions you had to make up; how much of the paper
 ## 7. Tie every record to its place in the PDF
 
 When you can get the PDF of the published article (the version of record, not a preprint or an author
-manuscript), locate the encoding in it. Every Paragraph then records the page rectangles of its text, and of
+manuscript), locate the encoding in it. For a manuscript, the PDF is the one you prepared from:
+`<WORKSPACE>/sources/<FILE>.pdf`, byte for byte (no `--url`; re-exporting from Word makes a different file, so
+export once and keep it). Every Paragraph then records the page rectangles of its text, and of
 each span a Claim, framing or step was quoted from, so a reader can see each record at its words.
 
 ```bash
@@ -674,6 +707,8 @@ not have. Add to the report, per kind of item, how many reached each level and h
 and how many figures and tables have source data, and which have none.
 
 ## Before you finish, reread one dense unit against its records
+
+(For a manuscript: the encoding stays on this machine, section 1.)
 
 Pick the results paragraph with the most numbers and check it the way a reviewer will: is every number in a
 score with its unit, bound and n; every hedge in a strength; every "consistent with" and "therefore" an evidence

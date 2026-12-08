@@ -50,7 +50,7 @@ from pathlib import Path
 import yaml
 
 REPO = Path(__file__).resolve().parent.parent
-DROP = re.compile(r"[\s­‐-―−\-‘’“”'\"`]")
+DROP = re.compile(r"[\s­‐-―−\-‘’“”'\"`\x00-\x1f\ufffd\ufffe\uffff]")  # also glyphs a PDF has no character for
 SENTENCE_END = re.compile(r"(?<=[.?!])[)\]”’\"']*\s+")
 MIN_PIECE = 25   # normalised characters; below this a fragment is too short to search for on its own
 LINE_TOLERANCE = 2.5
@@ -71,6 +71,47 @@ def norm(text: str) -> str:
     return norm_map(text)[0]
 
 
+def without_line_numbers(words: list[dict]) -> list[dict]:
+    """The page's words without the line numbers a manuscript prints in its margins. They are drawn in the text
+    flow, between one line's last word and the next line's first, so a sentence that runs over a line would not
+    match. A line number is a word of digits alone, outside the edges most lines start and end at."""
+    text = [w for w in words if not re.fullmatch(r"\d{1,4}", w["text"])]
+    if len(text) < 20:
+        return words
+    lefts, rights = sorted(w["x0"] for w in text), sorted(w["x1"] for w in text)
+    left, right = lefts[len(lefts) // 20], rights[-1 - len(rights) // 20]
+    return [w for w in words if not (re.fullmatch(r"\d{1,4}", w["text"]) and (w["x1"] < left - 2 or w["x0"] > right + 2))]
+
+
+def page_furniture(pages: list[tuple[float, list[dict]]]) -> set[tuple[int, int]]:
+    """(page, word index) of the page numbers, running headers and footers: lines in the top or bottom 7% of a page
+    that are a page number or repeat (digits aside) on at least 40% of the pages. They are drawn in the text flow,
+    so a paragraph that runs over a page would not match."""
+    def lines_in_band(height: float, words: list[dict]) -> dict[float, list[int]]:
+        lines: dict[float, list[int]] = {}
+        for i, w in enumerate(words):
+            if w["top"] < 0.07 * height or w["bottom"] > 0.93 * height:
+                lines.setdefault(round(w["top"]), []).append(i)
+        return lines
+
+    def shape(words: list[dict], indices: list[int]) -> str:
+        return re.sub(r"\d+", "#", " ".join(words[i]["text"] for i in indices).lower())
+
+    banded = [lines_in_band(height, words) for height, words in pages]
+    counts: dict[str, int] = {}
+    for (height, words), lines in zip(pages, banded):
+        for s in {shape(words, idx) for idx in lines.values()}:
+            counts[s] = counts.get(s, 0) + 1
+    out = set()
+    for number, ((height, words), lines) in enumerate(zip(pages, banded), 1):
+        for indices in lines.values():
+            text = " ".join(words[i]["text"] for i in indices)
+            repeated = len(pages) >= 3 and counts[shape(words, indices)] >= max(2, 0.4 * len(pages))
+            if repeated or re.fullmatch(r"(page\s*)?\d{1,4}(\s*(of|/)\s*\d+)?", text, re.I):
+                out.update((number, i) for i in indices)
+    return out
+
+
 class Layer:
     """The PDF's words in reading order, as one compared string with the word each character belongs to."""
 
@@ -81,13 +122,19 @@ class Layer:
         chars, owner = [], []
         with pdfplumber.open(pdf_path) as pdf:
             self.pages = len(pdf.pages)
+            extracted = [(page.height, without_line_numbers(page.extract_words(use_text_flow=True,
+                                                                               keep_blank_chars=False)))
+                         for page in pdf.pages]
+            furniture = page_furniture(extracted)
             for number, page in enumerate(pdf.pages, 1):
                 media, crop = [round(v, 2) for v in page.mediabox], [round(v, 2) for v in page.cropbox]
                 if page.rotation or media != crop or media[0] or media[1]:
                     raise SystemExit(f"page {number}: rotation {page.rotation}, media box {media}, crop box {crop}. "
                                      "Rotated pages and pages whose crop box differs from the media box are untested; "
                                      "no regions were written.")
-                for w in page.extract_words(use_text_flow=True, keep_blank_chars=False):
+                for k, w in enumerate(extracted[number - 1][1]):
+                    if (number, k) in furniture:
+                        continue
                     index = len(self.words)
                     self.words.append({"page": number, "x0": w["x0"], "x1": w["x1"], "y0": page.height - w["bottom"],
                                        "y1": page.height - w["top"], "text": w["text"]})

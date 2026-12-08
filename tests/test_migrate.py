@@ -176,3 +176,11 @@ def test_a_0_3_0_document_keeps_every_id(name):
     doc = yaml.safe_load((ROOT / "tests" / "fixtures" / "dapper-0.3.0" / f"{name}.yaml").read_text())
     _, ids, notes = migrate(doc, "0.3.0")
     assert ids and all(old == new for old, new in ids.items()) and not notes
+
+
+@pytest.mark.parametrize("name", ["example_account_collection", "example_scientific_account", "example_geneset_graph"])
+def test_a_0_3_1_document_keeps_every_id(name):
+    """0.3.2 changes no shape: documents of the 0.3.1 tag convert with every id kept."""
+    doc = yaml.safe_load((ROOT / "tests" / "fixtures" / "dapper-0.3.1" / f"{name}.yaml").read_text())
+    _, ids, notes = migrate(doc, "0.3.1")
+    assert ids and all(old == new for old, new in ids.items()) and not notes
