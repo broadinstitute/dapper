@@ -1505,6 +1505,8 @@ def main() -> int:
         out.findings = [f for f in out.findings if concerns_unit(f)]
     summary = {"errors": out.errors(), "warnings": sum(1 for f in out.findings if f["severity"] == "warning"),
                "coverage": {s: sum(1 for v in status.values() if v == s) for s in ("encoded", "declined", "missing")}}
+    # "local": not openly licensed, or unpublished. Encoded here; never released (prepare_paper.py says why).
+    summary["sharing"] = json.loads((ws / "paper" / "meta.json").read_text()).get("sharing", "open")
     if not args.unit:
         (ws / "output" / "check.json").write_text(json.dumps({"summary": summary, "status": status,
                                                               "findings": out.findings}, indent=2) + "\n")
@@ -1517,6 +1519,9 @@ def main() -> int:
         c = summary["coverage"]
         print(f"\n{c['encoded']} encoded, {c['declined']} declined, {c['missing']} missing; "
               f"{summary['errors']} error(s), {summary['warnings']} warning(s)")
+        if summary["sharing"] == "local":
+            print("LOCAL ONLY: this paper is not openly licensed (or is unpublished). Keep the encoding in this "
+                  "workspace: do not deposit, push, upload or share it.")
     return 1 if out.errors() else 0
 
 

@@ -88,9 +88,13 @@ round.
 
 ## Choose a paper
 
-A paper in PubMed Central under a CC BY licence is read from the publisher's XML. You need its PMCID (for example
-`PMC11168933`). The first script refuses any other licence, because the encoding stores every paragraph
-verbatim.
+A paper in PubMed Central is read from the publisher's XML. You need its PMCID (for example `PMC11168933`).
+
+Any paper you can get can be encoded, whatever its licence. But the encoding quotes every paragraph verbatim, so
+only a paper under CC BY may be shared. For any other (a subscription paper, a CC BY-NC or no-derivatives
+licence, an unpublished manuscript) the agent tells you so, encodes it in your workspace, and marks it local
+only: do not deposit it in a claims repository or collection, push it to a shared repository, or share its
+files or portal, since that would likely breach the publisher's copyright and the terms of your access.
 
 Any other paper is read from its PDF: a published article PubMed Central does not hold (give its PMID or DOI too,
 and its details come from PubMed and Crossref), a preprint, or your own manuscript. Journal layouts in two columns
@@ -98,8 +102,7 @@ and drafts in one are both read. If it is a Word or Google Docs file, export it 
 the encoding is read from it, and its records are placed on its pages, so seeing how the claims map to the paper
 needs that same file. The script lists the paragraphs it may have misread (a paragraph split by a figure, a
 figure's labels read as text) in `paper/reading.json`. If a reading looks unusable it refuses; the agent then
-reruns it with `--relaxed`, which encodes the best reading it has, and says so in its report. The encoding of a
-paper without a CC BY licence stays on your machine.
+reruns it with `--relaxed`, which encodes the best reading it has, and says so in its report.
 
 By default the scope is the abstract, the main text, the main figure legends and every methods paragraph.
 Ask for more or less when you start: extended-data legends, a sample of methods paragraphs spread across the
@@ -187,7 +190,7 @@ the `npx skills add` command of step 3 again with that tag. `npx skills list -g`
 |---|---|
 | `cannot find a DAPPER checkout: set DAPPER_HOME …` | the skill folder is a copy (`npx skills`, or copied by hand): set `DAPPER_HOME` to the clone, or link the skill as in step 2 |
 | `this skill is version … but the DAPPER checkout … is …` | the skill and the clone are different releases: bring them to the same one (Update, above) |
-| `refused: … does not carry a CC BY licence` | choose another paper |
+| `LOCAL ONLY: this paper is not openly licensed` | encode it, but keep the encoding in your workspace: do not deposit, push or share it |
 | `Under the threshold of 80%: this PDF is probably another rendition…` | the PDF is not the version of record, or the full text in PMC is the author manuscript; the encoding is still good, only the placement is skipped |
 | `uv: command not found` | install `uv` (above) |
 

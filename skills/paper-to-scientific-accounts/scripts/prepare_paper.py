@@ -26,7 +26,9 @@ for byte with a saved Paragraph. `anchors` locate every in-text pointer (referen
 supplementary item) by Unicode code-point offsets into `text`; `pointers` are the same as DAPPER
 TextPointers, which the checker puts on the unit's Paragraph.
 
-The paper must carry a CC BY licence: an encoding stores every paragraph verbatim.
+An encoding stores every paragraph verbatim, so only a paper under a CC BY licence may be shared. Any other paper
+is still prepared and can be encoded in this workspace, but meta.json marks it "sharing": "local", and the script
+says so: its encoding must not be released (deposited, pushed, published or sent).
 
 Any paper not in PubMed Central (a draft, a preprint, or a published article PMC does not hold) is read from its
 PDF by manuscript.py, which writes the same JATS XML the PubMed Central path fetches, so the units come out the
@@ -40,8 +42,8 @@ export it to PDF yourself and pass the PDF. The PDF is the source: it is what th
 For a manuscript, `sources/` holds the PDF (and the Word file, if one was given) and `sources/<key>.xml`, the
 JATS that was read from the PDF. With --pmid or --doi (or a DOI printed on the PDF) the title, authors, year,
 journal and licence come from PubMed or Crossref; a paper with a DOI is cited as published, one without as an
-unpublished manuscript. Either way no licence check applies: the encoding stays on this machine unless its
-licence (CC BY) or its authors allow sharing it.
+unpublished manuscript. Only a published paper with a CC BY licence may be shared; any other encoding stays on
+this machine ("sharing": "local" in meta.json).
 
 Every manuscript reading writes paper/reading.json: what was left out, and the units that look misread (starting or
 stopping mid-sentence, or reading like a figure's lettering). A reading that looks unusable (no body text, or most
@@ -933,6 +935,7 @@ def main() -> int:
                                          + (["--relaxed"] if args.relaxed else [])),
                      "year": meta["year"] or args.year, "reading": "relaxed" if args.relaxed else "default",
                      "details_from": context["report"]["record"].get("from", "")})
+        meta["sharing"] = "open" if meta["doi"] and is_cc_by(meta["licence"], meta["licence_text"]) else "local"
         converted_at = datetime.fromtimestamp(context["xml"].stat().st_mtime, timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
         records = lambda items, references: manuscript_records(  # noqa: E731
             meta, ws, context["pdf"], context["xml"], context["original"], context["export"], converted_at, items,
@@ -954,13 +957,24 @@ def main() -> int:
     root = ET.parse(xml_path).getroot()
     meta = meta_of(root, pmcid)
     meta.update({"key": pmcid.lower(), "source": "pmc"})
-    if not is_cc_by(meta["licence"], meta["licence_text"]):
-        print(f"refused: {pmcid} does not carry a CC BY licence ({meta['licence'] or 'none found'}). "
-              "An encoding stores every paragraph verbatim, so only CC BY papers are prepared.", file=sys.stderr)
-        return 3
+    meta["sharing"] = "open" if is_cc_by(meta["licence"], meta["licence_text"]) else "local"
     records = lambda items, references: fixed_records(  # noqa: E731
         meta, xml_path, url, command, curl_version, fetched_at, items, references)
     return finish(args, ws, root, meta, records, None)
+
+
+def sharing_notice(meta: dict) -> str:
+    """What may be done with the encoding, for the agent to tell the user: shared, or kept in this workspace."""
+    if meta.get("sharing") == "open":
+        return f"  licence {meta['licence']}: the encoding may be shared"
+    if meta.get("source") == "manuscript" and not meta.get("doi"):
+        return ("  LOCAL ONLY: this is an unpublished manuscript. Encode it here, but keep the encoding private (no "
+                "deposit, push, upload or sharing) until its authors publish it or agree to share it.")
+    licence = meta.get("licence") or "none found"
+    return ("  LOCAL ONLY: this paper is not openly licensed (licence: " + licence + "). Encoding it here for your own "
+            "research is fine: you have access to it. But the encoding quotes every paragraph verbatim, so do not "
+            "release it: no deposit to a claims repository or collection, no git push, no upload or sharing of its "
+            "files or portal. Releasing it would likely breach the publisher's copyright and the terms of your access.")
 
 
 def finish(args, ws: Path, root, meta: dict, records, report: dict | None) -> int:
@@ -1025,7 +1039,8 @@ def finish(args, ws: Path, root, meta: dict, records, report: dict | None) -> in
         kinds[u["kind"]] = kinds.get(u["kind"], 0) + 1
     if report is None:
         print(f"{meta['pmcid']}: {meta['title']}")
-        print(f"  licence {meta['licence']}; {len(meta['authors'])} authors")
+        print(f"  {len(meta['authors'])} authors")
+        print(sharing_notice(meta))
     else:
         print(f"manuscript {meta['manuscript']}: {meta['title']}")
         print(f"  {report['pages']} pages; {len(meta['authors'])} authors; {report['references']} references "
@@ -1043,12 +1058,7 @@ def finish(args, ws: Path, root, meta: dict, records, report: dict | None) -> in
                   f"{record['pmcid']} --workspace ... (its text comes from the publisher's XML, not read from a PDF)")
         if meta["doi"]:
             print(f"  published: doi:{meta['doi']}" + (f" (details from {record['from']})" if record.get("from") else ""))
-        if is_cc_by(meta["licence"], meta["licence_text"]):
-            print(f"  licence {meta['licence']}: the encoding may be shared")
-        elif meta["doi"]:
-            print("  no CC BY licence found: keep the encoding on this machine (it stores paragraphs verbatim)")
-        else:
-            print("  This is an unpublished manuscript: keep its encoding private until its authors publish it.")
+        print(sharing_notice(meta))
         print(f"  reading: {report['columns']} column{'s' if report['columns'] > 1 else ''}; "
               f"{len(doubts)} of {len(units)} units in doubt (paper/reading.json)")
         for d in doubts[:8]:
