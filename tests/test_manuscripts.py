@@ -376,3 +376,32 @@ def test_a_manuscript_prepared_before_sharing_was_recorded_stays_local(prepared,
     (ws / "paper" / "meta.json").write_text(json.dumps(meta))
     _, report, printed = paper_skill.check(ws)
     assert report["summary"]["sharing"] == "local" and "LOCAL ONLY" in printed
+
+
+def test_a_newer_release_is_announced(monkeypatch):
+    prepare_paper = module("prepare_paper")
+    tags = "\n".join(f"abc\trefs/tags/{t}" for t in ("0.2.1-a1", "0.3.0-a1", "0.3.2", "0.3.10", "0.4.0-a1"))
+    monkeypatch.delenv("DAPPER_NO_UPDATE_CHECK", raising=False)
+    monkeypatch.setattr(prepare_paper.subprocess, "run",
+                        lambda *a, **k: subprocess.CompletedProcess(a, 0, stdout=tags, stderr=""))
+    assert prepare_paper.newer_release("0.3.3") == "0.3.10"  # by number, not by text; pre-releases skipped
+    assert prepare_paper.newer_release("0.3.10") == ""
+    monkeypatch.setenv("DAPPER_NO_UPDATE_CHECK", "1")
+    assert prepare_paper.newer_release("0.3.3") == ""
+
+    def offline(*a, **k):
+        raise subprocess.TimeoutExpired("git", 8)
+    monkeypatch.delenv("DAPPER_NO_UPDATE_CHECK")
+    monkeypatch.setattr(prepare_paper.subprocess, "run", offline)
+    assert prepare_paper.newer_release("0.3.3") == ""  # no network: no notice, and no failure
+
+
+def test_a_workspace_from_an_older_release_is_noted(prepared, tmp_path):
+    ws = tmp_path / "ws"
+    shutil.copytree(prepared[0], ws)
+    meta = json.loads((ws / "paper" / "meta.json").read_text())
+    assert meta["dapper_version"] == yaml.safe_load((REPO_ROOT / "schema" / "dapper.yaml").read_text())["version"]
+    meta["dapper_version"] = "0.3.1"
+    (ws / "paper" / "meta.json").write_text(json.dumps(meta))
+    _, _, printed = paper_skill.check(ws)
+    assert "prepared with DAPPER 0.3.1" in printed and "Do not prepare the paper again" in printed

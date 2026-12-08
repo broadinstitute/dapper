@@ -1522,6 +1522,11 @@ def main() -> int:
         c = summary["coverage"]
         print(f"\n{c['encoded']} encoded, {c['declined']} declined, {c['missing']} missing; "
               f"{summary['errors']} error(s), {summary['warnings']} warning(s)")
+        prepared, mine = meta.get("dapper_version"), skill_version(HERE.parent)
+        if prepared and mine and prepared != mine:
+            print(f"NOTE: this workspace was prepared with DAPPER {prepared}; you are checking it with {mine}. Errors in "
+                  f"fields that changed between them are fixed in the unit files (docs/releases/ in DAPPER says what "
+                  f"changed). Do not prepare the paper again: unit ids of a paper read from its PDF can change.")
         if summary["sharing"] == "local":
             print("LOCAL ONLY: this paper is not openly licensed (or is unpublished). Keep the encoding in this "
                   "workspace: do not deposit, push, upload or share it.")

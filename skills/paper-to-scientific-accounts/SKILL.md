@@ -45,6 +45,18 @@ methods paragraph becomes steps, and which ontologies to look in), and skim `<DA
 `<DAPPER>/docs/guides/claims.md`. Look a field up in `<DAPPER>/schema/` when
 unsure: a field that is not there does not exist.
 
+### A newer release, or a workspace from an older one
+
+`prepare_paper.py` asks GitHub whether a newer DAPPER release exists. If it prints `UPDATE AVAILABLE`, stop and ask
+the user whether to upgrade first, giving both versions and the release notes link it printed. If they say yes,
+upgrade (the Update section of `<DAPPER>/docs/guides/paper-skills.md`: move the clone to the new tag, and with an
+`npx skills` install run `npx skills add` again with that tag), then start this skill again from the top. If they
+say no, carry on.
+
+A workspace records the release it was prepared with (`paper/meta.json`, `dapper_version`). If the checker says it
+was prepared with an older one, do not prepare the paper again (the unit ids of a paper read from its PDF can
+change): fix what the checker reports in the unit files, using the release notes in `<DAPPER>/docs/releases/`.
+
 ## 1. Prepare
 
 ```bash

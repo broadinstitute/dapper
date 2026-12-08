@@ -183,6 +183,11 @@ tag (the clone is on a tag, not a branch, so `git pull` alone does not move it):
 cd ~/src/dapper && git fetch --tags && git checkout <TAG>
 ```
 
+The skill checks for a new release each time it prepares a paper, and the agent asks you whether to upgrade
+(set `DAPPER_NO_UPDATE_CHECK=1` to turn the check off). A workspace remembers the release it was prepared with;
+an older workspace is checked as it is, and the agent fixes what the new release reports rather than preparing the
+paper again.
+
 With the link install, the links in `~/.claude/skills/` follow the checkout, so there is nothing else to do.
 With `npx skills`, also run the `npx skills add` command of step 3 again with the new tag, so the skills and the
 clone are the same release. `npx skills list -g` shows what is installed.

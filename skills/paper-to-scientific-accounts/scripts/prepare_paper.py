@@ -56,6 +56,7 @@ import argparse
 import hashlib
 import json
 import mimetypes
+import os
 import re
 import shutil
 import subprocess
@@ -886,6 +887,26 @@ def dapper_version() -> str:
     return m.group(1) if m else ""
 
 
+RELEASES = "https://github.com/broadinstitute/dapper.git"
+
+
+def newer_release(current: str) -> str:
+    """The latest DAPPER release on GitHub, if it is newer than this one; "" otherwise, or when GitHub cannot be
+    reached in a few seconds. Releases are the tags MAJOR.MINOR.PATCH (pre-releases like 0.3.0-a1 are skipped).
+    Set DAPPER_NO_UPDATE_CHECK=1 to skip the check."""
+    if os.environ.get("DAPPER_NO_UPDATE_CHECK") or not re.fullmatch(r"\d+\.\d+\.\d+", current or ""):
+        return ""
+    try:
+        done = subprocess.run(["git", "ls-remote", "--tags", "--refs", RELEASES], capture_output=True, text=True,
+                              timeout=8, env={**os.environ, "GIT_TERMINAL_PROMPT": "0"})
+    except (OSError, subprocess.TimeoutExpired):
+        return ""
+    tags = re.findall(r"refs/tags/(\d+\.\d+\.\d+)$", done.stdout, re.M)
+    key = lambda v: tuple(int(n) for n in v.split("."))  # noqa: E731
+    latest = max(tags, key=key, default="")
+    return latest if latest and key(latest) > key(current) else ""
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("pmcid", nargs="?", help="PubMed Central id, e.g. PMC11168933")
@@ -915,6 +936,11 @@ def main() -> int:
     if (args.pmid or args.doi or args.relaxed) and not args.manuscript:
         parser.error("--pmid, --doi and --relaxed go with --manuscript")
 
+    newer = newer_release(dapper_version())
+    if newer:
+        print(f"UPDATE AVAILABLE: DAPPER {newer} is released; these skills are {dapper_version()}. Ask the user whether "
+              f"to upgrade before encoding (release notes: https://github.com/broadinstitute/dapper/releases/tag/{newer};"
+              " how: the Update section of docs/guides/paper-skills.md).")
     ws = args.workspace.resolve()
     (ws / "sources").mkdir(parents=True, exist_ok=True)
     (ws / "paper").mkdir(exist_ok=True)
@@ -1028,6 +1054,7 @@ def finish(args, ws: Path, root, meta: dict, records, report: dict | None) -> in
     def dump(name: str, value) -> None:
         (ws / "paper" / name).write_text(json.dumps(value, indent=2, ensure_ascii=False) + "\n")
 
+    meta["dapper_version"] = dapper_version()  # the release this workspace was prepared with
     dump("meta.json", meta)
     dump("units.json", units)
     dump("scope.json", scope)
