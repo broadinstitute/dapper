@@ -1505,6 +1505,11 @@ def main() -> int:
         out.findings = [f for f in out.findings if concerns_unit(f)]
     summary = {"errors": out.errors(), "warnings": sum(1 for f in out.findings if f["severity"] == "warning"),
                "coverage": {s: sum(1 for v in status.values() if v == s) for s in ("encoded", "declined", "missing")}}
+    # "local": not openly licensed, or unpublished. Encoded here; never released (prepare_paper.py says why).
+    # A workspace prepared before 0.3.3 has no "sharing": a PubMed Central paper was then always CC BY, and a
+    # manuscript always unpublished.
+    meta = json.loads((ws / "paper" / "meta.json").read_text())
+    summary["sharing"] = meta.get("sharing") or ("local" if meta.get("source") == "manuscript" else "open")
     if not args.unit:
         (ws / "output" / "check.json").write_text(json.dumps({"summary": summary, "status": status,
                                                               "findings": out.findings}, indent=2) + "\n")
@@ -1517,6 +1522,14 @@ def main() -> int:
         c = summary["coverage"]
         print(f"\n{c['encoded']} encoded, {c['declined']} declined, {c['missing']} missing; "
               f"{summary['errors']} error(s), {summary['warnings']} warning(s)")
+        prepared, mine = meta.get("dapper_version"), skill_version(HERE.parent)
+        if prepared and mine and prepared != mine:
+            print(f"NOTE: this workspace was prepared with DAPPER {prepared}; you are checking it with {mine}. Errors in "
+                  f"fields that changed between them are fixed in the unit files (docs/releases/ in DAPPER says what "
+                  f"changed). Do not prepare the paper again: unit ids of a paper read from its PDF can change.")
+        if summary["sharing"] == "local":
+            print("LOCAL ONLY: this paper is not openly licensed (or is unpublished). Keep the encoding in this "
+                  "workspace: do not deposit, push, upload or share it.")
     return 1 if out.errors() else 0
 
 

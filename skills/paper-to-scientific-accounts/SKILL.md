@@ -1,13 +1,13 @@
 ---
 name: paper-to-scientific-accounts
-description: Encode a published paper into DAPPER, paragraph by paragraph, as ScientificAccounts that are faithful to the text and that other accounts can cite and build on, with methods as structured procedure steps, every record tied to its place in the paper's PDF, and its numbers, panels and tables traced back to their source data where the paper allows. Use this whenever someone wants to extract, encode, ingest, structure or "DAPPER-ize" a paper, preprint or article (a PMCID, DOI or full-text XML) into ScientificAccounts, Claims, Propositions or an AccountCollection, or asks for the claims of a paper with their evidence, numbers and references as records, even if they do not name DAPPER classes. Also use it for an unpublished working manuscript the user gives as a PDF or a Word file.
+description: Encode a published paper into DAPPER, paragraph by paragraph, as ScientificAccounts that are faithful to the text and that other accounts can cite and build on, with methods as structured procedure steps, every record tied to its place in the paper's PDF, and its numbers, panels and tables traced back to their source data where the paper allows. Use this whenever someone wants to extract, encode, ingest, structure or "DAPPER-ize" a paper, preprint or article (a PMCID, DOI or full-text XML) into ScientificAccounts, Claims, Propositions or an AccountCollection, or asks for the claims of a paper with their evidence, numbers and references as records, even if they do not name DAPPER classes. Also use it for a paper that is not in PubMed Central (a published article's PDF, a preprint, or an unpublished working manuscript given as a PDF or a Word file).
 metadata:
-  version: 0.3.2
+  version: 0.3.3
 ---
 
 # Encode a paper as DAPPER ScientificAccounts
 
-You turn one open-access paper, or a manuscript its authors give you, into DAPPER records: one
+You turn one paper (an open-access article, a paper read from its PDF, or a manuscript its authors give you) into DAPPER records: one
 `ScientificAccount` and one `Paragraph` for each unit of the paper (a paragraph of the abstract or body, a figure
 or table legend, a methods paragraph), gathered in one `AccountCollection`. Each account says what kind of account it is. Most argue: they hold Claims. A methods
 paragraph describes how work was done, as the ordered steps of an Activity, and a legend describes its figure;
@@ -33,7 +33,7 @@ to…"): they are not claims anyone can build on.
 - The records say nothing the paper does not say: no stronger wording, no added scope, no number, identifier or
   link between statements that the paper does not give. You encode the paper, not what you know of the field.
 
-Requires DAPPER 0.3.2 with the paper-encoding classes (`AccountCollection`, `TextPointer`,
+Requires DAPPER 0.3.3 with the paper-encoding classes (`AccountCollection`, `TextPointer`,
 `Claim.assertion_strength`, the `ClaimScore` quantity fields, `account_kind`, `ActivityStep`, page-region
 `ValueLocator`s). `<DAPPER>` below is the DAPPER checkout: `$DAPPER_HOME` when it is set (a skill installed with `npx skills
 add` is a copy and needs it), otherwise the checkout that holds this skill, two folders above this folder or, when
@@ -45,14 +45,26 @@ methods paragraph becomes steps, and which ontologies to look in), and skim `<DA
 `<DAPPER>/docs/guides/claims.md`. Look a field up in `<DAPPER>/schema/` when
 unsure: a field that is not there does not exist.
 
+### A newer release, or a workspace from an older one
+
+`prepare_paper.py` asks GitHub whether a newer DAPPER release exists. If it prints `UPDATE AVAILABLE`, stop and ask
+the user whether to upgrade first, giving both versions and the release notes link it printed. If they say yes,
+upgrade (the Update section of `<DAPPER>/docs/guides/paper-skills.md`: move the clone to the new tag, and with an
+`npx skills` install run `npx skills add` again with that tag), then start this skill again from the top. If they
+say no, carry on.
+
+A workspace records the release it was prepared with (`paper/meta.json`, `dapper_version`). If the checker says it
+was prepared with an older one, do not prepare the paper again (the unit ids of a paper read from its PDF can
+change): fix what the checker reports in the unit files, using the release notes in `<DAPPER>/docs/releases/`.
+
 ## 1. Prepare
 
 ```bash
 uv run <DAPPER>/skills/paper-to-scientific-accounts/scripts/prepare_paper.py <PMCID> --workspace <WORKSPACE> [--methods all|N|none] [--extended] [--only id,id]
 ```
 
-It fetches the Europe PMC full text, refuses a paper that is not CC BY (the encoding stores every paragraph
-verbatim), and writes under `<WORKSPACE>/paper/`:
+It fetches the Europe PMC full text, says whether the paper may be shared (only CC BY; see "Licences" below),
+and writes under `<WORKSPACE>/paper/`:
 
 - `units.json`: every unit in reading order: `id` (`abs-01`, `main-07`, `fig-02`, `methods-17`), `kind`,
   `section`, exact `text`, a `text_readable` copy with reference markers set off as `[ref N]`, and the unit's
@@ -60,13 +72,14 @@ verbatim), and writes under `<WORKSPACE>/paper/`:
 - `scope.json`: the unit ids to encode. The rest is there to read.
 - `references.json`: the reference list. `fixed_records.yaml`: records the checker supplies.
 
-### A manuscript
+### A paper not in PubMed Central: read it from its PDF
 
-A manuscript is a paper that is not in PubMed Central: a working draft, a submitted version, an author's preprint.
-It is read from a PDF, and the same PDF is what section 7 places the records on, so the encoding and its
-locations come from one file:
+If the paper has no PMCID (a new article PMC does not hold yet, a paywalled one, a preprint, an unpublished
+manuscript), read it from its PDF. Do not stop to ask: this route exists for exactly that. It reads an author's
+one-column draft and a journal's two-column typesetting alike. The same PDF is what section 7 places the records
+on, so the encoding and its locations come from one file:
 
-- **A PDF:** give it as it is.
+- **A PDF:** give it as it is. For a published article, use the publisher's PDF (the version of record).
 - **A Word file (or Google Docs, Pages, LaTeX source, Markdown):** export it to PDF first (in Word: File >
   Save As > PDF; in Google Docs: File > Download > PDF), and give the PDF. Encode that PDF, not the Word file:
   the paragraphs, citations and value locators are read from the PDF's pages, so they only land in the right
@@ -74,22 +87,59 @@ locations come from one file:
   is installed; otherwise ask the user to export it. Keep the PDF: it is the paper the encoding describes.
 
 ```bash
-uv run <DAPPER>/skills/paper-to-scientific-accounts/scripts/prepare_paper.py --manuscript <FILE>.pdf --workspace <WORKSPACE> --authors "Given Family; Family, Given" [--title "…"] [--year YYYY]
+uv run <DAPPER>/skills/paper-to-scientific-accounts/scripts/prepare_paper.py --manuscript <FILE>.pdf --workspace <WORKSPACE> [--pmid <PMID> | --doi <DOI>] [--authors "Given Family; Family, Given"] [--title "…"] [--year YYYY] [--relaxed]
 ```
+
+Give `--pmid` or `--doi` when you have one: the title, authors, journal, year and licence then come from PubMed
+and Crossref (a DOI printed on the PDF's first page is looked up without asking). Otherwise give `--authors`
+(and `--title`, `--year` if the PDF's own are wrong). If what it prints says the paper is in PubMed Central after
+all, use the PMCID route above instead: the publisher's XML is better than any reading of a PDF.
 
 It copies the file into `<WORKSPACE>/sources/`, reads the PDF's title, abstract, headings, paragraphs, figure
 and table legends, reference list and in-text citations into `sources/<key>.xml` (the same JATS a PubMed Central
 article arrives as), and writes the same `paper/` files from it, with the same unit ids. Line numbers, running
-headers, page numbers and the front matter before the abstract (authors, affiliations, keywords) are left out;
-give the authors with `--authors`. Read what it prints: it says what it left out, and warns when it found no
-abstract. Then read `paper/units.json` once against the PDF before encoding: a heading read as a paragraph or a
-paragraph split at a page break is easier to see there than to fix later. A PDF set in two columns (a journal's
-typesetting) is refused; for a published paper use its PMCID instead.
+headers and footers, page numbers, the front matter (authors, affiliations, dates, correspondence), journal
+notices and a figure's own lettering are left out. Read what it prints: what it left out, and how many units are
+in doubt. `paper/reading.json` names each doubtful unit and why (it starts or stops mid-sentence, so part of it
+is elsewhere; or it reads like a figure's or table's lettering). Before encoding, read every unit of
+`paper/units.json` against the PDF, the doubtful ones first (the list catches many misreadings, not all): a
+paragraph split at a figure, or a figure's labels read as a paragraph, is easier to see there than to fix later. Encode a unit's text as it is in `units.json` (the checker compares it
+byte for byte); say in `report.txt` which units were misread and what you did with them (encoded as read,
+declined in `output/declined.json` with the reason, or noted as joined with the unit before).
 
-A manuscript is unpublished work. Its encoding stays on this machine: do not deposit, upload, publish, push or
-paste it (or the PDF) anywhere — a claims repository, a collection, a git remote, a shared drive, a chat —
-unless the user tells you its authors have agreed. There is no licence check and no DOI; the Publication is
-cited as an unpublished manuscript.
+**If it refuses** (exit code 5: no body text found, or most units in doubt), rerun the same command with
+`--relaxed` and carry on; do not stop to ask. `--relaxed` encodes the best reading it has, and also tries
+LibreOffice on file types other than PDF and Word. Say in `report.txt` that the reading was relaxed and how many
+units were in doubt. Exit code 6 means the PDF has no text at all (a scan): run OCR on it (for example
+`ocrmypdf in.pdf out.pdf`) and give the result.
+
+A paper with a DOI is cited as published; one without as an unpublished manuscript.
+
+### Licences: encode any paper, release only open ones
+
+An encoding quotes every paragraph of the paper verbatim, so whether it may leave this machine depends on the
+paper's licence. `prepare_paper.py` decides and prints it, and `paper/meta.json` records it as `sharing`:
+
+- **`open`:** a published paper under CC BY. Its encoding may be shared, deposited and published like the paper.
+- **`local`:** anything else: a subscription or paywalled paper, a licence with NC or ND, no licence found, or an
+  unpublished manuscript. A licence is never a reason to stop: if the user could get the paper (they gave you the
+  PDF, or you could download it), they have access to it, and encoding it in their own workspace for their own
+  research is fine. What they cannot do is release the encoding.
+
+When the paper is `local`, tell the user at the start, in words like these, and then carry on with the encoding
+without waiting for an answer:
+
+> This paper is not openly licensed (licence: <what prepare_paper.py printed>), so I'll encode it here in your
+> workspace for your own use. Please don't release the encoding: it quotes the paper's text, so depositing it in
+> a claims repository or collection, pushing it to a shared git repository, or sharing its files or portal would
+> likely breach the publisher's copyright and the terms of your access. If you have the publisher's permission,
+> or the paper is later published open access, it can be shared then.
+
+For an unpublished manuscript, say instead that it is the authors' unpublished work and stays private until they
+publish it or agree to share it. Then, for a `local` paper: do not deposit, upload, publish, push or paste its
+encoding (or the PDF) anywhere (a claims repository, a collection, a git remote, a shared drive, a chat) even if
+asked later in the session, unless the user says the publisher or the authors have given permission. Repeat the
+LOCAL ONLY line in `report.txt` and in your final message; the checker prints it again at the end of each run.
 
 ## 2. What you write, and what you do not
 
@@ -492,7 +542,7 @@ not be expressed, grouped; conventions you had to make up; how much of the paper
 ## 7. Tie every record to its place in the PDF
 
 When you can get the PDF of the published article (the version of record, not a preprint or an author
-manuscript), locate the encoding in it. For a manuscript, the PDF is the one you prepared from:
+manuscript), locate the encoding in it. For a paper read from its PDF, the PDF is the one you prepared from:
 `<WORKSPACE>/sources/<FILE>.pdf`, byte for byte (no `--url`; re-exporting from Word makes a different file, so
 export once and keep it). Every Paragraph then records the page rectangles of its text, and of
 each span a Claim, framing or step was quoted from, so a reader can see each record at its words.
@@ -708,7 +758,7 @@ and how many figures and tables have source data, and which have none.
 
 ## Before you finish, reread one dense unit against its records
 
-(For a manuscript: the encoding stays on this machine, section 1.)
+(For a `local` paper: the encoding stays on this machine, and your final message says so; section 1, "Licences".)
 
 Pick the results paragraph with the most numbers and check it the way a reviewer will: is every number in a
 score with its unit, bound and n; every hedge in a strength; every "consistent with" and "therefore" an evidence

@@ -70,6 +70,12 @@ uv run converter/migrate.py old.yaml --from 0.3.0-a1 -o new.yaml --id-map ids.js
 release's tag to convert to it. `--dismech-pages pages.json` supplies `{disease CURIE: DISMECH page URL}` for
 0.2.1 records whose DISMECH fields name a disease but no page.
 
+## 0.3.2 to 0.3.3
+
+Nothing changes shape. 0.3.3 changes the paper skills (a journal's two-column PDF is read, with a relaxed mode and
+a list of doubtful units) and the PDF locator (running headers on a two-page paper), not the schema, so every
+0.3.2 record is valid as it is and keeps its id. The step changes nothing.
+
 ## 0.3.1 to 0.3.2
 
 Nothing changes shape. 0.3.2 changes the paper skills (a manuscript is read from its PDF) and the PDF locator

@@ -11,11 +11,16 @@ and dominates the runtime of anything that touches identity.
 from __future__ import annotations
 
 import json
+import os
 import sys
 from pathlib import Path
 
 import pytest
 import yaml
+
+# The paper skill's scripts ask GitHub whether a newer DAPPER release exists; tests (and the scripts they start)
+# stay offline. test_manuscripts.py tests that check with a stand-in for git.
+os.environ["DAPPER_NO_UPDATE_CHECK"] = "1"
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 SCHEMA = REPO_ROOT / "schema" / "dapper.yaml"
