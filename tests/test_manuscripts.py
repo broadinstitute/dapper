@@ -365,3 +365,14 @@ def test_a_paper_without_an_open_licence_is_prepared_to_keep_locally(typeset, tm
     meta = json.loads((ws / "paper" / "meta.json").read_text())
     assert (meta["source"], meta["sharing"]) == ("pmc", "local")
     assert units_of(ws)["main-06"]["text"] == DISCUSSION
+
+
+def test_a_manuscript_prepared_before_sharing_was_recorded_stays_local(prepared, tmp_path):
+    """A 0.3.2 workspace has no "sharing" in meta.json; a manuscript then was always unpublished."""
+    ws = tmp_path / "ws"
+    shutil.copytree(prepared[0], ws)
+    meta = json.loads((ws / "paper" / "meta.json").read_text())
+    del meta["sharing"]
+    (ws / "paper" / "meta.json").write_text(json.dumps(meta))
+    _, report, printed = paper_skill.check(ws)
+    assert report["summary"]["sharing"] == "local" and "LOCAL ONLY" in printed

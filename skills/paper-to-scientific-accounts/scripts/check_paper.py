@@ -1506,7 +1506,10 @@ def main() -> int:
     summary = {"errors": out.errors(), "warnings": sum(1 for f in out.findings if f["severity"] == "warning"),
                "coverage": {s: sum(1 for v in status.values() if v == s) for s in ("encoded", "declined", "missing")}}
     # "local": not openly licensed, or unpublished. Encoded here; never released (prepare_paper.py says why).
-    summary["sharing"] = json.loads((ws / "paper" / "meta.json").read_text()).get("sharing", "open")
+    # A workspace prepared before 0.3.3 has no "sharing": a PubMed Central paper was then always CC BY, and a
+    # manuscript always unpublished.
+    meta = json.loads((ws / "paper" / "meta.json").read_text())
+    summary["sharing"] = meta.get("sharing") or ("local" if meta.get("source") == "manuscript" else "open")
     if not args.unit:
         (ws / "output" / "check.json").write_text(json.dumps({"summary": summary, "status": status,
                                                               "findings": out.findings}, indent=2) + "\n")

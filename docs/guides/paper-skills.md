@@ -176,13 +176,16 @@ Each account is highlighted where it was read in the PDF.
 
 ## Update
 
+Releases are listed at <https://github.com/broadinstitute/dapper/releases>. Move the clone to the new release's
+tag (the clone is on a tag, not a branch, so `git pull` alone does not move it):
+
 ```bash
-cd ~/src/dapper && git pull
+cd ~/src/dapper && git fetch --tags && git checkout <TAG>
 ```
 
 With the link install, the links in `~/.claude/skills/` follow the checkout, so there is nothing else to do.
-With `npx skills`, move the clone and the skills to the same release: check out the new tag in the clone, then run
-the `npx skills add` command of step 3 again with that tag. `npx skills list -g` shows what is installed.
+With `npx skills`, also run the `npx skills add` command of step 3 again with the new tag, so the skills and the
+clone are the same release. `npx skills list -g` shows what is installed.
 
 ## When something goes wrong
 
