@@ -1,0 +1,304 @@
+# Fictional article: no experiment was performed and nothing was published. Gene X is a placeholder.
+# A three-paragraph paper (results, methods, figure legend) encoded as an AccountCollection: one
+# ScientificAccount and one Paragraph per paragraph. It shows the paper-encoding additions of 0.3.0-a1:
+# a typed quantity with its bound, test and n (ClaimScore), assertion strength, about_entities, and pointers
+# from the text to a figure panel and a reference. The methods paragraph is a PROCEDURE account: it describes
+# an Activity whose steps are ontology terms and numbers, it holds no claims, and each step points back at
+# the words that state it. The legend is a DISPLAY account: it describes the figure's File and holds no claims,
+# and its Paragraph anchors the result the title restates. What a legend's panels say (what bars show, the n
+# behind a panel) has no structure yet and is not recorded. Neither has a framing, because those paragraphs
+# set out no question of their own. Citation revision 1 is illustrative.
+publications:
+  - id: dapper:Publication.z6169XcTAzytgccIZXHJ015Ea_Th4J8R
+    name: Gene X and insulin secretion (fictional article)
+    title: Gene X and insulin secretion (fictional article)
+    citation: Fictional article written to illustrate the DAPPER data model; never published.
+  - id: dapper:Publication.Gq2ASmvAhbWOUFP9IYJ7osROfKO2n2UH
+    name: Earlier report in mouse islets (fictional reference)
+    title: Earlier report in mouse islets (fictional reference)
+    citation: Fictional reference 1 of the fictional article; no such study exists.
+files:
+  - id: dapper:File.50uhqaOD_wUZo6addv7mHeUY1RbjwQZU
+    filename: illustrative-insulin-release.tsv
+    description: Fictional insulin measurements from six cultures per condition; no experiment was performed.
+  - id: dapper:File.Za_uVP6pwXnDxL3zJiQbyIiuq4K5mnDG
+    filename: figure-1.png
+    description: 'Figure 1 of the fictional article: insulin released by control and Gene X-silenced beta cells. Illustrative; no image exists.'
+activities:
+  - id: dapper:Activity.ChmlJz8SC8iR7acv7K8kPO5FoIcvMXaz
+    name: Gene X silencing and insulin release assay (fictional)
+    description: 'Fictional experiment: beta cells transfected with an siRNA against Gene X or a non-targeting control, stimulated with glucose, insulin measured by ELISA. Not performed.'
+    # What the methods paragraph says was done, as terms and numbers. Step 1: transfection (OBI:0001152) of
+    # type B pancreatic cells (CL:0000169) with the siRNA as test substance (OBI:0000847) and the non-targeting
+    # siRNA as negative control (OBI:0000214); neither siRNA has an identifier, so each is a label. Step 2:
+    # glucose (CHEBI:17234) added (OBI:0000274) at 16.7 millimolar (UO:0000063) for a duration (PATO:0001309)
+    # of 1 hour (UO:0000032). Step 3: ELISA (OBI:0000661) with insulin (CHEBI:145810) as what is measured
+    # (evaluant, OBI:0000067).
+    steps:
+      - technique: OBI:0001152
+        participants:
+          - {participation: HAS_INPUT, entity: CL:0000169}
+          - {participation: HAS_INPUT, entity_label: short interfering RNA against Gene X, role: OBI:0000847}
+          - {participation: HAS_INPUT, entity_label: non-targeting short interfering RNA, role: OBI:0000214}
+      - technique: OBI:0000274
+        participants:
+          - {participation: HAS_INPUT, entity: CHEBI:17234, has_quantitative_value: {has_numeric_value: 16.7, has_unit: UO:0000063}}
+        attributes:
+          - {has_attribute_type: PATO:0001309, has_quantitative_value: {has_numeric_value: 1, has_unit: UO:0000032}}
+      - technique: OBI:0000661
+        participants:
+          - {participation: HAS_INPUT, entity: CHEBI:145810, role: OBI:0000067}
+  - id: dapper:Activity.nL9W-hSnxhGgFCJlFAsf_nwW82i15D6l
+    name: Research and authoring of the fictional article
+    description: The interpretation and writing of the fictional article.
+  - id: dapper:Activity.ymsAIA4qxo8b8mfFuby5JIz-06jXi0FU
+    name: Encoding of the fictional article into scientific accounts
+    activity_type: literature_extraction
+    description: Each paragraph of the fictional article recorded as a ScientificAccount; illustrative.
+propositions:
+  - id: dapper:Proposition.NYmYG6JXvdLE7VpsbY53B68H6MB2PYY3
+    statement: Gene X contributes to insulin secretion in cultured beta cells.
+    proposition_kind: BIOLOGICAL_INTERPRETATION
+    about_entities:
+      - urn:example:gene:X
+  - id: dapper:Proposition.bdRZtMB_1SJPkMLYKgO3VJoN-R4SJabf
+    statement: Cultured beta cells in which Gene X was silenced released about 40% less insulin than control cells.
+    proposition_kind: RESULT
+    about_entities:
+      - urn:example:gene:X
+  - id: dapper:Proposition.iP9CuGuUCAlBT-9xaJYJMNELktBIhs-d
+    statement: An earlier study reported reduced insulin secretion in mouse islets lacking Gene X.
+    proposition_kind: RESULT
+    about_entities:
+      - urn:example:gene:X
+  - id: dapper:Proposition.eTE5Ek_DUZ4_dLagEDGmpIhxmeAYnbLX
+    statement: Gene X acts in the secretory pathway of beta cells.
+    proposition_kind: BIOLOGICAL_INTERPRETATION
+    about_entities:
+      - urn:example:gene:X
+claim_scores:
+  - id: dapper:ClaimScore.A4_GriUM77j4Bzx8eFaELfarMW8sTGgQ
+    score_kind: MEASUREMENT
+    value: 40
+    unit: '%'
+    value_qualifier: APPROXIMATELY
+    metric: relative reduction in insulin release
+    interpretation: Insulin released by silenced cells relative to control cells, as a percentage reduction; fictional.
+    p_value: 0.01
+    p_value_qualifier: LESS_THAN
+    statistical_test: two-sided t-test
+    sample_size: 6
+    sample_unit: cultures
+evidence_items:
+  - id: dapper:EvidenceItem.LOtCiRUEeP3bm1FxccGD1WMEzqS01QH4
+    target_proposition: dapper:Proposition.iP9CuGuUCAlBT-9xaJYJMNELktBIhs-d
+    direction: SUPPORTS
+    reference: dapper:Publication.Gq2ASmvAhbWOUFP9IYJ7osROfKO2n2UH
+    explanation: The article cites its reference 1 for this finding. The cited paper itself was not read, so no passage of it is quoted.
+    was_attributed_to: &id001
+      - urn:example:research-team
+    was_generated_by: dapper:Activity.nL9W-hSnxhGgFCJlFAsf_nwW82i15D6l
+  - id: dapper:EvidenceItem.2epjcftTLTz4NS8Z0jo5JLLt3duN6qmv
+    source_claims:
+      - dapper:Claim.lzf7w5ECJDgPSgUO1sJQk2ZpiI929Fgt
+    target_proposition: dapper:Proposition.bdRZtMB_1SJPkMLYKgO3VJoN-R4SJabf
+    direction: SUPPORTS
+    explanation: The article presents its measurement as consistent with the earlier report in mouse islets.
+    context: Agreement between a cell-culture measurement and a report in mouse islets; no joint analysis.
+    was_attributed_to: *id001
+    was_generated_by: dapper:Activity.nL9W-hSnxhGgFCJlFAsf_nwW82i15D6l
+  - id: dapper:EvidenceItem.xyooRFPzgA4nImQj7Vo5zYVgCqRFHkla
+    source_claims:
+      - dapper:Claim.tmikjymJLO9NmzuUK9xEGNVHY9C90Jkk
+    target_proposition: dapper:Proposition.eTE5Ek_DUZ4_dLagEDGmpIhxmeAYnbLX
+    direction: SUPPORTS
+    explanation: The article infers a role in the secretory pathway from the reduced insulin release.
+    context: Inference from one perturbation readout in cell culture.
+    was_attributed_to: *id001
+    was_generated_by: dapper:Activity.nL9W-hSnxhGgFCJlFAsf_nwW82i15D6l
+claims:
+  - id: dapper:Claim.tmikjymJLO9NmzuUK9xEGNVHY9C90Jkk
+    proposition: dapper:Proposition.bdRZtMB_1SJPkMLYKgO3VJoN-R4SJabf
+    statement: Silenced cells released about 40% less insulin than control cells (n = 6 cultures, P < 0.01, two-sided t-test).
+    assertion_strength: ASSERTED
+    has_score:
+      - dapper:ClaimScore.A4_GriUM77j4Bzx8eFaELfarMW8sTGgQ
+    has_evidence:
+      - dapper:EvidenceItem.2epjcftTLTz4NS8Z0jo5JLLt3duN6qmv
+    was_derived_from:
+      - dapper:File.Za_uVP6pwXnDxL3zJiQbyIiuq4K5mnDG
+    source_locator: panel a
+    was_generated_by: dapper:Activity.ChmlJz8SC8iR7acv7K8kPO5FoIcvMXaz
+    was_attributed_to: *id001
+  - id: dapper:Claim.lzf7w5ECJDgPSgUO1sJQk2ZpiI929Fgt
+    proposition: dapper:Proposition.iP9CuGuUCAlBT-9xaJYJMNELktBIhs-d
+    statement: An earlier report found the same in mouse islets.
+    assertion_strength: ASSERTED
+    has_evidence:
+      - dapper:EvidenceItem.LOtCiRUEeP3bm1FxccGD1WMEzqS01QH4
+    was_generated_by: dapper:Activity.nL9W-hSnxhGgFCJlFAsf_nwW82i15D6l
+    was_attributed_to: *id001
+  - id: dapper:Claim.2YiPNujicCg7x_SE93RQcnPbNbItcrky
+    proposition: dapper:Proposition.eTE5Ek_DUZ4_dLagEDGmpIhxmeAYnbLX
+    statement: Gene X may therefore act in the secretory pathway.
+    assertion_strength: SPECULATED
+    has_evidence:
+      - dapper:EvidenceItem.xyooRFPzgA4nImQj7Vo5zYVgCqRFHkla
+    was_generated_by: dapper:Activity.nL9W-hSnxhGgFCJlFAsf_nwW82i15D6l
+    was_attributed_to: *id001
+hypotheses:
+  - id: dapper:Hypothesis.Wew3hK3dkYXtdGTZW1kxPh7tfrsYpCLZ
+    proposition: dapper:Proposition.NYmYG6JXvdLE7VpsbY53B68H6MB2PYY3
+    text: Gene X contributes to insulin secretion.
+scientific_accounts:
+  - id: dapper:ScientificAccount.77yFoUfAtfSG9bH9omn-d-MAjfZROIe6
+    name: 'Results: silencing Gene X lowers insulin release'
+    account_kind: REPORT
+    framing:
+      - dapper:Hypothesis.Wew3hK3dkYXtdGTZW1kxPh7tfrsYpCLZ
+    context: Gene X was silenced in cultured beta cells and insulin release compared with control cells.
+    component_claims:
+      - dapper:Claim.tmikjymJLO9NmzuUK9xEGNVHY9C90Jkk
+      - dapper:Claim.lzf7w5ECJDgPSgUO1sJQk2ZpiI929Fgt
+      - dapper:Claim.2YiPNujicCg7x_SE93RQcnPbNbItcrky
+    conclusion_claims:
+      - dapper:Claim.2YiPNujicCg7x_SE93RQcnPbNbItcrky
+    was_generated_by: dapper:Activity.ymsAIA4qxo8b8mfFuby5JIz-06jXi0FU
+    was_attributed_to: *id001
+  - id: dapper:ScientificAccount.Peae2iQJXNvXqY8PoT89zuqnaxqQbr-q
+    name: 'Methods: silencing and insulin assay'
+    account_kind: PROCEDURE
+    describes:
+      - dapper:Activity.ChmlJz8SC8iR7acv7K8kPO5FoIcvMXaz
+    was_generated_by: dapper:Activity.ymsAIA4qxo8b8mfFuby5JIz-06jXi0FU
+    was_attributed_to: *id001
+  - id: dapper:ScientificAccount.kBcCsAM0mqs8Ar0q_o9ZZikEm5MoXu4f
+    name: Legend of Figure 1
+    account_kind: DISPLAY
+    describes:
+      - dapper:File.Za_uVP6pwXnDxL3zJiQbyIiuq4K5mnDG
+    was_generated_by: dapper:Activity.ymsAIA4qxo8b8mfFuby5JIz-06jXi0FU
+    was_attributed_to: *id001
+paragraphs:
+  - id: dapper:Paragraph.3fAWCJYdBELxSG5hMLKEIsYABcNj8rHJ
+    name: Results paragraph
+    scientific_account: dapper:ScientificAccount.77yFoUfAtfSG9bH9omn-d-MAjfZROIe6
+    text: To test whether Gene X contributes to insulin secretion, we silenced Gene X in cultured beta cells. Silenced cells released about 40% less insulin than control cells (Fig. 1a; n = 6 cultures, P < 0.01, two-sided t-test), consistent with an earlier report in mouse islets [1]. Gene X may therefore act in the secretory pathway.
+    publication: dapper:Publication.z6169XcTAzytgccIZXHJ015Ea_Th4J8R
+    location: Results, paragraph 1
+    language: en
+    citations:
+      - target_id: dapper:Hypothesis.Wew3hK3dkYXtdGTZW1kxPh7tfrsYpCLZ
+        citation_metadata_revision: 1
+        start: 16
+        end: 55
+        exact_text: Gene X contributes to insulin secretion
+      - target_id: dapper:Claim.tmikjymJLO9NmzuUK9xEGNVHY9C90Jkk
+        citation_metadata_revision: 1
+        start: 100
+        end: 219
+        exact_text: Silenced cells released about 40% less insulin than control cells (Fig. 1a; n = 6 cultures, P < 0.01, two-sided t-test)
+      - target_id: dapper:Claim.lzf7w5ECJDgPSgUO1sJQk2ZpiI929Fgt
+        citation_metadata_revision: 1
+        start: 221
+        end: 274
+        exact_text: consistent with an earlier report in mouse islets [1]
+      - target_id: dapper:Claim.2YiPNujicCg7x_SE93RQcnPbNbItcrky
+        citation_metadata_revision: 1
+        start: 276
+        end: 326
+        exact_text: Gene X may therefore act in the secretory pathway.
+    pointers:
+      - pointer_kind: FIGURE
+        target: dapper:File.Za_uVP6pwXnDxL3zJiQbyIiuq4K5mnDG
+        locator: a
+        start: 167
+        end: 174
+        exact_text: Fig. 1a
+      - pointer_kind: REFERENCE
+        target: dapper:Publication.Gq2ASmvAhbWOUFP9IYJ7osROfKO2n2UH
+        start: 271
+        end: 274
+        exact_text: '[1]'
+    was_attributed_to: *id001
+  - id: dapper:Paragraph.VTsJ0ogP_4q6vlV9BtmhB8wcSiJwJHq-
+    name: Methods paragraph
+    scientific_account: dapper:ScientificAccount.Peae2iQJXNvXqY8PoT89zuqnaxqQbr-q
+    text: Beta cells were transfected with a short interfering RNA against Gene X or a non-targeting control and stimulated with 16.7 mM glucose for 1 h. Insulin in the supernatant was measured by ELISA.
+    publication: dapper:Publication.z6169XcTAzytgccIZXHJ015Ea_Th4J8R
+    location: Methods, paragraph 1
+    language: en
+    was_attributed_to: *id001
+    pointers:
+      - {pointer_kind: STEP, target: dapper:Activity.ChmlJz8SC8iR7acv7K8kPO5FoIcvMXaz, locator: '1', start: 0, end: 98, exact_text: Beta cells were transfected with a short interfering RNA against Gene X or a non-targeting control}
+      - {pointer_kind: STEP, target: dapper:Activity.ChmlJz8SC8iR7acv7K8kPO5FoIcvMXaz, locator: '2', start: 103, end: 142, exact_text: stimulated with 16.7 mM glucose for 1 h}
+      - {pointer_kind: STEP, target: dapper:Activity.ChmlJz8SC8iR7acv7K8kPO5FoIcvMXaz, locator: '3', start: 144, end: 193, exact_text: Insulin in the supernatant was measured by ELISA.}
+  - id: dapper:Paragraph.gDqsUA9Y19B91lY5nkgxJvJwQSVr-7Qn
+    name: Legend of Figure 1
+    scientific_account: dapper:ScientificAccount.kBcCsAM0mqs8Ar0q_o9ZZikEm5MoXu4f
+    text: Gene X silencing lowers insulin release. a, Insulin released by control and Gene X-silenced beta cells. Bars show the mean and s.e.m. of n = 6 cultures.
+    publication: dapper:Publication.z6169XcTAzytgccIZXHJ015Ea_Th4J8R
+    location: Figure 1, legend
+    language: en
+    citations:
+      - target_id: dapper:Claim.tmikjymJLO9NmzuUK9xEGNVHY9C90Jkk
+        citation_metadata_revision: 1
+        start: 0
+        end: 40
+        exact_text: Gene X silencing lowers insulin release.
+    was_attributed_to: *id001
+account_collections:
+  - id: dapper:AccountCollection.aB2Kk3uysMy3kyUHT-Ll8w_qlIUWBZG9
+    name: Gene X and insulin secretion (fictional article), encoded
+    description: The three paragraphs of a fictional article as ScientificAccounts, in reading order.
+    collection_key: example-gene-x-article
+    version: '1'
+    publication: dapper:Publication.z6169XcTAzytgccIZXHJ015Ea_Th4J8R
+    members:
+      - dapper:ScientificAccount.77yFoUfAtfSG9bH9omn-d-MAjfZROIe6
+      - dapper:ScientificAccount.Peae2iQJXNvXqY8PoT89zuqnaxqQbr-q
+      - dapper:ScientificAccount.kBcCsAM0mqs8Ar0q_o9ZZikEm5MoXu4f
+    n_members: 3
+    was_generated_by: dapper:Activity.ymsAIA4qxo8b8mfFuby5JIz-06jXi0FU
+    was_attributed_to: *id001
+was_generated_by_edges:
+  - subject: dapper:AccountCollection.aB2Kk3uysMy3kyUHT-Ll8w_qlIUWBZG9
+    predicate: prov:wasGeneratedBy
+    object: dapper:Activity.ymsAIA4qxo8b8mfFuby5JIz-06jXi0FU
+used_edges:
+  - subject: dapper:Activity.ChmlJz8SC8iR7acv7K8kPO5FoIcvMXaz
+    predicate: prov:used
+    object: dapper:File.50uhqaOD_wUZo6addv7mHeUY1RbjwQZU
+  - subject: dapper:Activity.nL9W-hSnxhGgFCJlFAsf_nwW82i15D6l
+    predicate: prov:used
+    object: dapper:Claim.tmikjymJLO9NmzuUK9xEGNVHY9C90Jkk
+  - subject: dapper:Activity.ymsAIA4qxo8b8mfFuby5JIz-06jXi0FU
+    predicate: prov:used
+    object: dapper:Publication.z6169XcTAzytgccIZXHJ015Ea_Th4J8R
+_illustrative:
+  - dapper:Publication.z6169XcTAzytgccIZXHJ015Ea_Th4J8R
+  - dapper:Publication.Gq2ASmvAhbWOUFP9IYJ7osROfKO2n2UH
+  - dapper:File.50uhqaOD_wUZo6addv7mHeUY1RbjwQZU
+  - dapper:File.Za_uVP6pwXnDxL3zJiQbyIiuq4K5mnDG
+  - dapper:Activity.ChmlJz8SC8iR7acv7K8kPO5FoIcvMXaz
+  - dapper:Activity.nL9W-hSnxhGgFCJlFAsf_nwW82i15D6l
+  - dapper:Activity.ymsAIA4qxo8b8mfFuby5JIz-06jXi0FU
+  - dapper:Proposition.NYmYG6JXvdLE7VpsbY53B68H6MB2PYY3
+  - dapper:Proposition.bdRZtMB_1SJPkMLYKgO3VJoN-R4SJabf
+  - dapper:Proposition.iP9CuGuUCAlBT-9xaJYJMNELktBIhs-d
+  - dapper:Proposition.eTE5Ek_DUZ4_dLagEDGmpIhxmeAYnbLX
+  - dapper:ClaimScore.A4_GriUM77j4Bzx8eFaELfarMW8sTGgQ
+  - dapper:EvidenceItem.LOtCiRUEeP3bm1FxccGD1WMEzqS01QH4
+  - dapper:EvidenceItem.2epjcftTLTz4NS8Z0jo5JLLt3duN6qmv
+  - dapper:EvidenceItem.xyooRFPzgA4nImQj7Vo5zYVgCqRFHkla
+  - dapper:Claim.tmikjymJLO9NmzuUK9xEGNVHY9C90Jkk
+  - dapper:Claim.lzf7w5ECJDgPSgUO1sJQk2ZpiI929Fgt
+  - dapper:Claim.2YiPNujicCg7x_SE93RQcnPbNbItcrky
+  - dapper:Hypothesis.Wew3hK3dkYXtdGTZW1kxPh7tfrsYpCLZ
+  - dapper:ScientificAccount.77yFoUfAtfSG9bH9omn-d-MAjfZROIe6
+  - dapper:ScientificAccount.Peae2iQJXNvXqY8PoT89zuqnaxqQbr-q
+  - dapper:ScientificAccount.kBcCsAM0mqs8Ar0q_o9ZZikEm5MoXu4f
+  - dapper:Paragraph.3fAWCJYdBELxSG5hMLKEIsYABcNj8rHJ
+  - dapper:Paragraph.VTsJ0ogP_4q6vlV9BtmhB8wcSiJwJHq-
+  - dapper:Paragraph.gDqsUA9Y19B91lY5nkgxJvJwQSVr-7Qn
+  - dapper:AccountCollection.aB2Kk3uysMy3kyUHT-Ll8w_qlIUWBZG9

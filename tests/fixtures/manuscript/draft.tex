@@ -1,0 +1,39 @@
+% A working manuscript as authors write one: line numbers, double spacing, front matter, numbered citations
+% in brackets, figure legends after the references. Build: xelatex draft.tex (the PDF is committed).
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{lineno}
+\usepackage{setspace}
+\linenumbers
+\doublespacing
+\pagestyle{plain}
+\begin{document}
+\begin{center}
+{\LARGE\bfseries Gene X and insulin release}\\[1em]
+A Someone\textsuperscript{1}, B Other\textsuperscript{1,2}\\
+\textsuperscript{1}Department of Physiology, Example University. \textsuperscript{2}Institute of Metabolism.\\
+Correspondence: a.someone@example.org
+\end{center}
+
+\section*{Abstract}
+Insulin release from pancreatic beta cells depends on a secretory machinery that is only partly known. Here we silenced Gene X in cultured beta cells and measured how much insulin they released after a glucose challenge.
+
+\noindent Keywords: insulin; beta cell; secretion
+
+\section*{Introduction}
+Beta cells release insulin through regulated exocytosis of dense-core granules, a process that requires many proteins whose roles are still debated [1]. Gene X is expressed in beta cells and has been linked to granule trafficking in other secretory cells [2].
+
+\section*{Results}
+Silenced cells released about 40\% less insulin than control cells (Fig. 1a). Gene X may therefore act in the secretory pathway.
+
+\section*{Methods}
+\subsection*{Insulin release}
+Beta cells were transfected with a short interfering RNA against Gene X. Insulin in the supernatant was measured by ELISA.
+
+\section*{References}
+\noindent 1. Rorsman, P. \& Ashcroft, F. M. Pancreatic beta-cell electrical activity and insulin secretion. Physiol. Rev. 98, 117--214 (2018).\par
+\noindent 2. Example, A. et al. Gene X in granule trafficking. J. Cell Sci. 130, 1--10 (2017). doi:10.1242/jcs.000000\par
+
+\section*{Figure legends}
+\noindent\textbf{Figure 1.} Gene X silencing lowers insulin release. a, Insulin released by control and silenced cells.
+\end{document}

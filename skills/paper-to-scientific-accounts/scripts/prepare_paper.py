@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
 # /// script
 # requires-python = ">=3.10"
-# dependencies = ["pyyaml"]
+# dependencies = ["pyyaml", "pdfplumber"]
 # ///
-"""Fetch one open-access paper and split it into the units an encoder maps to ScientificAccounts.
+"""Fetch one open-access paper, or read a manuscript's PDF, and split it into the units an encoder maps to
+ScientificAccounts.
 
     uv run prepare_paper.py PMC11168933 --workspace runs/ets2
+    uv run prepare_paper.py --manuscript draft.pdf --workspace runs/draft --authors "Ada Lovelace; Alan Turing"
 
 Writes, under the workspace:
 
@@ -25,6 +27,14 @@ supplementary item) by Unicode code-point offsets into `text`; `pointers` are th
 TextPointers, which the checker puts on the unit's Paragraph.
 
 The paper must carry a CC BY licence: an encoding stores every paragraph verbatim.
+
+A manuscript (a draft, a submitted version, a preprint: anything not in PubMed Central) is read from its PDF by
+manuscript.py, which writes the same JATS XML the PubMed Central path fetches, so the units come out the same way.
+A Word file (.docx, .doc, .odt, .rtf) is exported to PDF first, with LibreOffice when it is installed; otherwise
+export it to PDF yourself and pass the PDF. The PDF is the source: it is what the records are later placed on.
+For a manuscript, `sources/` holds the PDF (and the Word file, if one was given) and `sources/<key>.xml`, the
+JATS that was read from the PDF. It must be set in one column, as authors write it: a two-column page (a journal's
+typesetting) is refused. No licence check applies; the manuscript stays its authors'.
 """
 from __future__ import annotations
 
@@ -32,6 +42,7 @@ import argparse
 import hashlib
 import json
 import re
+import shutil
 import subprocess
 import sys
 import xml.etree.ElementTree as ET
@@ -461,7 +472,7 @@ def fixed_records(meta: dict, xml_path: Path, url: str, command: str, curl_versi
         publication["pmid"] = meta["pmid"]
     cited = []
     for rid, r in references.items():
-        record = {"id": f"urn:paper:ref-{rid}", "name": f"Reference {r['label'] or rid} of {meta['pmcid']}",
+        record = {"id": f"urn:paper:ref-{rid}", "name": f"Reference {r['label'] or rid} of {meta['pmcid'] or meta['title']}",
                   "citation": r["citation"]}
         if r["doi"]:
             record["doi"] = f"doi:{r['doi']}"
@@ -503,9 +514,185 @@ def fixed_records(meta: dict, xml_path: Path, url: str, command: str, curl_versi
     }
 
 
+def persons_of(meta: dict) -> list[dict]:
+    persons = []
+    for i, a in enumerate(meta["authors"], 1):
+        if "collab" in a:
+            continue
+        person = {"id": f"urn:paper:author-{i:02d}", "name": f"{a['given_name']} {a['family_name']}".strip(),
+                  "given_name": a["given_name"], "family_name": a["family_name"]}
+        if a.get("orcid"):
+            person["orcid"] = f"orcid:{a['orcid']}"
+        persons.append(person)
+    return persons
+
+
+def file_record(record_id: str, path: Path, ws: Path, mime: str, description: str) -> dict:
+    data = path.read_bytes()
+    return {"id": record_id, "filename": str(path.relative_to(ws)), "description": description,
+            "sha256": hashlib.sha256(data).hexdigest(), "size_in_bytes": len(data), "mime_type": mime}
+
+
+def manuscript_records(meta: dict, ws: Path, pdf: Path, xml_path: Path, original: Path | None, export: dict | None,
+                       converted_at: str, items: dict[str, dict], references: dict) -> dict:
+    """The records every encoding of this manuscript shares: the paper as an unpublished manuscript, its PDF (the
+    file the records are placed on), the JATS read from it, and how each was made. Draft ids, as for an article."""
+    persons = persons_of(meta)
+    first = meta["authors"][0] if meta["authors"] else {}
+    lead = first.get("family_name") or first.get("collab", "")
+    citation = " ".join(f"{lead + ' et al. ' if lead else ''}{meta['title']}. Unpublished manuscript ({meta['year']}).".split())
+    publication = {"id": "urn:paper:publication", "name": meta["title"], "title": meta["title"], "citation": citation}
+    references_records = []
+    for rid, r in references.items():
+        record = {"id": f"urn:paper:ref-{rid}", "name": f"Reference {r['label'] or rid} of {meta['title']}",
+                  "citation": r["citation"]}
+        if r["doi"]:
+            record["doi"] = f"doi:{r['doi']}"
+        if r["pmid"]:
+            record["pmid"] = r["pmid"]
+        references_records.append(record)
+    display = [{"id": f"urn:paper:item-{xml_id}", "name": item["label"] or xml_id, "filename": item["href"] or xml_id,
+                "description": f"{item['label'] or xml_id} of {citation} {item['title']}".strip()}
+               for xml_id, item in items.items()]
+    files = [file_record("urn:paper:file-pdf", pdf, ws, "application/pdf",
+                         f"The PDF of the manuscript {meta['title']!r}: the file its paragraphs were read from."),
+             file_record("urn:paper:file-xml", xml_path, ws, "application/xml",
+                         "JATS XML that prepare_paper.py read from the manuscript's PDF.")]
+    activities = [
+        {"id": "urn:paper:activity-convert", "name": f"Read the paragraphs of {pdf.name} into JATS",
+         "activity_type": "format_conversion", "software_name": "prepare_paper.py (DAPPER paper skill)",
+         "software_version": meta.get("converter_version", ""), "command": meta.get("command", ""),
+         "generated_at_time": converted_at},
+        {"id": "urn:paper:activity-authoring", "name": "Research and authoring of the manuscript",
+         "activity_type": "publication_authoring", "description": f"The research reported in, and the writing of, {citation}"},
+        {"id": "urn:paper:activity-extraction", "name": "Extraction of the manuscript into scientific accounts",
+         "activity_type": "literature_extraction",
+         "description": "An agent read the manuscript's paragraphs and recorded each as a ScientificAccount.",
+         "generated_at_time": converted_at},
+    ]
+    generated = [{"subject": "urn:paper:file-xml", "predicate": "prov:wasGeneratedBy", "object": "urn:paper:activity-convert"}]
+    used = [{"subject": "urn:paper:activity-convert", "predicate": "prov:used", "object": "urn:paper:file-pdf"},
+            {"subject": "urn:paper:activity-extraction", "predicate": "prov:used", "object": "urn:paper:file-xml"}]
+    if original is not None and export is not None:
+        files.append(file_record("urn:paper:file-original", original, ws, export["mime"],
+                                 f"The manuscript {meta['title']!r} as written, before it was exported to PDF."))
+        activities.append({"id": "urn:paper:activity-export", "name": f"Export {original.name} to PDF",
+                           "activity_type": "format_conversion", "software_name": "LibreOffice",
+                           "software_version": export["version"], "command": export["command"],
+                           "generated_at_time": export["at"]})
+        generated.append({"subject": "urn:paper:file-pdf", "predicate": "prov:wasGeneratedBy",
+                          "object": "urn:paper:activity-export"})
+        used.append({"subject": "urn:paper:activity-export", "predicate": "prov:used", "object": "urn:paper:file-original"})
+    return {"publications": [publication] + references_records, "persons": persons, "files": files + display,
+            "activities": activities, "was_generated_by_edges": generated, "used_edges": used,
+            "has_file_edges": [{"subject": "urn:paper:publication", "predicate": "dapper:hasFile",
+                                "object": "urn:paper:file-pdf"}]}
+
+
+WORD = {".docx": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+        ".doc": "application/msword", ".odt": "application/vnd.oasis.opendocument.text", ".rtf": "application/rtf"}
+
+
+def soffice() -> str | None:
+    for candidate in (shutil.which("soffice"), shutil.which("libreoffice"),
+                      "/Applications/LibreOffice.app/Contents/MacOS/soffice"):
+        if candidate and Path(candidate).exists():
+            return candidate
+    return None
+
+
+def export_pdf(original: Path, sources: Path) -> tuple[Path | None, dict | None, str]:
+    """Export a Word file to PDF with LibreOffice. Returns the PDF, how it was made, or why it could not be."""
+    office = soffice()
+    if office is None:
+        return None, None, (f"{original.name} is not a PDF and LibreOffice is not installed to export it. Export it to "
+                            "PDF yourself (in Word: File > Save As > PDF), then pass the PDF with --manuscript. The PDF "
+                            "is what the records are placed on, so use the one you will read the result against.")
+    done = subprocess.run([office, "--headless", "--convert-to", "pdf", "--outdir", str(sources), str(original)],
+                          capture_output=True, text=True)
+    pdf = sources / f"{original.stem}.pdf"
+    if done.returncode != 0 or not pdf.exists():
+        return None, None, f"LibreOffice could not export {original.name}: {done.stderr.strip() or done.stdout.strip()}"
+    version = subprocess.run([office, "--version"], capture_output=True, text=True).stdout.strip()
+    at = datetime.fromtimestamp(pdf.stat().st_mtime, timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    return pdf, {"command": f"soffice --headless --convert-to pdf --outdir sources sources/{original.name}",
+                 "version": version, "at": at, "mime": WORD[original.suffix.lower()]}, ""
+
+
+def parse_authors(text: str) -> list[dict]:
+    """Authors separated by ";", each "Family, Given" ("van Eif, Vincent") or "Given Family" (the last word is the
+    family name: "Alan M. Turing")."""
+    authors = []
+    for name in (n.strip() for n in (text or "").split(";") if n.strip()):
+        if "," in name:
+            family, given = (part.strip() for part in name.split(",", 1))
+        else:
+            *given_words, family = name.split()
+            given = " ".join(given_words)
+        authors.append({"given_name": given, "family_name": family, "orcid": "", "corresponding": False})
+    return authors
+
+
+def prepare_manuscript(args, ws: Path) -> tuple[ET.Element, dict, Path, dict] | int:
+    """Copy the manuscript into sources/, export it to PDF if it is a Word file, and read the PDF into JATS."""
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import manuscript
+
+    given = args.manuscript.expanduser().resolve()
+    if not given.exists():
+        print(f"{given} does not exist", file=sys.stderr)
+        return 2
+    sources = ws / "sources"
+    copy = sources / given.name
+    if copy.resolve() != given:
+        shutil.copy2(given, copy)
+    suffix = copy.suffix.lower()
+    original, export = None, None
+    if suffix == ".pdf":
+        pdf = copy
+    elif suffix in WORD:
+        original = copy
+        pdf, export, why = export_pdf(copy, sources)
+        if pdf is None:
+            print(why, file=sys.stderr)
+            return 4
+    else:
+        print(f"{given.name}: give the manuscript as a PDF (or a Word file: .docx, .doc, .odt, .rtf)", file=sys.stderr)
+        return 2
+    key = args.key or re.sub(r"[^a-z0-9]+", "-", pdf.stem.lower()).strip("-") or "manuscript"
+    year = args.year or str(datetime.now(timezone.utc).year)
+    try:
+        root, report = manuscript.to_jats(pdf, title=args.title, authors=parse_authors(args.authors), year=year)
+    except manuscript.NotAManuscript as refusal:
+        print(f"refused: {refusal}", file=sys.stderr)
+        return 5
+    xml_path = sources / f"{key}.xml"
+    ET.indent(root)
+    ET.ElementTree(root).write(xml_path, encoding="utf-8", xml_declaration=True)
+    context = {"pdf": pdf, "xml": xml_path, "original": original, "export": export, "key": key, "report": report}
+    return ET.parse(xml_path).getroot(), context
+
+
+def dapper_version() -> str:
+    schema = Path(__file__).resolve().parents[3] / "schema" / "dapper.yaml"
+    if schema.exists():
+        m = re.search(r"^version:\s*(\S+)", schema.read_text(), re.M)
+        if m:
+            return m.group(1)
+    m = re.search(r"version:\s*['\"]?([\w.-]+)", (Path(__file__).resolve().parents[1] / "SKILL.md").read_text())
+    return m.group(1) if m else ""
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("pmcid", help="PubMed Central id, e.g. PMC11168933")
+    parser.add_argument("pmcid", nargs="?", help="PubMed Central id, e.g. PMC11168933")
+    parser.add_argument("--manuscript", type=Path,
+                        help="a manuscript that is not in PubMed Central: its PDF, or a Word file to export to PDF")
+    parser.add_argument("--title", help="the manuscript's title (default: the largest text on its first page)")
+    parser.add_argument("--authors", default="",
+                        help='the manuscript\'s authors in order, "Given Family; Family, Given" (";" between authors)')
+    parser.add_argument("--year", default="", help="the manuscript's year (default: this year)")
+    parser.add_argument("--key", default="", help="a short name for the manuscript (default: from the file name)")
     parser.add_argument("--workspace", required=True, type=Path)
     parser.add_argument("--methods", default="all",
                         help="methods paragraphs in scope: 'all' (default), 'none', or a number sampled evenly "
@@ -513,12 +700,31 @@ def main() -> int:
     parser.add_argument("--extended", action="store_true", help="put extended-data legends in scope")
     parser.add_argument("--only", default="", help="comma-separated unit ids: the scope is exactly these")
     args = parser.parse_args()
+    if bool(args.pmcid) == bool(args.manuscript):
+        parser.error("give a PMCID, or a manuscript with --manuscript")
 
-    pmcid = args.pmcid.upper()
     ws = args.workspace.resolve()
     (ws / "sources").mkdir(parents=True, exist_ok=True)
     (ws / "paper").mkdir(exist_ok=True)
     (ws / "output" / "units").mkdir(parents=True, exist_ok=True)
+    if args.manuscript:
+        prepared = prepare_manuscript(args, ws)
+        if isinstance(prepared, int):
+            return prepared
+        root, context = prepared
+        meta = meta_of(root, "")
+        meta.update({"key": context["key"], "source": "manuscript",
+                     "manuscript": str(context["pdf"].relative_to(ws)), "converter_version": dapper_version(),
+                     "command": " ".join(["prepare_paper.py", "--manuscript", f"sources/{args.manuscript.name}",
+                                          "--workspace", "."] + (["--title", repr(args.title)] if args.title else [])
+                                         + (["--authors", repr(args.authors)] if args.authors else [])),
+                     "year": meta["year"] or args.year})
+        converted_at = datetime.fromtimestamp(context["xml"].stat().st_mtime, timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+        records = lambda items, references: manuscript_records(  # noqa: E731
+            meta, ws, context["pdf"], context["xml"], context["original"], context["export"], converted_at, items,
+            references)
+        return finish(args, ws, root, meta, records, context["report"])
+    pmcid = args.pmcid.upper()
     xml_path = ws / "sources" / f"{pmcid}.xml"
     url = EUROPE_PMC.format(pmcid=pmcid)
     command = f"curl -fsSL -o sources/{pmcid}.xml {url}"
@@ -533,10 +739,18 @@ def main() -> int:
 
     root = ET.parse(xml_path).getroot()
     meta = meta_of(root, pmcid)
+    meta.update({"key": pmcid.lower(), "source": "pmc"})
     if not is_cc_by(meta["licence"], meta["licence_text"]):
         print(f"refused: {pmcid} does not carry a CC BY licence ({meta['licence'] or 'none found'}). "
               "An encoding stores every paragraph verbatim, so only CC BY papers are prepared.", file=sys.stderr)
         return 3
+    records = lambda items, references: fixed_records(  # noqa: E731
+        meta, xml_path, url, command, curl_version, fetched_at, items, references)
+    return finish(args, ws, root, meta, records, None)
+
+
+def finish(args, ws: Path, root, meta: dict, records, report: dict | None) -> int:
+    """Split the article into units, choose the scope, and write paper/."""
     units = units_of(root)
     items = items_of(root)
     references = references_of(root)
@@ -548,6 +762,10 @@ def main() -> int:
             u["label"] = f"Extended Data {u['label']}".strip()
             u["kind"] = "extended-legend"
             items[u["xml_id"]]["label"] = u["label"]
+        # A manuscript's supplementary figures and tables are out of the default scope, like extended data.
+        if meta.get("source") == "manuscript" and re.match(r"supplementary", u.get("label", ""), re.I) \
+                and u["kind"] in ("figure-legend", "table-legend"):
+            u["kind"] = "extended-legend"
     for u in units:
         expand_ranges(u, references)
         u["pointers"] = pointers_of(u, items, references)
@@ -571,13 +789,25 @@ def main() -> int:
     dump("scope.json", scope)
     dump("references.json", references)
     (ws / "paper" / "fixed_records.yaml").write_text(
-        yaml.safe_dump(fixed_records(meta, xml_path, url, command, curl_version, fetched_at, items, references),
-                       sort_keys=False, allow_unicode=True, width=120))
+        yaml.safe_dump(records(items, references), sort_keys=False, allow_unicode=True, width=120))
     kinds: dict[str, int] = {}
     for u in units:
         kinds[u["kind"]] = kinds.get(u["kind"], 0) + 1
-    print(f"{pmcid}: {meta['title']}")
-    print(f"  licence {meta['licence']}; {len(meta['authors'])} authors")
+    if report is None:
+        print(f"{meta['pmcid']}: {meta['title']}")
+        print(f"  licence {meta['licence']}; {len(meta['authors'])} authors")
+    else:
+        print(f"manuscript {meta['manuscript']}: {meta['title']}")
+        print(f"  {report['pages']} pages; {len(meta['authors'])} authors; {report['references']} references "
+              f"({report['citation_style']} citations); {report['abstract_paragraphs']} abstract paragraphs")
+        if report["left_out"]:
+            print("  left out: " + ", ".join(f"{n} {what}" for what, n in report["left_out"].items()))
+        if not report["abstract_paragraphs"]:
+            print("  WARNING: no abstract found (no \"Abstract\" or \"Summary\" heading). The text before the first "
+                  "heading was left out as front matter. Read paper/units.json before encoding.")
+        if not meta["authors"]:
+            print("  no authors given: pass them with --authors \"Given Family; Given Family\"")
+        print("  This is an unpublished manuscript: keep its encoding private until its authors publish it.")
     print("  units: " + ", ".join(f"{n} {k}" for k, n in kinds.items()))
     print(f"  in scope: {len(scope)} ({', '.join(scope)})")
     return 0

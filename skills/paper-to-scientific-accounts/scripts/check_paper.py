@@ -925,7 +925,7 @@ def supply_paper_structure(ws: Path, doc: dict, version: str, out: Check) -> Non
         doc["account_collections"] = [{
             "id": "urn:paper:collection", "name": f"{meta['title']}, encoded",
             "description": coverage_statement(meta, units, paragraphs),
-            "collection_key": meta["pmcid"].lower(), "version": version, "publication": PUBLICATION,
+            "collection_key": meta.get("key") or meta["pmcid"].lower(), "version": version, "publication": PUBLICATION,
             "members": members, "n_members": len(members),
             "was_generated_by": ACTIVITY_EXTRACTION, "was_attributed_to": [EXTRACTOR],
             "was_derived_from": ["urn:paper:file-xml"]}]
@@ -944,7 +944,8 @@ def coverage_statement(meta: dict, units: dict, paragraphs: list[dict]) -> str:
         if total:
             parts.append(f"{done} of {total} {kind} units")
     whole = all(p.split(" of ")[0] == p.split(" of ")[1].split(" ")[0] for p in parts)
-    return (f"ScientificAccounts for {meta['pmcid']} in reading order: " + ", ".join(parts) + ". "
+    paper = meta["pmcid"] or f"the manuscript {meta['title']!r}"
+    return (f"ScientificAccounts for {paper} in reading order: " + ", ".join(parts) + ". "
             + ("Every unit of the paper's text is encoded." if whole else
                "A unit that is not encoded has no records here; their absence says nothing about the paper."))
 
@@ -1124,7 +1125,7 @@ def check_quotes(ws: Path, doc: dict, out: Check) -> None:
 def check_references(ws: Path, doc: dict, out: Check) -> None:
     meta = json.loads((ws / "paper" / "meta.json").read_text())
     refs = json.loads((ws / "paper" / "references.json").read_text())
-    known = {f"pmid:{meta['pmid']}".lower(), f"doi:{meta['doi']}".lower()}
+    known = {f"{kind}:{meta[kind]}".lower() for kind in ("pmid", "doi") if meta.get(kind)}
     for r in refs.values():
         if r["pmid"]:
             known.add(f"pmid:{r['pmid']}".lower())
