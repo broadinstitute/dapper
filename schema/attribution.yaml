@@ -1,0 +1,570 @@
+id: https://broadinstitute.github.io/dapper/model/schema/attribution.yaml
+name: dapper_attribution
+title: DAPPER attribution - who made, funded and published it
+description: >-
+  Who is responsible for a record and how it is credited: the creators and
+  contributors (Person, Organization, the Agent mixin), the funding (Award),
+  the primary and related publications, the license, and the recommended
+  citation. How the record was made is in provenance.yaml.
+
+  This module imports core, which defines the skeleton (Node, HashableNode,
+  Edge) and the mixins used here. Core does not import this module; its
+  Dataset and ProvenancedResource slots refer to these classes only by CURIE.
+license: https://opensource.org/license/mit
+version: 0.3.3
+
+default_prefix: dapper
+default_range: string
+
+prefixes:
+  dapper: https://broadinstitute.github.io/dapper/ns#
+  dapper_class: https://broadinstitute.github.io/dapper/model/reference/classes/
+  dapper_slot: https://broadinstitute.github.io/dapper/model/reference/slots/
+  dapper_enum: https://broadinstitute.github.io/dapper/model/reference/enums/
+  dapper_type: https://broadinstitute.github.io/dapper/model/reference/types/
+  linkml: https://w3id.org/linkml/
+  schema: http://schema.org/
+  prov: http://www.w3.org/ns/prov#
+  np: http://www.nanopub.org/nschema#
+  npx: http://purl.org/nanopub/x/
+  hycl: http://purl.org/petapico/o/hycl#
+  ntemplate: https://w3id.org/np/o/ntemplate/
+  dismech: https://w3id.org/monarch-initiative/dismech/
+  skos: http://www.w3.org/2004/02/skos/core#
+  MONDO: http://purl.obolibrary.org/obo/MONDO_
+  HP: http://purl.obolibrary.org/obo/HP_
+  GO: http://purl.obolibrary.org/obo/GO_
+  CL: http://purl.obolibrary.org/obo/CL_
+  OBI: http://purl.obolibrary.org/obo/OBI_
+  COB: http://purl.obolibrary.org/obo/COB_
+  RO: http://purl.obolibrary.org/obo/RO_
+  BFO: http://purl.obolibrary.org/obo/BFO_
+  IAO: http://purl.obolibrary.org/obo/IAO_
+  PATO: http://purl.obolibrary.org/obo/PATO_
+  EUPATH: http://purl.obolibrary.org/obo/EUPATH_
+  UO: http://purl.obolibrary.org/obo/UO_
+  CHEBI: http://purl.obolibrary.org/obo/CHEBI_
+  STATO: http://purl.obolibrary.org/obo/STATO_
+  NCIT: http://purl.obolibrary.org/obo/NCIT_
+  SO: http://purl.obolibrary.org/obo/SO_
+  EDAM: http://identifiers.org/edam/
+  EFO: http://identifiers.org/efo/
+  SIO: http://identifiers.org/sio/
+  pplan: http://purl.org/net/p-plan#
+  oa: http://www.w3.org/ns/oa#
+  DoCO: http://purl.org/spar/doco/
+  bioschemas: https://bioschemas.org/
+  coar_access: http://purl.org/coar/access_right/
+  HGNC: http://identifiers.org/hgnc/
+  biolink: https://w3id.org/biolink/vocab/
+  PMID: http://identifiers.org/pubmed/
+  DataCite: http://purl.org/spar/datacite/
+  FRAPO: http://purl.org/cerif/frapo/
+  dcterms: http://purl.org/dc/terms/
+  dctypes: http://purl.org/dc/dcmitype/
+  dcat: http://www.w3.org/ns/dcat#
+  foaf: http://xmlns.com/foaf/0.1/
+  fabio: http://purl.org/spar/fabio/
+  spdx: http://spdx.org/rdf/terms#
+  DUO: http://purl.obolibrary.org/obo/DUO_
+  obo: http://purl.obolibrary.org/obo/
+  orcid: https://orcid.org/
+  ror: https://ror.org/
+  doi: https://doi.org/
+  rdf: http://www.w3.org/1999/02/22-rdf-syntax-ns#
+  rdfs: http://www.w3.org/2000/01/rdf-schema#
+  xsd: http://www.w3.org/2001/XMLSchema#
+
+imports:
+  - linkml:types
+  - core
+
+# ===========================================================================
+# ENUMS
+# ===========================================================================
+enums:
+  CreatorRoleEnum:
+    description: The role a creator (Person/Organization) played for the dataset.
+    permissible_values:
+      principal_investigator:
+      researcher:
+      data_manager:
+      project_leader:
+      curator:
+      consortium:
+      organization:
+      division:
+      group:
+
+  ContributorRoleEnum:
+    description: >-
+      The role a contributing agent played. Values mirror the DataCite
+      kernel-4 `contributorType` enumeration. No `meaning:` CURIEs: kernel-4 is
+      an XML Schema, so these are XSD enumeration values with no RDF term to
+      point at.
+    annotations:
+      dapper:source_standard: DataCite kernel-4 contributorType
+    permissible_values:
+      data_curator:
+        description: DataCite contributorType "DataCurator".
+      hosting_institution:
+        description: DataCite contributorType "HostingInstitution".
+      data_manager:
+        description: DataCite contributorType "DataManager".
+      producer:
+        description: DataCite contributorType "Producer".
+      rights_holder:
+        description: DataCite contributorType "RightsHolder".
+      sponsor:
+        description: DataCite contributorType "Sponsor".
+      other:
+        description: DataCite contributorType "Other".
+
+  PublicationRelationshipEnum:
+    description: >-
+      How a publication relates to the dataset. Values mirror the DataCite
+      kernel-4 `relationType` enumeration (an XSD enumeration, hence no
+      `meaning:` CURIEs).
+    annotations:
+      dapper:source_standard: DataCite kernel-4 relationType
+    permissible_values:
+      is_described_by:
+        description: DataCite relationType "IsDescribedBy".
+      is_supplement_to:
+        description: DataCite relationType "IsSupplementTo".
+      is_cited_by:
+        description: DataCite relationType "IsCitedBy".
+      cites:
+        description: DataCite relationType "Cites".
+      is_referenced_by:
+        description: DataCite relationType "IsReferencedBy".
+
+  FunderIdentifierTypeEnum:
+    description: Type of the funder identifier.
+    permissible_values:
+      crossref_funder_id:
+        description: Crossref Funder Registry ID.
+      ror:
+        description: Research Organization Registry ID.
+      grid:
+      isni:
+      other:
+
+# ===========================================================================
+# CLASSES
+# ===========================================================================
+classes:
+  Agent:
+    mixin: true
+    class_uri: prov:Agent
+    exact_mappings:
+      - foaf:Agent
+      - dcterms:Agent
+    aliases:
+      - agent
+      - responsible party
+    description: >-
+      Mixin for a person or organization (creator, contributor, responsible
+      party). Applied to Node subclasses.
+
+  Person:
+    is_a: HashableNode
+    mixins:
+      - Agent
+    class_uri: schema:Person
+    exact_mappings:
+      - foaf:Person
+      - prov:Person
+    aliases:
+      - individual
+      - investigator
+    description: An individual person acting as a creator, contributor, or other responsible party.
+    attributes:
+      given_name:
+        is_a: literal
+        mixins: [hashable]
+        slot_uri: schema:givenName
+        exact_mappings:
+          - foaf:givenName
+        aliases:
+          - givenName
+          - first name
+        description: Given (first) name.
+      family_name:
+        is_a: literal
+        mixins: [hashable]
+        slot_uri: schema:familyName
+        exact_mappings:
+          - foaf:familyName
+        aliases:
+          - familyName
+          - surname
+          - last name
+        description: Family (last) name.
+      orcid:
+        is_a: literal
+        mixins: [hashable]
+        range: uriorcurie
+        slot_uri: schema:identifier
+        close_mappings:
+          - DataCite:hasIdentifier
+          - DataCite:PersonalIdentifier
+        aliases:
+          - ORCID iD
+          - nameIdentifier
+        description: ORCID iD (https://orcid.org/....).
+      affiliation:
+        is_a: relationship
+        mixins: [hashable]
+        range: uriorcurie
+        multivalued: true
+        slot_uri: schema:affiliation
+        close_mappings:
+          - foaf:member
+        description: CURIE/URI of an affiliated Organization.
+      creator_role:
+        is_a: literal
+        mixins: [hashable]
+        range: CreatorRoleEnum
+        close_mappings:
+          - dcterms:creator
+        description: The role this agent played as a creator of the resource.
+      contributor_role:
+        is_a: literal
+        mixins: [hashable]
+        range: ContributorRoleEnum
+        close_mappings:
+          - dcterms:contributor
+        aliases:
+          - contributorType
+        description: The role this agent played as a contributor to the resource.
+
+  Organization:
+    is_a: HashableNode
+    mixins:
+      - Agent
+    class_uri: schema:Organization
+    exact_mappings:
+      - foaf:Organization
+      - prov:Organization
+    aliases:
+      - institution
+      - consortium
+    description: >-
+      An institution, consortium, program or other organizational agent
+      acting as a creator, contributor, or other responsible party. An
+      organization can belong to a larger one (`parent_organization`): a
+      laboratory to its institution, a data program to the ecosystem that
+      funds it (GTEx to the Common Fund Data Ecosystem). Following the
+      parents from any organization reaches the top of its hierarchy.
+    attributes:
+      parent_organization:
+        is_a: relationship
+        mixins: [hashable]
+        range: Organization
+        inlined: false
+        slot_uri: schema:parentOrganization
+        exact_mappings:
+          - schema:parentOrganization
+        description: >-
+          The larger organization this one is part of. Part of identity: a
+          sub-organization is defined by what it belongs to. Parents form a
+          hierarchy without cycles.
+      url:
+        is_a: literal
+        mixins: [hashable]
+        range: uri
+        slot_uri: schema:url
+        description: The organization's home page.
+      ror:
+        is_a: literal
+        mixins: [hashable]
+        range: uriorcurie
+        slot_uri: schema:identifier
+        close_mappings:
+          - DataCite:hasIdentifier
+          - DataCite:OrganizationIdentifier
+        aliases:
+          - ROR ID
+        description: ROR identifier (https://ror.org/...).
+      creator_role:
+        is_a: literal
+        mixins: [hashable]
+        range: CreatorRoleEnum
+        close_mappings:
+          - dcterms:creator
+        description: The role this agent played as a creator of the resource.
+      contributor_role:
+        is_a: literal
+        mixins: [hashable]
+        range: ContributorRoleEnum
+        close_mappings:
+          - dcterms:contributor
+        aliases:
+          - contributorType
+        description: The role this agent played as a contributor to the resource.
+
+  Award:
+    is_a: HashableNode
+    class_uri: schema:MonetaryGrant
+    exact_mappings:
+      - FRAPO:Grant
+    close_mappings:
+      - schema:Grant
+    aliases:
+      - grant
+      - award
+      - funding reference
+    description: >-
+      A grant/award that funded the dataset. Corresponds to a DataCite
+      kernel-4 `fundingReference`; RDF grounding is FRAPO (the Funding,
+      Research Administration and Projects Ontology), since kernel-4 itself is
+      an XML Schema with no RDF terms.
+    annotations:
+      dapper:authoritative: true
+      dapper:mirror_mutable: false
+      dapper:source_standard: DataCite kernel-4 fundingReference
+    attributes:
+      funder_name:
+        is_a: literal
+        mixins: [hashable]
+        slot_uri: FRAPO:hasFundingAgency
+        close_mappings:
+          - schema:funder
+          - FRAPO:FundingAgency
+        aliases:
+          - funderName
+        description: Name of the funding agency (e.g. National Institutes of Health).
+      funder_identifier:
+        is_a: literal
+        mixins: [hashable]
+        range: uriorcurie
+        slot_uri: schema:identifier
+        close_mappings:
+          - DataCite:FunderIdentifier
+        aliases:
+          - funderIdentifier
+        description: Identifier for the funding agency (e.g. a Crossref Funder ID or ROR).
+      funder_identifier_type:
+        is_a: literal
+        mixins: [hashable]
+        range: FunderIdentifierTypeEnum
+        close_mappings:
+          - DataCite:usesIdentifierScheme
+        aliases:
+          - funderIdentifierType
+        description: Scheme used by `funder_identifier`.
+      award_number:
+        is_a: literal
+        mixins: [hashable]
+        slot_uri: FRAPO:hasGrantNumber
+        close_mappings:
+          - schema:identifier
+        aliases:
+          - awardNumber
+          - grant number
+        description: The grant/award number.
+      award_uri:
+        is_a: literal
+        mixins: [hashable]
+        range: uriorcurie
+        slot_uri: schema:url
+        aliases:
+          - awardURI
+        description: URL to the award's record (e.g. an NIH RePORTER project page).
+      award_title:
+        is_a: literal
+        mixins: [hashable]
+        slot_uri: dcterms:title
+        aliases:
+          - awardTitle
+        description: Title of the funded award/project.
+      grant_administering_institute:
+        is_a: literal
+        mixins: [hashable]
+        aliases:
+          - administering IC
+        description: NIH institute/center administering the grant (e.g. NHLBI).
+
+  Publication:
+    is_a: HashableNode
+    class_uri: schema:ScholarlyArticle
+    exact_mappings:
+      - fabio:ResearchPaper
+    close_mappings:
+      - schema:CreativeWork
+      # Cross-walk. DISMECH's PublicationReference is richer on USE
+      # (which deep-research output cited it, and which claims it supports)
+      # and thinner on IDENTITY (a bare PMID). This class is the
+      # identity side; the use side belongs on the edge to the publication.
+      - dismech:PublicationReference
+      - dctypes:Text
+    aliases:
+      - paper
+      - article
+      - primary publication
+    description: A publication describing or related to the dataset.
+    annotations:
+      dapper:authoritative: true
+      dapper:mirror_mutable: false
+    attributes:
+      title:
+        is_a: literal
+        mixins: [hashable]
+        slot_uri: dcterms:title
+        exact_mappings:
+          - schema:name
+        description: Title of the publication.
+      doi:
+        is_a: literal
+        mixins: [hashable]
+        range: uriorcurie
+        slot_uri: schema:identifier
+        close_mappings:
+          - DataCite:ResourceIdentifier
+        aliases:
+          - DOI
+        description: Digital Object Identifier for the publication.
+      pmid:
+        is_a: literal
+        mixins: [hashable]
+        slot_uri: fabio:hasPubMedId
+        aliases:
+          - PMID
+          - PubMed ID
+        description: PubMed identifier.
+      citation:
+        is_a: literal
+        mixins: [hashable]
+        slot_uri: dcterms:bibliographicCitation
+        close_mappings:
+          - schema:citation
+        description: Formatted bibliographic citation for the publication.
+      relationship_type:
+        is_a: literal
+        mixins: [hashable]
+        range: PublicationRelationshipEnum
+        close_mappings:
+          - dcterms:relation
+        aliases:
+          - relationType
+        annotations:
+          dapper:source_standard: DataCite kernel-4 relationType
+        description: How this publication relates to the dataset (e.g. is_described_by).
+
+  License:
+    is_a: HashableNode
+    class_uri: dcterms:LicenseDocument
+    exact_mappings:
+      - spdx:License
+    close_mappings:
+      - schema:license
+    aliases:
+      - licence
+      - terms of use
+    description: License and usage terms for the dataset.
+    attributes:
+      url:
+        is_a: literal
+        mixins: [hashable]
+        range: uriorcurie
+        slot_uri: schema:url
+        close_mappings:
+          - dcterms:license
+        description: URL to the license text.
+      usage_terms:
+        is_a: literal
+        mixins: [hashable]
+        slot_uri: dcterms:rights
+        close_mappings:
+          - schema:usageInfo
+        aliases:
+          - usageTerms
+        description: Human-readable usage terms / obligations.
+
+  RecommendedCitation:
+    is_a: HashableNode
+    related_mappings:
+      - dcterms:bibliographicCitation
+    aliases:
+      - citation
+      - how to cite
+    description: The recommended human-readable citation and its required elements.
+    annotations:
+      dapper:authoritative: true
+      dapper:mirror_mutable: false
+    attributes:
+      citation_text:
+        is_a: literal
+        mixins: [hashable]
+        slot_uri: dcterms:bibliographicCitation
+        close_mappings:
+          - schema:citation
+        description: The recommended human-readable citation text.
+      required_elements:
+        is_a: literal
+        mixins: [hashable]
+        multivalued: true
+        description: Elements a compliant citation must include.
+
+  # ======================================================================
+  # EDGE (relationship) classes for attribution.
+  # ======================================================================
+
+  HasCreator:
+    is_a: Edge
+    description: Dataset → Agent (authoritative creator).
+    annotations:
+      dapper:authoritative: true
+      dapper:mirror_mutable: false
+    slot_usage:
+      subject:
+        description: Dataset id.
+      predicate:
+        ifabsent: string(schema:creator)
+      object:
+        description: Person/Organization id.
+
+  HasContributor:
+    is_a: Edge
+    description: Dataset → Agent (contributor).
+    slot_usage:
+      predicate:
+        ifabsent: string(dcterms:contributor)
+
+  FundedBy:
+    is_a: Edge
+    description: Dataset → Award (authoritative funding).
+    annotations:
+      dapper:authoritative: true
+      dapper:mirror_mutable: false
+    slot_usage:
+      predicate:
+        ifabsent: string(dapper:fundedBy)
+
+  IsDescribedBy:
+    is_a: Edge
+    description: Dataset → Publication (authoritative primary publication).
+    annotations:
+      dapper:authoritative: true
+      dapper:mirror_mutable: false
+    slot_usage:
+      predicate:
+        ifabsent: string(dcterms:isReferencedBy)
+
+  WasAttributedTo:
+    is_a: Edge
+    description: Dataset → Agent.
+    slot_usage:
+      predicate:
+        ifabsent: string(prov:wasAttributedTo)
+
+  HasRecommendedCitation:
+    is_a: Edge
+    description: Dataset → RecommendedCitation (authoritative).
+    annotations:
+      dapper:authoritative: true
+      dapper:mirror_mutable: false
+    slot_usage:
+      predicate:
+        ifabsent: string(dcterms:bibliographicCitation)
