@@ -223,7 +223,8 @@ uv run tools/paper_site.py --viewer --out <SITE>                            # th
 | `data.js` | the same two files again, as text (`--no-fallback` leaves it out) |
 
 The tool refuses a PDF that is not the file the records were placed on (by its SHA-256), and warns when no
-record is placed at all. `--one-file` writes everything into a single `index.html` instead, for a place that
+record is placed at all. It writes only into a new or empty folder, or over an earlier bundle. `data.js` is about
+1.3 times the size of the two files (66 MB for a 47 MB PDF). `--one-file` writes everything into a single `index.html` instead, for a place that
 takes one file. The `build-paper-portal` skill walks an agent through building, checking and hosting one.
 
 A bundle was tried in Chromium (the engine of Chrome and Edge) in each of these ways, and drew the PDF with its

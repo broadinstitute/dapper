@@ -56,10 +56,18 @@ uv run <DAPPER>/tools/paper_site.py <WORKSPACE> --out <SITE>
 uv run <DAPPER>/tools/paper_site.py --pdf <FILE>.pdf --dapper <FILE>.yaml --out <SITE> [--sharing open|local]
 ```
 
+Run it from any folder: the tool finds DAPPER by its own place and writes only into `<SITE>`.
+
 `<SITE>` is a folder the user can open and keep: inside their workspace or project (`<WORKSPACE>/site` is a good
-default), or the place in their site's source where static files live (`public/papers/<key>/`). Never the
-system's temporary folder. It must be new, empty, or an earlier bundle; the tool leaves any other folder alone.
-After the encoding changes, build into the same folder again.
+default), or the place in their site's source where static files live (`public/papers/<key>/`). Do not choose
+the system's temporary folder; if the user names one, build there and tell them it can be cleared. It must be
+new, empty, or an earlier bundle; the tool leaves any other folder alone, so give each paper a folder of its own
+and never the root of a site. After the encoding changes, build into the same folder again.
+
+`--sharing` says whether the paper is openly licensed, for a pair given by name (a workspace already records
+it): `open` when the user says it is (CC BY and the like, "open access"), `local` when they say it is not.
+Leave it out when nobody has said; the tool then treats the paper as not openly licensed and prints
+`LICENCE NOT STATED`. Section 5 says what follows from it.
 
 The tool stops, writing nothing, when the PDF is not the file the records were placed on (it compares the
 SHA-256 the DAPPER file records): the highlights would be in the wrong place. Use that PDF, or place the records
@@ -71,15 +79,17 @@ What `<SITE>` holds:
 |---|---|
 | `index.html` | the page: about 60 lines of ordinary HTML |
 | `viewer.css`, `viewer.js` | its style and its code |
-| `lib/` | PDF.js and its worker, js-yaml, the resolver, the PDF.js licence |
+| `lib/` | five files: PDF.js and its worker, js-yaml, the resolver, the PDF.js licence |
 | `bundle.js` | names the two files below and the paper's title |
 | `paper.pdf`, `dapper.yaml` | the paper and its DAPPER file |
 | `data.js` | the same two files again, as text |
 
 `data.js` is why the page also works where a browser will not let a page fetch the files beside it: opened from
 disk by double-click, or shown in a sandboxed frame of another site. It costs about 1.3 times the size of the
-two files. Pass `--no-fallback` to leave it out only when the user says the folder is served the ordinary way
-and size matters.
+two files: a paper with a 47 MB PDF makes a folder of 117 MB with it and 51 MB without. Keep it unless the user
+says the folder is served the ordinary way (its own address, or a frame that is not sandboxed) and size matters,
+or the host refuses a file that large (GitHub refuses files over 100 MB); then pass `--no-fallback`. Tell the
+user the folder's size either way.
 
 Two other outputs:
 
@@ -98,15 +108,27 @@ did not start.
 python3 -m http.server 8765 --bind 127.0.0.1 --directory <SITE>
 ```
 
-Open `http://127.0.0.1:8765/`. With a browser tool, check each of these and read the console; without one, tell
-the user what to look for and give them the command.
+Open `http://127.0.0.1:8765/`. With a browser tool, check each of these; without one, tell the user what to
+look for and give them the command. Wait for the badge before judging: a large PDF takes a moment.
 
 1. The header shows the paper's title and a green **PDF verified** badge.
-2. The PDF's pages are drawn, and paragraphs are washed in their account's colour.
-3. Opening an account in the right-hand panel scrolls the PDF to it and marks its words.
-4. The console has no error. (A 404 for `favicon.ico` is not one.)
+2. The PDF's pages are drawn, and encoded paragraphs are washed in a pale colour (one colour per kind of
+   account: report, premise, procedure and so on).
+3. Clicking an account's row in the right-hand list opens it: the PDF scrolls to it, its paragraph turns a
+   stronger colour, and the address gains `#dapper:ScientificAccount.…`.
+4. The console has no error from this page load. A 404 for `favicon.ico` is not one. A browser that was used
+   before may list errors of earlier pages; read only this page's, or check the server's log (every line 200).
+5. **When the user will frame the page or open it from disk**, check the fallback too: open
+   `file://<SITE>/index.html`. It must show the same as above. The console then reports the fetch of
+   `dapper.yaml` as blocked (CORS, origin `null`), once; that is the page finding it may not fetch, before it
+   reads `data.js`, and is expected there and in a sandboxed frame.
 
-Stop the server when you are done.
+The line under the search box counts what was placed ("24 accounts with 411 records, 8 not found in the PDF").
+A few records not found is ordinary: the locator records a span it could not find, and never guesses. Report
+the line as it reads.
+
+Stop the server when you are done, and remove anything your browser tool wrote into the DAPPER checkout or into
+`<SITE>` (logs, screenshots).
 
 ## 4. Hosting, embedding and linking
 
@@ -151,9 +173,13 @@ that is a courtesy, not access control, and you say so if the user takes it for 
 
 Give, in the final message:
 
-- the full path of `<SITE>`, how many files and how large;
+- the full path of `<SITE>`, how many files and how large (the numbers the tool printed), and how much of that
+  is `data.js` and what it is for when it is most of the folder;
 - the paper's title, and that the PDF was checked against the DAPPER file (or the warning the tool printed);
-- how you looked at it (the four checks above, or that you could not open a browser) and the preview command;
+- how many records were placed, from the line under the search box;
+- how you looked at it (the checks above, which you ran and which you could not) and the preview command;
+- what they asked to do with it, from section 4: the copy command for their site, the frame snippet, the
+  address form. Give only what they asked about;
 - where it was uploaded, if they asked for that, and the address;
 - the `NOT FOR PUBLIC RELEASE` line when the tool printed it, once, as a fact about a public address and not as
   a reason to hold anything back.

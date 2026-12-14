@@ -34,7 +34,8 @@ The PDF must be the file the records were placed on (tools/locate_in_pdf.py reco
 file the highlights would be in the wrong place, so nothing is written. A DAPPER file with no record placed on a
 page is bundled with a warning: the page lists its records and marks nothing.
 
-SITE must be new, empty, or an earlier bundle; a folder that holds anything else is left alone.
+SITE must be new, empty, or an earlier bundle (its index.html says this tool wrote it); a folder that holds
+anything else is left alone.
 """
 from __future__ import annotations
 
@@ -52,6 +53,8 @@ import yaml
 
 PORTAL = Path(__file__).resolve().parent.parent / "portal"
 PAPER_FILES = ("bundle.js", "data.js", "paper.pdf", "dapper.yaml", "dapper.json")
+# Written into every index.html, and looked for before a folder that already holds files is written over.
+MARK = '<meta name="generator" content="DAPPER tools/paper_site.py">'
 
 
 def viewer():
@@ -133,6 +136,12 @@ def prepare_folder(out: Path, keep: set[str], known: set[str]) -> None:
     if foreign:
         raise stop(f"{out} holds files this tool did not write ({', '.join(foreign[:5])}"
                    f"{', …' if len(foreign) > 5 else ''}). Give a new or empty folder; nothing was written.")
+    # a file of the same name is not proof: someone's own index.html or data.js must not be written over
+    index = out / "index.html"
+    if present and not (index.is_file() and MARK in index.read_text(errors="replace")[:4000]):
+        raise stop(f"{out} is not empty and its index.html does not say this tool wrote it "
+                   f"({', '.join(sorted(p.relative_to(out).as_posix() for p in present)[:5])}). "
+                   f"Give a new or empty folder; nothing was written.")
     for path in present:
         if path.relative_to(out).as_posix() not in keep:
             path.unlink()
@@ -231,6 +240,9 @@ def main() -> int:
     else:
         print("  WARNING: no record of this DAPPER file is placed on a page, so the page lists the records and "
               "marks nothing on the PDF. Place them with tools/locate_in_pdf.py and build again.")
+    if "data.js" in files and len(files["data.js"]) > 10e6:
+        print(f"  data.js is {size(len(files['data.js']))}: the PDF and the DAPPER file again, read only where the "
+              f"page may not fetch them (the folder opened from disk, a sandboxed frame). --no-fallback leaves it out.")
     print(preview(out))
     print("Host: upload the folder as it is to any static host (an S3 bucket, GitHub Pages, a web server's "
           "folder). Its address should end in / or /index.html.")
@@ -245,7 +257,14 @@ def main() -> int:
     return 0
 
 
+def marked(page: str) -> str:
+    page, n = re.subn(r"(<title>.*?</title>\n)", lambda m: m.group(1) + MARK + "\n", page, count=1)
+    assert n == 1, "the page has no <title>"
+    return page
+
+
 def write(out: Path, files: dict[str, bytes]) -> None:
+    files = {**files, "index.html": marked(files["index.html"].decode()).encode()}
     for name, content in files.items():
         path = out / name
         path.parent.mkdir(parents=True, exist_ok=True)

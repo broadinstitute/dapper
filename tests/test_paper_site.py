@@ -145,8 +145,17 @@ def test_a_folder_that_holds_other_files_is_left_alone_and_an_earlier_bundle_is_
     (taken / "notes.txt").write_text("mine")
     done = site(workspace, "--out", taken)
     assert done.returncode == 2 and "notes.txt" in done.stdout and held(taken) == {"notes.txt"}
+    # files with the names of a bundle's are not a bundle: someone's own page is not written over
+    own = tmp_path / "own"
+    own.mkdir()
+    (own / "index.html").write_text("<!doctype html><title>My site</title>")
+    (own / "data.js").write_text("const mine = 1;")
+    done = site(workspace, "--out", own)
+    assert done.returncode == 2 and "does not say this tool wrote it" in done.stdout
+    assert (own / "index.html").read_text() == "<!doctype html><title>My site</title>" and held(own) == {"index.html", "data.js"}
     out = tmp_path / "site"
     assert site(workspace, "--out", out).returncode == 0 and "data.js" in held(out)
+    assert '<meta name="generator" content="DAPPER tools/paper_site.py">' in (out / "index.html").read_text()
     again = site(workspace, "--out", out, "--no-fallback")
     assert again.returncode == 0, again.stdout + again.stderr
     assert held(out) == (PAGE | PAPER) - {"data.js"} and "data" not in bundle_of(out)
@@ -156,6 +165,8 @@ def test_one_file_carries_the_page_the_libraries_and_the_paper(workspace, tmp_pa
     done = site(workspace, "--out", tmp_path / "one", "--one-file")
     assert done.returncode == 0, done.stdout + done.stderr
     assert held(tmp_path / "one") == {"index.html"}
+    assert site(workspace, "--out", tmp_path / "one").returncode == 0, "a one-file bundle is replaced like any other"
+    assert site(workspace, "--out", tmp_path / "one", "--one-file").returncode == 0 and held(tmp_path / "one") == {"index.html"}
     page = (tmp_path / "one" / "index.html").read_text()
     assert "window.DAPPER_BUNDLE = " in page and " src=" not in page.split("<body>")[0]
     assert not re.search(r"<script src=", page)
