@@ -32,12 +32,13 @@ _HERE = Path(__file__).resolve().parent
 
 # Every folder the package ships (pyproject.toml lists the same ones), and the ones whose modules import each
 # other by bare name (`from dapper_identity import ...`).
-FOLDERS = ("schema", "identity", "converter", "lint", "tools", "citations", "examples")
+FOLDERS = ("schema", "identity", "converter", "lint", "tools", "citations", "examples", "portal")
 MODULE_FOLDERS = ("identity", "converter", "lint", "tools")
 
 
 def root() -> Path:
-    """The folder that holds DAPPER's schema/, identity/, converter/, lint/, tools/, citations/ and examples/."""
+    """The folder that holds DAPPER's schema/, identity/, converter/, lint/, tools/, citations/, examples/ and
+    portal/."""
     for candidate in (_HERE, _HERE.parent):  # a wheel ships them inside the package; a checkout has them beside it
         if (candidate / "schema" / "dapper.yaml").is_file():
             return candidate

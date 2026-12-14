@@ -1,6 +1,6 @@
 # Encoding papers with the DAPPER skills
 
-DAPPER ships two agent skills, for Claude Code and for Codex:
+DAPPER ships three agent skills, for Claude Code and for Codex:
 
 - **`paper-to-scientific-accounts`** turns one open-access paper, or your own manuscript, into DAPPER records. Each paragraph, legend or
   methods paragraph becomes a `ScientificAccount` with its Claims, numbers, evidence and references, gathered in
@@ -8,6 +8,8 @@ DAPPER ships two agent skills, for Claude Code and for Codex:
   paper's source data.
 - **`review-paper-accounts`** scores an encoding against the paper. Use it to check an encoding before you rely
   on it.
+- **`build-paper-portal`** turns an encoded paper into a folder of static files: a web page that shows the PDF
+  beside its records, for any static host. Use it to share a result or put it in another site.
 
 The skills compress a paper to its claims worth building on and how they were reasoned over. They do not
 transcribe every sentence: plans and speculation are left out.
@@ -33,13 +35,14 @@ transcribe every sentence: plans and speculation are left out.
    git checkout 0.3.4
    ```
 
-2. Link both skills into your personal Claude Code skills folder. Link them rather than copy them: the
+2. Link the skills into your personal Claude Code skills folder. Link them rather than copy them: the
    skills' scripts find the DAPPER checkout by following the link, and `git pull` then updates the skills too.
 
    ```bash
    mkdir -p ~/.claude/skills
    ln -s ~/src/dapper/skills/paper-to-scientific-accounts ~/.claude/skills/paper-to-scientific-accounts
    ln -s ~/src/dapper/skills/review-paper-accounts ~/.claude/skills/review-paper-accounts
+   ln -s ~/src/dapper/skills/build-paper-portal ~/.claude/skills/build-paper-portal
    ```
 
 3. Check that the scripts run (the first run downloads their dependencies):
@@ -49,8 +52,8 @@ transcribe every sentence: plans and speculation are left out.
    uv run ~/src/dapper/skills/paper-to-scientific-accounts/scripts/check_paper.py --help
    ```
 
-4. Start Claude Code in any folder and type `/`. Both skills should be listed as `/paper-to-scientific-accounts`
-   and `/review-paper-accounts`.
+4. Start Claude Code in any folder and type `/`. The skills should be listed as `/paper-to-scientific-accounts`,
+   `/review-paper-accounts` and `/build-paper-portal`.
 
 ### Or install with `npx skills`
 
@@ -65,13 +68,13 @@ themselves: you still clone DAPPER, and you tell the skills where it is with `DA
    export DAPPER_HOME=~/src/dapper
    ```
 
-3. Install both skills at the same release as the clone, for Claude Code or for Codex:
+3. Install the skills at the same release as the clone, for Claude Code or for Codex:
 
    ```bash
    npx skills add broadinstitute/dapper@0.3.4 \
-     --skill paper-to-scientific-accounts --skill review-paper-accounts -g -a claude-code
+     --skill paper-to-scientific-accounts --skill review-paper-accounts --skill build-paper-portal -g -a claude-code
    npx skills add broadinstitute/dapper@0.3.4 \
-     --skill paper-to-scientific-accounts --skill review-paper-accounts -g -a codex
+     --skill paper-to-scientific-accounts --skill review-paper-accounts --skill build-paper-portal -g -a codex
    ```
 
    `-g` installs them for every project; `-a claude-code` or `-a codex` picks the agent (give both lines to
@@ -182,6 +185,25 @@ The files that matter:
 
 Open `~/src/dapper/portal/paper.html` in a browser, then open the paper's PDF and `output/located.yaml` in it.
 Each account is highlighted where it was read in the PDF.
+
+## Share it as a web page
+
+To give someone the paper and its records at an address, with nothing for them to open, ask the agent:
+
+> Build a portal for the encoding in this folder with the build-paper-portal skill.
+
+or run the tool yourself:
+
+```bash
+uv run ~/src/dapper/tools/paper_site.py <WORKSPACE> --out <WORKSPACE>/site
+python3 -m http.server 8765 --bind 127.0.0.1 --directory <WORKSPACE>/site    # then open http://127.0.0.1:8765/
+```
+
+`site/` holds the page, its libraries, the PDF and the DAPPER file. Upload the folder as it is to any static
+host (an S3 bucket, GitHub Pages, a folder of a web server), or frame it in another page. It also opens from
+disk by double-click. For a paper that is not openly licensed the folder is built all the same; it holds the
+paper's PDF, so keep it where only you and your collaborators can reach it unless you have the right to post it.
+[The viewer](locating.md#the-viewer) says what is in the folder and where it has been tried.
 
 ## Update
 
