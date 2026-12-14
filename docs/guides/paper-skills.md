@@ -25,12 +25,12 @@ transcribe every sentence: plans and speculation are left out.
 
 ## Install
 
-1. Clone DAPPER and check out the 0.3.3 release:
+1. Clone DAPPER and check out the 0.3.4 release:
 
    ```bash
    git clone git@github.com:broadinstitute/dapper.git ~/src/dapper
    cd ~/src/dapper
-   git checkout 0.3.3
+   git checkout 0.3.4
    ```
 
 2. Link both skills into your personal Claude Code skills folder. Link them rather than copy them: the
@@ -58,7 +58,7 @@ The [`skills`](https://github.com/vercel-labs/skills) command-line tool (Node.js
 from a GitHub repository. It copies the skill folders, so the copies cannot find the DAPPER checkout by
 themselves: you still clone DAPPER, and you tell the skills where it is with `DAPPER_HOME`.
 
-1. Clone DAPPER and check out 0.3.3, as in step 1 above.
+1. Clone DAPPER and check out 0.3.4, as in step 1 above.
 2. Set `DAPPER_HOME` in your shell profile (`~/.zshrc` or `~/.bashrc`), then open a new terminal:
 
    ```bash
@@ -68,20 +68,20 @@ themselves: you still clone DAPPER, and you tell the skills where it is with `DA
 3. Install both skills at the same release as the clone, for Claude Code or for Codex:
 
    ```bash
-   npx skills add broadinstitute/dapper@0.3.3 \
+   npx skills add broadinstitute/dapper@0.3.4 \
      --skill paper-to-scientific-accounts --skill review-paper-accounts -g -a claude-code
-   npx skills add broadinstitute/dapper@0.3.3 \
+   npx skills add broadinstitute/dapper@0.3.4 \
      --skill paper-to-scientific-accounts --skill review-paper-accounts -g -a codex
    ```
 
    `-g` installs them for every project; `-a claude-code` or `-a codex` picks the agent (give both lines to
-   install for both). `@0.3.3` pins the release tag, the same one the clone is on.
+   install for both). `@0.3.4` pins the release tag, the same one the clone is on.
 
 4. Check as in step 3 above. In Claude Code, type `/` and look for `/paper-to-scientific-accounts`. In Codex,
    type `/skills` to list them; name one in a prompt with `$paper-to-scientific-accounts`. Start Codex from a
    terminal where `DAPPER_HOME` is set, since the skills' scripts read it.
 
-Each skill carries its release in its front matter (`metadata.version`, for example `0.3.3`), the same as
+Each skill carries its release in its front matter (`metadata.version`, for example `0.3.4`), the same as
 `schema/dapper.yaml` in the clone. The checker compares the two and stops with `this skill is version … but the
 DAPPER checkout … is …` when they differ, so an old skill is never run against a newer schema, or the other way
 round.
@@ -91,10 +91,17 @@ round.
 A paper in PubMed Central is read from the publisher's XML. You need its PMCID (for example `PMC11168933`).
 
 Any paper you can get can be encoded, whatever its licence. But the encoding quotes every paragraph verbatim, so
-only a paper under CC BY may be shared. For any other (a subscription paper, a CC BY-NC or no-derivatives
-licence, an unpublished manuscript) the agent tells you so, encodes it in your workspace, and marks it local
-only: do not deposit it in a claims repository or collection, push it to a shared repository, or share its
-files or portal, since that would likely breach the publisher's copyright and the terms of your access.
+only a paper under CC BY may be released publicly. For any other (a subscription paper, a CC BY-NC or
+no-derivatives licence, an unpublished manuscript) the agent tells you so, encodes it in your workspace, and marks
+it not for public release (`"sharing": "local"` in `paper/meta.json`): do not deposit it in a public claims
+repository or collection, push it to a public repository, or publish its files or portal, since that would likely
+breach the publisher's copyright and the terms of your access.
+
+That limit is on public release only. The encoding is your working material, like an annotated copy of the paper:
+keep the workspace wherever you work, including a project, drive or private repository you share with your lab or
+collaborators, and the agent puts it there when you ask. Who can open that project, and whether they have access
+to the paper, is yours to decide; the agent does not check it. For a public release the agent goes ahead when you
+tell it you have the right to (the publisher's or the authors' permission, or you are the authors).
 
 Any other paper is read from its PDF: a published article PubMed Central does not hold (give its PMID or DOI too,
 and its details come from PubMed and Crossref), a preprint, or your own manuscript. Journal layouts in two columns
@@ -110,8 +117,10 @@ Methods section (`--methods 6`), no methods (`--methods none`), or a list of uni
 
 ## Encode
 
-Keep each paper in its own workspace folder outside the DAPPER checkout, for example `~/dapper-papers/<PMCID>`.
-Start Claude Code (or Codex) there and ask:
+Keep each paper in its own workspace folder outside the DAPPER checkout, for example `~/dapper-papers/<PMCID>`,
+or a folder of a project you share with your lab. Name the folder when you ask: the agent writes the encoding
+there, never in a temporary directory, and ends by giving the folder's path. Start Claude Code (or Codex) there
+and ask:
 
 > Encode PMC11168933 with the paper-to-scientific-accounts skill, in this folder. Do sections 1 to 7. The
 > published PDF is at sources/<file>.pdf.
@@ -198,7 +207,8 @@ clone are the same release. `npx skills list -g` shows what is installed.
 |---|---|
 | `cannot find a DAPPER checkout: set DAPPER_HOME …` | the skill folder is a copy (`npx skills`, or copied by hand): set `DAPPER_HOME` to the clone, or link the skill as in step 2 |
 | `this skill is version … but the DAPPER checkout … is …` | the skill and the clone are different releases: bring them to the same one (Update, above) |
-| `LOCAL ONLY: this paper is not openly licensed` | encode it, but keep the encoding in your workspace: do not deposit, push or share it |
+| `NOT FOR PUBLIC RELEASE: this paper is not openly licensed` | encode it and keep the encoding where you work, including a project you share with collaborators; do not deposit or publish it where the public can read it |
+| The agent will not put the encoding in a project you share with your lab | its skill predates this wording (it read `LOCAL ONLY` as "keep it private"). Update the skill it runs to 0.3.4 (Update, above), then tell the agent which folder to write to |
 | `Under the threshold of 80%: this PDF is probably another rendition…` | the PDF is not the version of record, or the full text in PMC is the author manuscript; the encoding is still good, only the placement is skipped |
 | `uv: command not found` | install `uv` (above) |
 

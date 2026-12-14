@@ -1505,7 +1505,8 @@ def main() -> int:
         out.findings = [f for f in out.findings if concerns_unit(f)]
     summary = {"errors": out.errors(), "warnings": sum(1 for f in out.findings if f["severity"] == "warning"),
                "coverage": {s: sum(1 for v in status.values() if v == s) for s in ("encoded", "declined", "missing")}}
-    # "local": not openly licensed, or unpublished. Encoded here; never released (prepare_paper.py says why).
+    # "local": not openly licensed, or unpublished. Not for public release (prepare_paper.py says why). It does
+    # not limit where the user keeps the workspace or which collaborators they share it with.
     # A workspace prepared before 0.3.3 has no "sharing": a PubMed Central paper was then always CC BY, and a
     # manuscript always unpublished.
     meta = json.loads((ws / "paper" / "meta.json").read_text())
@@ -1528,8 +1529,9 @@ def main() -> int:
                   f"fields that changed between them are fixed in the unit files (docs/releases/ in DAPPER says what "
                   f"changed). Do not prepare the paper again: unit ids of a paper read from its PDF can change.")
         if summary["sharing"] == "local":
-            print("LOCAL ONLY: this paper is not openly licensed (or is unpublished). Keep the encoding in this "
-                  "workspace: do not deposit, push, upload or share it.")
+            print("NOT FOR PUBLIC RELEASE: this paper is not openly licensed (or is unpublished). The encoding may be "
+                  "kept wherever the user works and shared with their collaborators; do not deposit or publish it "
+                  "where the public can read it without the rights holder's permission.")
     return 1 if out.errors() else 0
 
 

@@ -2,7 +2,7 @@
 name: paper-to-scientific-accounts
 description: Encode a published paper into DAPPER, paragraph by paragraph, as ScientificAccounts that are faithful to the text and that other accounts can cite and build on, with methods as structured procedure steps, every record tied to its place in the paper's PDF, and its numbers, panels and tables traced back to their source data where the paper allows. Use this whenever someone wants to extract, encode, ingest, structure or "DAPPER-ize" a paper, preprint or article (a PMCID, DOI or full-text XML) into ScientificAccounts, Claims, Propositions or an AccountCollection, or asks for the claims of a paper with their evidence, numbers and references as records, even if they do not name DAPPER classes. Also use it for a paper that is not in PubMed Central (a published article's PDF, a preprint, or an unpublished working manuscript given as a PDF or a Word file).
 metadata:
-  version: 0.3.3
+  version: 0.3.4
 ---
 
 # Encode a paper as DAPPER ScientificAccounts
@@ -33,7 +33,7 @@ to…"): they are not claims anyone can build on.
 - The records say nothing the paper does not say: no stronger wording, no added scope, no number, identifier or
   link between statements that the paper does not give. You encode the paper, not what you know of the field.
 
-Requires DAPPER 0.3.3 with the paper-encoding classes (`AccountCollection`, `TextPointer`,
+Requires DAPPER 0.3.4 with the paper-encoding classes (`AccountCollection`, `TextPointer`,
 `Claim.assertion_strength`, the `ClaimScore` quantity fields, `account_kind`, `ActivityStep`, page-region
 `ValueLocator`s). `<DAPPER>` below is the DAPPER checkout: `$DAPPER_HOME` when it is set (a skill installed with `npx skills
 add` is a copy and needs it), otherwise the checkout that holds this skill, two folders above this folder or, when
@@ -63,8 +63,15 @@ change): fix what the checker reports in the unit files, using the release notes
 uv run <DAPPER>/skills/paper-to-scientific-accounts/scripts/prepare_paper.py <PMCID> --workspace <WORKSPACE> [--methods all|N|none] [--extended] [--only id,id]
 ```
 
-It fetches the Europe PMC full text, says whether the paper may be shared (only CC BY; see "Licences" below),
-and writes under `<WORKSPACE>/paper/`:
+`<WORKSPACE>` is a folder the user can open when you are done: the one they named, or else a folder for this
+paper in the project or folder they are working in (for example `<project>/dapper-papers/<key>`). A project the
+user shares with their lab or collaborators is such a folder: when that is where they work, or where they ask
+for the encoding, put the workspace there. Never use a temporary or scratch directory (`$TMPDIR`, `/tmp`, a
+session's private scratch): it is cleaned up, and the user cannot see it. If the scripts can only run in scratch,
+copy the whole workspace to the user's folder before your final message and check the files are there.
+
+It fetches the Europe PMC full text, says whether the encoding may be released publicly (only CC BY; see
+"Licences" below), and writes under `<WORKSPACE>/paper/`:
 
 - `units.json`: every unit in reading order: `id` (`abs-01`, `main-07`, `fig-02`, `methods-17`), `kind`,
   `section`, exact `text`, a `text_readable` copy with reference markers set off as `[ref N]`, and the unit's
@@ -87,8 +94,12 @@ on, so the encoding and its locations come from one file:
   is installed; otherwise ask the user to export it. Keep the PDF: it is the paper the encoding describes.
 
 ```bash
-uv run <DAPPER>/skills/paper-to-scientific-accounts/scripts/prepare_paper.py --manuscript <FILE>.pdf --workspace <WORKSPACE> [--pmid <PMID> | --doi <DOI>] [--authors "Given Family; Family, Given"] [--title "…"] [--year YYYY] [--relaxed]
+uv run <DAPPER>/skills/paper-to-scientific-accounts/scripts/prepare_paper.py --manuscript <FILE>.pdf --workspace <WORKSPACE> [--pmid <PMID> | --doi <DOI>] [--authors "Given Family; Family, Given"] [--title "…"] [--year YYYY] [--relaxed] [--only id,id]
 ```
+
+When the user asks for one section only, prepare the paper, find that section's unit ids in `paper/units.json`
+(each unit names its `section`), and run the same command again with `--only` and those ids: the scope is then
+exactly that section, and the rest of the paper is still there to read.
 
 Give `--pmid` or `--doi` when you have one: the title, authors, journal, year and licence then come from PubMed
 and Crossref (a DOI printed on the PDF's first page is looked up without asking). Otherwise give `--authors`
@@ -115,31 +126,45 @@ units were in doubt. Exit code 6 means the PDF has no text at all (a scan): run 
 
 A paper with a DOI is cited as published; one without as an unpublished manuscript.
 
-### Licences: encode any paper, release only open ones
+### Licences: encode any paper, release publicly only open ones
 
-An encoding quotes every paragraph of the paper verbatim, so whether it may leave this machine depends on the
-paper's licence. `prepare_paper.py` decides and prints it, and `paper/meta.json` records it as `sharing`:
+An encoding quotes every paragraph of the paper verbatim, so whether it may be released to the public depends on
+the paper's licence. `prepare_paper.py` decides and prints it, and `paper/meta.json` records it as `sharing`:
 
 - **`open`:** a published paper under CC BY. Its encoding may be shared, deposited and published like the paper.
-- **`local`:** anything else: a subscription or paywalled paper, a licence with NC or ND, no licence found, or an
-  unpublished manuscript. A licence is never a reason to stop: if the user could get the paper (they gave you the
-  PDF, or you could download it), they have access to it, and encoding it in their own workspace for their own
-  research is fine. What they cannot do is release the encoding.
+- **`local`:** not for public release. Anything else: a subscription or paywalled paper, a licence with NC or
+  ND, no licence found, or an unpublished manuscript. A licence is never a reason to stop: if the user could get
+  the paper (they gave you the PDF, or you could download it), they have access to it, and encoding it for their
+  research is fine. The encoding is then working material, like an annotated copy of the paper. The user keeps it
+  where they work and uses it with the people they work with; what they cannot do is release it to the public.
 
-When the paper is `local`, tell the user at the start, in words like these, and then carry on with the encoding
-without waiting for an answer:
+`local` limits public release and nothing else:
 
-> This paper is not openly licensed (licence: <what prepare_paper.py printed>), so I'll encode it here in your
-> workspace for your own use. Please don't release the encoding: it quotes the paper's text, so depositing it in
-> a claims repository or collection, pushing it to a shared git repository, or sharing its files or portal would
-> likely breach the publisher's copyright and the terms of your access. If you have the publisher's permission,
-> or the paper is later published open access, it can be shared then.
+| | For a `local` paper |
+|---|---|
+| The user's own working space: the workspace folder, wherever it is; a project, folder, drive or private repository the user shares with their lab or collaborators; the conversation; the portal opened from those files | Write, copy, show and quote the encoding there as for any paper. Putting the files where the user asks is not a release, and you never withhold the user's own encoding from them. |
+| Public release, of the encoding or of the paper's PDF in `sources/`: a deposit in a claims repository or collection the public can read, a push to a public repository, the files or portal published on the web, a post the public can read | Only when the user says they have the right to: the publisher's or the authors' permission, they are the authors, or the paper is now open access. Their word is enough; do not ask for proof. When they ask for a public release and have not said so, tell them what it needs and ask once; release when they answer that they have the right. |
 
-For an unpublished manuscript, say instead that it is the authors' unpublished work and stays private until they
-publish it or agree to share it. Then, for a `local` paper: do not deposit, upload, publish, push or paste its
-encoding (or the PDF) anywhere (a claims repository, a collection, a git remote, a shared drive, a chat) even if
-asked later in the session, unless the user says the publisher or the authors have given permission. Repeat the
-LOCAL ONLY line in `report.txt` and in your final message; the checker prints it again at the end of each run.
+Who can open a shared project, and whether they have access to the paper, is the user's to know and to answer
+for, not yours to check: the user chose where they work and with whom. What the user says of a place
+is enough ("our lab's private repository"). When nothing tells you whether a place is public (a git remote, a
+collection), ask once.
+
+When the paper is `local`, tell the user as soon as `prepare_paper.py` has printed it, in words like these, and
+then carry on with the encoding without waiting for an answer:
+
+> This paper is not openly licensed (licence: <what prepare_paper.py printed>), so its encoding is not for public
+> release: it quotes the paper's text, so depositing it in a public claims repository or collection, pushing it
+> to a public repository, or publishing its files or portal would likely breach the publisher's copyright and the
+> terms of your access. I'll encode it in <WORKSPACE>; using it there, and with collaborators who share this
+> project, is up to you. If you have the publisher's permission, or the paper is later published open access, it
+> can be released then.
+
+For an unpublished manuscript, say instead that it is the authors' unpublished work: theirs to share with whom
+they choose, and not for public release until they publish it or agree to. Say the NOT FOR PUBLIC RELEASE line
+once more in `report.txt` and in your final message; the checker prints it at the end of each run. It is a
+reminder about public release. It is never a reason to keep files from the user, to leave them in a place the
+user cannot open, or to refuse a folder or project the user names.
 
 ## 2. What you write, and what you do not
 
@@ -537,7 +562,8 @@ These entries are how the schema improves.
 
 `output/report.txt`, under a page: counts (encoded, declined, could-not-express, accounts by kind); what could
 not be expressed, grouped; conventions you had to make up; how much of the paper was located in its PDF
-(section 7); any problem with the scripts. Your final message is a summary of it.
+(section 7); any problem with the scripts. Your final message is a summary of it, and gives the full path of the
+workspace folder, so the user can open the files.
 
 ## 7. Tie every record to its place in the PDF
 
@@ -758,7 +784,8 @@ and how many figures and tables have source data, and which have none.
 
 ## Before you finish, reread one dense unit against its records
 
-(For a `local` paper: the encoding stays on this machine, and your final message says so; section 1, "Licences".)
+(For a `local` paper: the encoding is not for public release, and your final message says so. It also says where
+the files are, in a folder the user can open; section 1, "Licences".)
 
 Pick the results paragraph with the most numbers and check it the way a reviewer will: is every number in a
 score with its unit, bound and n; every hedge in a strength; every "consistent with" and "therefore" an evidence

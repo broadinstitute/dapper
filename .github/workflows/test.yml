@@ -53,3 +53,18 @@ jobs:
 
       - name: Build model documentation (strict links and navigation)
         run: uv run tools/build_docs.py
+
+      # Applications install DAPPER from a release's tag (docs/guides/installing.md). The unit tests import the
+      # modules from the checkout, so they pass even when the wheel is missing a file: build it, install it into
+      # a clean environment, and run it from a folder outside the checkout.
+      - name: Install the built package and run it outside the checkout
+        run: |
+          uv build --wheel --out-dir "$RUNNER_TEMP/dist"
+          wheel=$(ls "$RUNNER_TEMP"/dist/*.whl)
+          uv venv "$RUNNER_TEMP/venv"
+          uv pip install --python "$RUNNER_TEMP/venv/bin/python" "${wheel}[lint]"
+          cd "$RUNNER_TEMP"
+          test "$(venv/bin/dapper-provenance version)" = "$(sed -n 's/^version: //p' "$GITHUB_WORKSPACE/schema/dapper.yaml")"
+          venv/bin/dapper-provenance dapper_identity verify-vectors
+          venv/bin/dapper-provenance lint_provenance --self-test
+          venv/bin/python -c "import dapper_provenance as d; m = d.load('migrate'); assert m.current_version() == d.__version__; assert str(d.root()).startswith('$RUNNER_TEMP'), d.root()"
