@@ -78,9 +78,10 @@ release's tag to convert to it. `--dismech-pages pages.json` supplies `{disease 
 
 ## 0.3.3 to 0.3.4
 
-Nothing changes shape. 0.3.4 makes DAPPER an installable package (`pyproject.toml`, `dapper/`) and
-corrects the paper skill's notice for a paper that is not openly licensed, not the schema, so every 0.3.3 record
-is valid as it is and keeps its id. The step changes nothing.
+Nothing changes shape. 0.3.4 makes DAPPER an installable package (`pyproject.toml`, `dapper/`), corrects the
+paper skill's notice for a paper that is not openly licensed, and adds the paper viewer as a static site
+(`tools/paper_site.py`, the `build-paper-portal` skill), not the schema, so every 0.3.3 record is valid as it is
+and keeps its id. The step changes nothing.
 
 ## 0.3.2 to 0.3.3
 

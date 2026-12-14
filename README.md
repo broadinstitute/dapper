@@ -67,8 +67,8 @@ converter/                  # source-data converters, and migrate.py: release-to
 citations/                  # JSON Schema and example for external citation records
 docs/                       # site landing page, release notes, and guides/
 tools/                      # docs build, prefix expansion, claims and citation checks
-skills/                     # agent skills: encode a paper as scientific accounts; review an encoding
-portal/                     # provenance inspector
+skills/                     # agent skills: encode a paper as scientific accounts; review an encoding; build its portal
+portal/                     # provenance inspector, and the paper viewer
 tests/
 ```
 

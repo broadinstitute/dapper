@@ -593,7 +593,7 @@ def test_a_skill_of_another_release_is_refused(tmp_path):
     assert "this skill is version 9.9.9-" in _run_copy(skill, ws, REPO_ROOT)
 
 
-@pytest.mark.parametrize("name", ["paper-to-scientific-accounts", "review-paper-accounts"])
+@pytest.mark.parametrize("name", ["paper-to-scientific-accounts", "review-paper-accounts", "build-paper-portal"])
 def test_skill_versions_match_the_schema(name):
     front = yaml.safe_load((REPO_ROOT / "skills" / name / "SKILL.md").read_text().split("---", 2)[1])
     schema = yaml.safe_load((REPO_ROOT / "schema" / "dapper.yaml").read_text())

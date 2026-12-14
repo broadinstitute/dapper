@@ -67,4 +67,5 @@ jobs:
           test "$(venv/bin/dapper version)" = "$(sed -n 's/^version: //p' "$GITHUB_WORKSPACE/schema/dapper.yaml")"
           venv/bin/dapper dapper_identity verify-vectors
           venv/bin/dapper lint_provenance --self-test
+          venv/bin/dapper paper_site --viewer --out "$RUNNER_TEMP/viewer" && test -s "$RUNNER_TEMP/viewer/lib/pdf.worker.min.js"
           venv/bin/python -c "import dapper as d; m = d.load('migrate'); assert m.current_version() == d.__version__; assert str(d.root()).startswith('$RUNNER_TEMP'), d.root()"

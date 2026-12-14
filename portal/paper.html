@@ -38,6 +38,7 @@ svg.i { width: 16px; height: 16px; flex: none; stroke: currentColor; fill: none;
        border: 1px solid transparent; background: none; transition: background-color .15s, color .15s; }
 .btn.sm { height: 32px; padding: 0 12px; font-size: 13px; }
 .btn.icon { width: 32px; padding: 0; }
+a.btn { color: inherit; text-decoration: none; }
 .btn.primary { background: var(--primary); color: var(--primary-foreground); }
 .btn.primary:hover { background: #27272a; }
 .btn.outline { border-color: var(--border); background: var(--background); box-shadow: var(--shadow-sm); }
@@ -657,6 +658,7 @@ a.ext:hover { text-decoration-color: currentColor; }
   const ICONS = {
     fileText: '<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/>',
     upload: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/>',
+    download: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/>',
     braces: '<path d="M8 3H7a2 2 0 0 0-2 2v5a2 2 0 0 1-2 2 2 2 0 0 1 2 2v5c0 1.1.9 2 2 2h1"/><path d="M16 21h1a2 2 0 0 0 2-2v-5c0-1.1.9-2 2-2a2 2 0 0 1-2-2V5a2 2 0 0 0-2-2h-1"/>',
     search: '<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',
     x: '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
@@ -735,7 +737,15 @@ a.ext:hover { text-decoration-color: currentColor; }
   const $ = (id) => document.getElementById(id);
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 
-  pdfjsLib.GlobalWorkerOptions.workerSrc = URL.createObjectURL(new Blob([$('pdf-worker').textContent], { type: 'text/javascript' }));
+  // A bundle (tools/paper_site.py) is this page with its files beside it: the paper's PDF, its DAPPER file and
+  // the libraries. It names them in window.DAPPER_BUNDLE, and the page opens them itself: nothing is uploaded.
+  const BUNDLE = window.DAPPER_BUNDLE || null;
+  const here = (path) => new URL(path, document.baseURI).href;
+  // The one-file page inlines the PDF.js worker and starts it from a blob; a bundle ships it as a file. Where a
+  // worker may not start (a page opened from disk, a sandboxed frame), PDF.js loads the same file as a script.
+  pdfjsLib.GlobalWorkerOptions.workerSrc = $('pdf-worker')
+    ? URL.createObjectURL(new Blob([$('pdf-worker').textContent], { type: 'text/javascript' }))
+    : here((BUNDLE && BUNDLE.worker) || 'lib/pdf.worker.min.js');
 
   // ---- what an item is, and whether it passes the search and filters --------------------------------------
   const typeOf = (item) => item.type === 'framing' ? ({ Question: 'question', Gap: 'gap', Hypothesis: 'hypothesis' }[item.framing] || 'question') : item.type;
@@ -849,6 +859,40 @@ a.ext:hover { text-decoration-color: currentColor; }
     return out.buffer;
   }
 
+  let bundleData;
+  const bundleLinks = {};
+  /** data.js holds the bundle's two files again, as text a <script> can load. A page opened from disk, or shown
+      in a sandboxed frame, may not fetch the files beside it, but it may still run a script from there. A
+      one-file bundle carries the same text in the page (window.DAPPER_BUNDLE_DATA), and has no other copy. */
+  function bundleText() {
+    bundleData = bundleData || new Promise((resolve, reject) => {
+      if (window.DAPPER_BUNDLE_DATA) return resolve(window.DAPPER_BUNDLE_DATA);
+      if (!BUNDLE.data) return reject(new Error('the bundle holds no copy of its files for a page that may not fetch them'));
+      const s = el('script');
+      s.src = here(BUNDLE.data);
+      s.onload = () => (window.DAPPER_BUNDLE_DATA ? resolve(window.DAPPER_BUNDLE_DATA) : reject(new Error(BUNDLE.data + ' holds no data')));
+      s.onerror = () => reject(new Error(BUNDLE.data + ' could not be loaded'));
+      document.head.append(s);
+    });
+    return bundleData;
+  }
+  async function bundled(key, label) {
+    // An origin of "null" is a page opened from disk or shown in a sandboxed frame: a fetch would be refused,
+    // and logged as an error, so when the bundle has data.js it is read at once.
+    const mayFetch = !(self.origin === 'null' && BUNDLE.data);
+    if (!window.DAPPER_BUNDLE_DATA && mayFetch) {
+      try { return await fetchWithProgress(here(BUNDLE[key]), label); }
+      catch (refused) { if (!BUNDLE.data) throw refused; }
+    }
+    progress(label, null, '', BUNDLE[key]);
+    const text = atob((await bundleText())[key]);
+    const bytes = new Uint8Array(text.length);
+    for (let i = 0; i < text.length; i++) bytes[i] = text.charCodeAt(i);
+    // the file was not fetched from beside the page, so the download link is made from what was read
+    if (bundleLinks[key]) bundleLinks[key].href = URL.createObjectURL(new Blob([bytes], { type: key === 'pdf' ? 'application/pdf' : 'text/plain' }));
+    return bytes.buffer;
+  }
+
   async function loadDocument(text, name) {
     const shortName = name.split('/').pop();
     progress('Reading the DAPPER file', null, '', shortName);
@@ -936,8 +980,14 @@ a.ext:hover { text-decoration-color: currentColor; }
     const drop = el('div', 'drop');
     const box = el('div', 'empty');
     const glyph = el('div', 'glyph');
-    glyph.append(icon(r ? 'fileText' : 'upload'));
+    glyph.append(icon(r || BUNDLE ? 'fileText' : 'upload'));
     box.append(glyph);
+    if (BUNDLE) {
+      box.append(el('h2', '', BUNDLE.title || 'Paper'), el('p', '', BUNDLE.failed || 'Opening the paper…'));
+      drop.append(box);
+      host.append(drop);
+      return;
+    }
     if (!r) {
       box.append(el('h2', '', 'Open a paper'), el('p', '', 'Drop a PDF and its DAPPER file here, or open them. The DAPPER file records where each paragraph, claim and step is on the PDF\'s pages.'));
     } else {
@@ -1821,13 +1871,30 @@ a.ext:hover { text-decoration-color: currentColor; }
   any.accept = 'application/pdf,.pdf,.yaml,.yml,.json';
   document.body.append(any);
   any.addEventListener('change', async (e) => { for (const f of e.target.files) await take(f); });
-  $('btn-pdf').addEventListener('click', () => $('open-pdf').click());
-  $('btn-doc').addEventListener('click', () => $('open-doc').click());
+  if (!BUNDLE) {
+    $('btn-pdf').addEventListener('click', () => $('open-pdf').click());
+    $('btn-doc').addEventListener('click', () => $('open-doc').click());
+  }
   $('open-pdf').addEventListener('change', (e) => take(e.target.files[0]));
   $('open-doc').addEventListener('change', (e) => take(e.target.files[0]));
-  addEventListener('dragover', (e) => { e.preventDefault(); const d = document.querySelector('.drop'); if (d) d.classList.add('over'); });
-  addEventListener('dragleave', () => { const d = document.querySelector('.drop'); if (d) d.classList.remove('over'); });
-  addEventListener('drop', async (e) => { e.preventDefault(); for (const f of e.dataTransfer.files) await take(f); });
+  if (BUNDLE) {
+    for (const [id, key, label] of [['btn-pdf', 'pdf', 'PDF'], ['btn-doc', 'dapper', 'DAPPER file']]) {
+      const link = el('a', 'btn outline sm');
+      const name = (BUNDLE.names && BUNDLE.names[key]) || BUNDLE[key];
+      link.href = here(BUNDLE[key]);
+      link.download = name;
+      link.title = 'Download ' + name;
+      link.append(icon('download'), el('span', 'label', label));
+      $(id).replaceWith(link);
+      bundleLinks[key] = link;
+    }
+    addEventListener('dragover', (e) => e.preventDefault());   // a dropped file must not replace the page
+    addEventListener('drop', (e) => e.preventDefault());
+  } else {
+    addEventListener('dragover', (e) => { e.preventDefault(); const d = document.querySelector('.drop'); if (d) d.classList.add('over'); });
+    addEventListener('dragleave', () => { const d = document.querySelector('.drop'); if (d) d.classList.remove('over'); });
+    addEventListener('drop', async (e) => { e.preventDefault(); for (const f of e.dataTransfer.files) await take(f); });
+  }
   let resizing;
   function relayout() { clearTimeout(resizing); resizing = setTimeout(async () => { if (state.pdf) { await layoutPages(); drawHighlights(); } }, 150); }
   addEventListener('resize', relayout);
@@ -1870,9 +1937,23 @@ a.ext:hover { text-decoration-color: currentColor; }
 
   refresh();
   drawPdfPlaceholder();
-  // A hosted copy can be pointed at both files: ?pdf=<url>&dapper=<url>
+  // A hosted copy can be pointed at both files: ?pdf=<url>&dapper=<url>. A bundle names its own.
   const q = new URLSearchParams(location.search);
   (async () => {
+    if (BUNDLE) {
+      try {
+        await loadDocument(new TextDecoder().decode(await bundled('dapper', 'Opening the DAPPER file')), BUNDLE.dapper);
+        await loadPdf(await bundled('pdf', 'Opening the PDF'), BUNDLE.pdf);
+      } catch (e) {
+        progress(null);
+        BUNDLE.failed = 'The paper could not be opened: ' + e.message + '.';
+        drawPdfPlaceholder();
+        alertBox(BUNDLE.failed + (window.DAPPER_BUNDLE_DATA ? ''
+          : self.origin === 'null' ? ' A page opened from disk, or shown in a sandboxed frame, may not read the files beside it: build the bundle with data.js (without --no-fallback).'
+          : ' The files beside this page (' + BUNDLE.pdf + ', ' + BUNDLE.dapper + ') must be served with it.'));
+      }
+      return;
+    }
     try {
       if (q.get('dapper')) await loadDocument(new TextDecoder().decode(await fetchWithProgress(q.get('dapper'), 'Downloading the DAPPER file')), q.get('dapper'));
       if (q.get('pdf')) await loadPdf(await fetchWithProgress(q.get('pdf'), 'Downloading the PDF'), q.get('pdf').split('/').pop());

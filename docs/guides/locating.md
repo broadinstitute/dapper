@@ -195,9 +195,53 @@ paragraphs and spans verified.
 
 ## The viewer
 
-`portal/paper.html` is one self-contained page (PDF.js, js-yaml and the resolver are inlined; it fetches
-nothing). Open a PDF and its DAPPER file, or name them in the address on a host that serves them:
-`paper.html?pdf=<url>&dapper=<url>`.
+The viewer comes in two forms, built from the same sources (`portal/paper_template.html`,
+`portal/paper_resolver.js`, `portal/lib/`).
+
+**Interactive: `portal/paper.html`.** One self-contained page (PDF.js, js-yaml and the resolver are inlined; it
+fetches nothing). Open a PDF and its DAPPER file in it, or name them in the address on a host that serves them:
+`paper.html?pdf=<url>&dapper=<url>`. Because the libraries are inlined, the file is 1.5 MB of mostly minified
+code; read the sources, not this file.
+
+**A bundle: a folder with one paper in it.** `tools/paper_site.py` writes the same page as ordinary files, with
+the paper's PDF and DAPPER file beside it. The page opens them itself, so nothing is uploaded or opened by hand,
+and the folder can be served by any static host:
+
+```bash
+uv run tools/paper_site.py <WORKSPACE> --out <SITE>                         # a paper-skill workspace
+uv run tools/paper_site.py --pdf PAPER.pdf --dapper LOCATED.yaml --out <SITE>
+uv run tools/paper_site.py --viewer --out <SITE>                            # the interactive viewer as ordinary files
+```
+
+| In `<SITE>` | What it is |
+|---|---|
+| `index.html` | the page: about 60 lines of HTML |
+| `viewer.css`, `viewer.js` | its style and code |
+| `lib/` | PDF.js and its worker, js-yaml, the resolver |
+| `bundle.js` | names the two files below, and the paper's title |
+| `paper.pdf`, `dapper.yaml` | the paper and the DAPPER file made from it |
+| `data.js` | the same two files again, as text (`--no-fallback` leaves it out) |
+
+The tool refuses a PDF that is not the file the records were placed on (by its SHA-256), and warns when no
+record is placed at all. It writes only into a new or empty folder, or over an earlier bundle. `data.js` is about
+1.3 times the size of the two files (66 MB for a 47 MB PDF). `--one-file` writes everything into a single `index.html` instead, for a place that
+takes one file. The `build-paper-portal` skill walks an agent through building, checking and hosting one.
+
+A bundle was tried in Chromium (the engine of Chrome and Edge) in each of these ways, and drew the PDF with its
+highlights in all of them:
+
+| How it is reached | What happens |
+|---|---|
+| Served at `…/site/` or `…/site/index.html` | The page fetches `paper.pdf` and `dapper.yaml`. |
+| Served at `…/site`, without the final slash and without a redirect | Works. A line in the page points its files back into the folder, after the browser has first asked for each one folder up (404s in the host's log). |
+| Under a strict Content-Security-Policy (`default-src 'none'; script-src 'self'; style-src 'self'; …`) | Works when the address ends in `/`. The page's one inline line, which corrects for a missing slash, is reported as blocked unless the policy allows its hash (`'sha256-Y82ZoFGUH2NCIxTxRUdONZU7nUfbdw80CtsuS31A3g4='`). |
+| In `<iframe sandbox="allow-scripts">` on another page | The frame may not fetch the files, so the page reads them from `data.js` and fetches nothing. Without `data.js` it says so. |
+| Opened from disk (`file://`) | The same: read from `data.js`. |
+
+Do not put a paper's PDF in a page with `<iframe src="paper.pdf">` or `<embed>`: Chrome will not start its PDF
+viewer in a sandboxed frame. The bundle draws the PDF with PDF.js, which it carries.
+
+In both forms:
 
 - The paper is on the left and the records on the right, by account in reading order. Each kind of account has
   a highlighter colour and an icon, and so does each type of record (claim, question, knowledge gap, hypothesis,
