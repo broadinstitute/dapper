@@ -124,9 +124,11 @@ get them all from its dependencies. The package replaces the *current* copy; the
 
 ## What is not in the package
 
-The agent skills (`skills/`), the portal (`portal/`), the guides and the tests are not installed. The paper skills
-still need a checkout of the same release, found through `DAPPER_HOME` or the skill's own link
-(`docs/guides/paper-skills.md` in the repository).
+The agent skills (`skills/`), the guides and the tests are not installed. The paper skills still need a checkout
+of the same release, found through `DAPPER_HOME` or the skill's own link (`docs/guides/paper-skills.md` in the
+repository). The portal is installed: `dapper paper_site <WORKSPACE> --out <SITE>` writes a paper's viewer as a
+static site ([the viewer](locating.md#the-viewer)), and `dapper.root() / "portal" / "paper.html"` is the viewer
+as one file.
 
 ## For a release
 
