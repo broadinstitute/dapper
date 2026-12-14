@@ -94,8 +94,12 @@ on, so the encoding and its locations come from one file:
   is installed; otherwise ask the user to export it. Keep the PDF: it is the paper the encoding describes.
 
 ```bash
-uv run <DAPPER>/skills/paper-to-scientific-accounts/scripts/prepare_paper.py --manuscript <FILE>.pdf --workspace <WORKSPACE> [--pmid <PMID> | --doi <DOI>] [--authors "Given Family; Family, Given"] [--title "…"] [--year YYYY] [--relaxed]
+uv run <DAPPER>/skills/paper-to-scientific-accounts/scripts/prepare_paper.py --manuscript <FILE>.pdf --workspace <WORKSPACE> [--pmid <PMID> | --doi <DOI>] [--authors "Given Family; Family, Given"] [--title "…"] [--year YYYY] [--relaxed] [--only id,id]
 ```
+
+When the user asks for one section only, prepare the paper, find that section's unit ids in `paper/units.json`
+(each unit names its `section`), and run the same command again with `--only` and those ids: the scope is then
+exactly that section, and the rest of the paper is still there to read.
 
 Give `--pmid` or `--doi` when you have one: the title, authors, journal, year and licence then come from PubMed
 and Crossref (a DOI printed on the PDF's first page is looked up without asking). Otherwise give `--authors`
@@ -139,14 +143,15 @@ the paper's licence. `prepare_paper.py` decides and prints it, and `paper/meta.j
 | | For a `local` paper |
 |---|---|
 | The user's own working space: the workspace folder, wherever it is; a project, folder, drive or private repository the user shares with their lab or collaborators; the conversation; the portal opened from those files | Write, copy, show and quote the encoding there as for any paper. Putting the files where the user asks is not a release, and you never withhold the user's own encoding from them. |
-| Public release, of the encoding or of the paper's PDF in `sources/`: a deposit in a claims repository or collection the public can read, a push to a public repository, the files or portal published on the web, a post the public can read | Only when the user says they have the right to: the publisher's or the authors' permission, they are the authors, or the paper is now open access. Their word is enough; do not ask for proof. |
+| Public release, of the encoding or of the paper's PDF in `sources/`: a deposit in a claims repository or collection the public can read, a push to a public repository, the files or portal published on the web, a post the public can read | Only when the user says they have the right to: the publisher's or the authors' permission, they are the authors, or the paper is now open access. Their word is enough; do not ask for proof. When they ask for a public release and have not said so, tell them what it needs and ask once; release when they answer that they have the right. |
 
 Who can open a shared project, and whether they have access to the paper, is the user's to know and to answer
-for, not yours to check: the user chose where they work and with whom. When you cannot tell whether a place is
-public (a git remote, a collection), ask once.
+for, not yours to check: the user chose where they work and with whom. What the user says of a place
+is enough ("our lab's private repository"). When nothing tells you whether a place is public (a git remote, a
+collection), ask once.
 
-When the paper is `local`, tell the user at the start, in words like these, and then carry on with the encoding
-without waiting for an answer:
+When the paper is `local`, tell the user as soon as `prepare_paper.py` has printed it, in words like these, and
+then carry on with the encoding without waiting for an answer:
 
 > This paper is not openly licensed (licence: <what prepare_paper.py printed>), so its encoding is not for public
 > release: it quotes the paper's text, so depositing it in a public claims repository or collection, pushing it
