@@ -26,9 +26,10 @@ for byte with a saved Paragraph. `anchors` locate every in-text pointer (referen
 supplementary item) by Unicode code-point offsets into `text`; `pointers` are the same as DAPPER
 TextPointers, which the checker puts on the unit's Paragraph.
 
-An encoding stores every paragraph verbatim, so only a paper under a CC BY licence may be shared. Any other paper
-is still prepared and can be encoded in this workspace, but meta.json marks it "sharing": "local", and the script
-says so: its encoding must not be released (deposited, pushed, published or sent).
+An encoding stores every paragraph verbatim, so only a paper under a CC BY licence may be released publicly. Any
+other paper is still prepared and can be encoded, but meta.json marks it "sharing": "local", and the script says
+so: its encoding is not for public release (a public deposit, a public repository, the web). "local" does not
+limit where the user keeps the workspace or which collaborators they share it with; that is the user's to decide.
 
 Any paper not in PubMed Central (a draft, a preprint, or a published article PMC does not hold) is read from its
 PDF by manuscript.py, which writes the same JATS XML the PubMed Central path fetches, so the units come out the
@@ -42,8 +43,8 @@ export it to PDF yourself and pass the PDF. The PDF is the source: it is what th
 For a manuscript, `sources/` holds the PDF (and the Word file, if one was given) and `sources/<key>.xml`, the
 JATS that was read from the PDF. With --pmid or --doi (or a DOI printed on the PDF) the title, authors, year,
 journal and licence come from PubMed or Crossref; a paper with a DOI is cited as published, one without as an
-unpublished manuscript. Only a published paper with a CC BY licence may be shared; any other encoding stays on
-this machine ("sharing": "local" in meta.json).
+unpublished manuscript. Only a published paper with a CC BY licence may be released publicly; any other encoding
+is not for public release ("sharing": "local" in meta.json).
 
 Every manuscript reading writes paper/reading.json: what was left out, and the units that look misread (starting or
 stopping mid-sentence, or reading like a figure's lettering). A reading that looks unusable (no body text, or most
@@ -990,17 +991,26 @@ def main() -> int:
 
 
 def sharing_notice(meta: dict) -> str:
-    """What may be done with the encoding, for the agent to tell the user: shared, or kept in this workspace."""
+    """What may be done with the encoding, for the agent to tell the user: released, or not for public release.
+
+    "local" limits public release only. Where the workspace is kept, and which collaborators the user shares it
+    with, is the user's decision, and the notice says so: an agent that reads "keep it private" keeps the user's
+    own files from them.
+    """
     if meta.get("sharing") == "open":
         return f"  licence {meta['licence']}: the encoding may be shared"
     if meta.get("source") == "manuscript" and not meta.get("doi"):
-        return ("  LOCAL ONLY: this is an unpublished manuscript. Encode it here, but keep the encoding private (no "
-                "deposit, push, upload or sharing) until its authors publish it or agree to share it.")
+        return ("  NOT FOR PUBLIC RELEASE: this is an unpublished manuscript. Its encoding is its authors' to share: "
+                "keep it in the user's workspace, or in a project they share with collaborators, wherever they ask. "
+                "Do not release it publicly (no public deposit, public repository or web page) until its authors "
+                "publish it or agree to.")
     licence = meta.get("licence") or "none found"
-    return ("  LOCAL ONLY: this paper is not openly licensed (licence: " + licence + "). Encoding it here for your own "
-            "research is fine: you have access to it. But the encoding quotes every paragraph verbatim, so do not "
-            "release it: no deposit to a claims repository or collection, no git push, no upload or sharing of its "
-            "files or portal. Releasing it would likely breach the publisher's copyright and the terms of your access.")
+    return ("  NOT FOR PUBLIC RELEASE: this paper is not openly licensed (licence: " + licence + "). Encoding it for "
+            "your research is fine: you have access to it. Keep the encoding wherever you work, including a project, "
+            "folder or private repository you share with collaborators: that is your decision. But the encoding "
+            "quotes every paragraph verbatim, so do not release it publicly without the publisher's permission: no "
+            "deposit to a public claims repository or collection, no push to a public repository, no publishing of "
+            "its files or portal. That would likely breach the publisher's copyright and the terms of your access.")
 
 
 def finish(args, ws: Path, root, meta: dict, records, report: dict | None) -> int:

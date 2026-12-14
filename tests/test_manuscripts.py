@@ -116,7 +116,9 @@ def test_its_fixed_records_cite_an_unpublished_manuscript_and_its_pdf(prepared):
                                         "object": "urn:paper:file-pdf"}]
     assert {"subject": "urn:paper:activity-convert", "predicate": "prov:used",
             "object": "urn:paper:file-pdf"} in fixed["used_edges"]
-    assert "LOCAL ONLY: this is an unpublished manuscript" in printed and meta["sharing"] == "local"
+    assert "NOT FOR PUBLIC RELEASE: this is an unpublished manuscript" in printed and meta["sharing"] == "local"
+    # The notice limits public release only: it must not tell an agent to keep the files from the user's own group.
+    assert "a project they share with collaborators" in printed and "keep the encoding private" not in printed
 
 
 def test_an_encoding_of_it_passes_the_checker_and_is_placed_on_its_pdf(prepared, tmp_path):
@@ -130,7 +132,8 @@ def test_an_encoding_of_it_passes_the_checker_and_is_placed_on_its_pdf(prepared,
         [{"unit": u, "reason": "not part of this test", "attempted": False} for u in ("abs-01", "main-01")]))
     code, report, printed = paper_skill.check(ws)
     assert code == 0, printed
-    assert report["summary"]["sharing"] == "local" and "LOCAL ONLY" in printed  # the checker repeats it
+    assert report["summary"]["sharing"] == "local" and "NOT FOR PUBLIC RELEASE" in printed  # the checker repeats it
+    assert "shared with their collaborators" in printed and "do not deposit, push, upload or share it" not in printed
     minted = yaml.safe_load((ws / "output" / "minted.yaml").read_text())
     assert minted["account_collections"][0]["collection_key"] == "draft"
 
@@ -200,7 +203,7 @@ def test_a_paper_set_in_two_columns_is_read_like_an_article(typeset):
     assert (reading["columns"], reading["in_doubt"], reading["mode"]) == (2, 0, "default")
     meta = json.loads((ws / "paper" / "meta.json").read_text())
     # It states a CC BY licence but has no DOI: an unpublished paper stays its authors', whatever it says.
-    assert meta["licence"] == "" and meta["sharing"] == "local" and "LOCAL ONLY" in printed
+    assert meta["licence"] == "" and meta["sharing"] == "local" and "NOT FOR PUBLIC RELEASE" in printed
 
 
 def test_the_locator_places_every_unit_of_a_two_column_paper(typeset):
@@ -353,15 +356,17 @@ def test_the_locator_reads_past_line_numbers():
 
 def test_a_paper_without_an_open_licence_is_prepared_to_keep_locally(typeset, tmp_path):
     """A licence is never a reason to stop: a PubMed Central article that is not CC BY is prepared, and marked and
-    announced as local only (its encoding quotes the paper, so it must not be released)."""
+    announced as not for public release (its encoding quotes the paper). The notice leaves the user free to keep it
+    where they work and share it with collaborators."""
     ws = tmp_path / "ws"
     (ws / "sources").mkdir(parents=True)
     shutil.copy(typeset[0] / "sources" / "typeset.xml", ws / "sources" / "PMC0000002.xml")  # no licence in it
     done = subprocess.run([sys.executable, str(SCRIPTS / "prepare_paper.py"), "PMC0000002", "--workspace", str(ws)],
                           capture_output=True, text=True)
     assert done.returncode == 0, done.stdout + done.stderr
-    assert "LOCAL ONLY: this paper is not openly licensed (licence: none found)" in done.stdout
-    assert "do not release it" in done.stdout
+    assert "NOT FOR PUBLIC RELEASE: this paper is not openly licensed (licence: none found)" in done.stdout
+    assert "do not release it publicly" in done.stdout
+    assert "private repository you share with collaborators" in done.stdout
     meta = json.loads((ws / "paper" / "meta.json").read_text())
     assert (meta["source"], meta["sharing"]) == ("pmc", "local")
     assert units_of(ws)["main-06"]["text"] == DISCUSSION
@@ -375,7 +380,7 @@ def test_a_manuscript_prepared_before_sharing_was_recorded_stays_local(prepared,
     del meta["sharing"]
     (ws / "paper" / "meta.json").write_text(json.dumps(meta))
     _, report, printed = paper_skill.check(ws)
-    assert report["summary"]["sharing"] == "local" and "LOCAL ONLY" in printed
+    assert report["summary"]["sharing"] == "local" and "NOT FOR PUBLIC RELEASE" in printed
 
 
 def test_a_newer_release_is_announced(monkeypatch):
