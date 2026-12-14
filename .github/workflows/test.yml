@@ -64,7 +64,7 @@ jobs:
           uv venv "$RUNNER_TEMP/venv"
           uv pip install --python "$RUNNER_TEMP/venv/bin/python" "${wheel}[lint]"
           cd "$RUNNER_TEMP"
-          test "$(venv/bin/dapper-provenance version)" = "$(sed -n 's/^version: //p' "$GITHUB_WORKSPACE/schema/dapper.yaml")"
-          venv/bin/dapper-provenance dapper_identity verify-vectors
-          venv/bin/dapper-provenance lint_provenance --self-test
-          venv/bin/python -c "import dapper_provenance as d; m = d.load('migrate'); assert m.current_version() == d.__version__; assert str(d.root()).startswith('$RUNNER_TEMP'), d.root()"
+          test "$(venv/bin/dapper version)" = "$(sed -n 's/^version: //p' "$GITHUB_WORKSPACE/schema/dapper.yaml")"
+          venv/bin/dapper dapper_identity verify-vectors
+          venv/bin/dapper lint_provenance --self-test
+          venv/bin/python -c "import dapper as d; m = d.load('migrate'); assert m.current_version() == d.__version__; assert str(d.root()).startswith('$RUNNER_TEMP'), d.root()"

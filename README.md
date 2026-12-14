@@ -10,10 +10,10 @@ to pin the model described here ([release notes](docs/releases/0.3.4.md)). It is
 0.3.3 as a Python package an application installs from the tag, in place of a vendored copy:
 
 ```toml
-dependencies = ["dapper-provenance @ git+https://github.com/broadinstitute/dapper@0.3.4"]
+dependencies = ["dapper-model @ git+https://github.com/broadinstitute/dapper@0.3.4"]
 ```
 
-`dapper_provenance.root()` is then the folder that holds `schema/`, `identity/`, `converter/` and `lint/`
+`dapper.root()` is then the folder that holds `schema/`, `identity/`, `converter/` and `lint/`
 ([Depending on DAPPER by version](docs/guides/installing.md)). 0.3.3 is
 0.3.1 with the paper skills able to encode a working manuscript from its PDF. 0.3.1 is
 0.3.0 with fixes to the paper skills and a context for developmental stage. 0.3.0

@@ -2,7 +2,7 @@
 
 An application that used to vendor a copy of DAPPER installs a release instead and asks this package where it is:
 
-    import dapper_provenance as dapper
+    import dapper
 
     dapper.__version__                       # "0.3.4", read from schema/dapper.yaml
     dapper.root()                            # the folder that holds schema/, identity/, converter/, lint/, tools/

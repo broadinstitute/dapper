@@ -1,6 +1,6 @@
-"""DAPPER as an installable package (pyproject.toml, dapper_provenance/).
+"""DAPPER as an installable package (pyproject.toml, dapper/).
 
-An application pins a release (`dapper-provenance @ git+https://github.com/broadinstitute/dapper@<tag>`) instead
+An application pins a release (`dapper-model @ git+https://github.com/broadinstitute/dapper@<tag>`) instead
 of vendoring a copy. The wheel ships the repository's folders as they are, under the package, because DAPPER's
 modules find the schema and each other by their place in the repository. These tests check the package from the
 checkout and the contents of a built wheel; .github/workflows/test.yml also installs the wheel and runs it from
@@ -22,8 +22,8 @@ from conftest import REPO_ROOT
 
 sys.path.insert(0, str(REPO_ROOT))
 
-import dapper_provenance as dapper  # noqa: E402
-from dapper_provenance.__main__ import main, scripts  # noqa: E402
+import dapper  # noqa: E402
+from dapper.__main__ import main, scripts  # noqa: E402
 
 try:
     import tomllib
@@ -124,7 +124,7 @@ def test_the_package_declares_what_its_scripts_need():
 @pytest.mark.skipif(tomllib is None, reason="tomllib needs Python 3.11")
 def test_the_wheel_ships_every_folder_the_package_reads():
     wheel = tomllib.loads(PYPROJECT.read_text())["tool"]["hatch"]["build"]["targets"]["wheel"]
-    assert wheel["force-include"] == {folder: f"dapper_provenance/{folder}" for folder in dapper.FOLDERS}
+    assert wheel["force-include"] == {folder: f"dapper/{folder}" for folder in dapper.FOLDERS}
 
 
 @pytest.fixture(scope="module")
@@ -145,17 +145,17 @@ def wheel(tmp_path_factory) -> zipfile.ZipFile:
 
 def test_a_built_wheel_holds_the_release_laid_out_as_the_repository(wheel):
     names = set(wheel.namelist())
-    assert Path(wheel.filename).name.startswith(f"dapper_provenance-{schema_version()}-")
+    assert Path(wheel.filename).name.startswith(f"dapper_model-{schema_version()}-")
     for path in VENDORED:
-        inside = f"dapper_provenance/{path}"
+        inside = f"dapper/{path}"
         assert inside in names, f"{path} is not in the wheel"
         assert wheel.read(inside) == (REPO_ROOT / path).read_bytes(), f"{path} differs from the repository's"
     for module in (REPO_ROOT / "schema").glob("*.yaml"):  # dapper.yaml imports every module
-        assert f"dapper_provenance/schema/{module.name}" in names, module.name
-    assert "dapper_provenance/__init__.py" in names and "dapper_provenance/__main__.py" in names
+        assert f"dapper/schema/{module.name}" in names, module.name
+    assert "dapper/__init__.py" in names and "dapper/__main__.py" in names
     stray = [n for n in names if "__pycache__" in n or n.endswith(".pyc") or n.endswith(".DS_Store")]
     assert not stray, stray
     metadata = wheel.read(next(n for n in names if n.endswith(".dist-info/METADATA"))).decode()
-    assert "Name: dapper-provenance" in metadata and f"Version: {schema_version()}" in metadata
+    assert "Name: dapper-model\n" in metadata and f"Version: {schema_version()}" in metadata
     entry = wheel.read(next(n for n in names if n.endswith(".dist-info/entry_points.txt"))).decode()
-    assert "dapper-provenance = dapper_provenance.__main__:main" in entry
+    assert "dapper = dapper.__main__:main" in entry
