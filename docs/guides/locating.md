@@ -234,8 +234,8 @@ highlights in all of them:
 |---|---|
 | Served at `…/site/` or `…/site/index.html` | The page fetches `paper.pdf` and `dapper.yaml`. |
 | Served at `…/site`, without the final slash and without a redirect | Works. A line in the page points its files back into the folder, after the browser has first asked for each one folder up (404s in the host's log). |
-| Under a strict Content-Security-Policy (`script-src 'self'; style-src 'self'`, no inline script) | Works when the address ends in `/`. |
-| In `<iframe sandbox="allow-scripts">` on another page | The frame may not fetch the files, so the page reads them from `data.js`. Without `data.js` it says so. |
+| Under a strict Content-Security-Policy (`default-src 'none'; script-src 'self'; style-src 'self'; …`) | Works when the address ends in `/`. The page's one inline line, which corrects for a missing slash, is reported as blocked unless the policy allows its hash (`'sha256-Y82ZoFGUH2NCIxTxRUdONZU7nUfbdw80CtsuS31A3g4='`). |
+| In `<iframe sandbox="allow-scripts">` on another page | The frame may not fetch the files, so the page reads them from `data.js` and fetches nothing. Without `data.js` it says so. |
 | Opened from disk (`file://`) | The same: read from `data.js`. |
 
 Do not put a paper's PDF in a page with `<iframe src="paper.pdf">` or `<embed>`: Chrome will not start its PDF

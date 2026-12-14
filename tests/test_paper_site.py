@@ -9,6 +9,7 @@ disk) cannot be shown here; docs/guides/locating.md says what was tried.
 from __future__ import annotations
 
 import base64
+import hashlib
 import importlib.util
 import json
 import re
@@ -99,6 +100,10 @@ def test_the_page_is_ordinary_html_that_loads_only_files_of_the_folder(bundle):
     for text in (page, (out / "viewer.js").read_text(), (out / "viewer.css").read_text()):
         assert not re.search(r"""(src|href)=["']https?:""", text) and "/*__" not in text and "<!--__" not in text
     assert "isEvalSupported: false" in (out / "viewer.js").read_text()
+    # a Content-Security-Policy allows that one script by its hash; the skill and the guide give the hash
+    allowed = "sha256-" + base64.b64encode(hashlib.sha256(inline[0].encode()).digest()).decode()
+    for told in ("skills/build-paper-portal/SKILL.md", "docs/guides/locating.md"):
+        assert f"'{allowed}'" in (REPO_ROOT / told).read_text(), f"{told} gives another hash than {allowed}"
 
 
 def test_the_folder_is_the_same_viewer_as_paper_html(bundle):

@@ -523,7 +523,10 @@ a.ext:hover { text-decoration-color: currentColor; }
     return bundleData;
   }
   async function bundled(key, label) {
-    if (!window.DAPPER_BUNDLE_DATA) {
+    // An origin of "null" is a page opened from disk or shown in a sandboxed frame: a fetch would be refused,
+    // and logged as an error, so when the bundle has data.js it is read at once.
+    const mayFetch = !(self.origin === 'null' && BUNDLE.data);
+    if (!window.DAPPER_BUNDLE_DATA && mayFetch) {
       try { return await fetchWithProgress(here(BUNDLE[key]), label); }
       catch (refused) { if (!BUNDLE.data) throw refused; }
     }

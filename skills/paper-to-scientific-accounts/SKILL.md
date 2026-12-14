@@ -587,6 +587,11 @@ report and leave `minted.yaml` as the result.
 Then open `<DAPPER>/portal/paper.html` in a browser, open the PDF and `located.yaml` in it, and walk one account
 of each kind: the highlighted words should be the ones each record was read from.
 
+When the user wants the result served, shared at an address or shown inside another page, do not frame the PDF
+and do not write a viewer: build the paper's portal with the `build-paper-portal` skill
+(`uv run <DAPPER>/tools/paper_site.py <WORKSPACE> --out <WORKSPACE>/site`), which writes a folder of static files
+with the PDF and `located.yaml` in it.
+
 ## 8. Trace the paper's numbers, panels and tables back to their data
 
 This is a separate pass, run after the encoding checks clean (often by another agent, on a copy of the

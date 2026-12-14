@@ -119,9 +119,8 @@ look for and give them the command. Wait for the badge before judging: a large P
 4. The console has no error from this page load. A 404 for `favicon.ico` is not one. A browser that was used
    before may list errors of earlier pages; read only this page's, or check the server's log (every line 200).
 5. **When the user will frame the page or open it from disk**, check the fallback too: open
-   `file://<SITE>/index.html`. It must show the same as above. The console then reports the fetch of
-   `dapper.yaml` as blocked (CORS, origin `null`), once; that is the page finding it may not fetch, before it
-   reads `data.js`, and is expected there and in a sandboxed frame.
+   `file://<SITE>/index.html`. It must show the same as above, with no error in the console. That is the path a
+   sandboxed frame takes: the page reads `data.js` and fetches nothing.
 
 The line under the search box counts what was placed ("24 accounts with 411 records, 8 not found in the PDF").
 A few records not found is ordinary: the locator records a span it could not find, and never guesses. Report
@@ -149,10 +148,11 @@ cp -R <SITE> <THEIR SITE>/public/papers/<key>       # a static site's public fol
   needs `allow-scripts`; add `allow-downloads` for the two download buttons to work.
 - **A link to one record**: add `#<record id>` to the address (`…/papers/<key>/#dapper:Claim.…`). The page puts
   the open record's id in its address as the reader moves, so a copied address reopens it.
-- **A Content-Security-Policy**: the page loads nothing from another site and runs under
-  `default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; connect-src 'self';
-  worker-src 'self' blob:; font-src 'self' data:` (the policy it was tried under). Under such a policy the
-  address must end in `/`: the correction for a missing slash is the page's one inline script.
+- **A Content-Security-Policy**: the page loads nothing from another site and runs, with no error, under
+  `default-src 'none'; script-src 'self' 'sha256-Y82ZoFGUH2NCIxTxRUdONZU7nUfbdw80CtsuS31A3g4='; style-src 'self';
+  img-src 'self' data: blob:; connect-src 'self'; worker-src 'self' blob:; font-src 'self' data:` (the policy it
+  was tried under). The hash is the page's one inline script, the line that corrects for a missing slash.
+  Without the hash the browser reports that line as blocked; the page still works when its address ends in `/`.
 
 ## 5. The licence: build any paper, put only open ones where the public can read
 
