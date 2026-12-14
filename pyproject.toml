@@ -1,20 +1,22 @@
 # DAPPER as an installable package, so an application pins a release instead of vendoring a copy:
 #
-#     dapper-provenance @ git+https://github.com/broadinstitute/dapper@0.3.4
+#     dapper-model @ git+https://github.com/broadinstitute/dapper@0.3.4
 #
 # Nothing in the repository moves. DAPPER's modules are standalone scripts that find the schema and each other by
 # their place in the repository (identity/dapper_identity.py reads ../schema/dapper.yaml), so the wheel ships the
-# same folders, laid out the same way, inside one package: dapper_provenance/schema, dapper_provenance/identity
-# and so on. dapper_provenance.root() is that folder. docs/guides/installing.md has the rest.
+# same folders, laid out the same way, inside one package: dapper/schema, dapper/identity
+# and so on. dapper.root() is that folder. docs/guides/installing.md has the rest.
 #
-# The distribution is not named "dapper": that name on PyPI is an unrelated data-assimilation package.
+# The distribution is dapper-model; the module and the command are dapper (`import dapper`). The distribution is
+# not named "dapper" because that name on PyPI is an unrelated data-assimilation package: a dependency written
+# without the git URL would install that one. dapper-model is not on PyPI, so that mistake fails instead.
 
 [build-system]
 requires = ["hatchling>=1.26"]
 build-backend = "hatchling.build"
 
 [project]
-name = "dapper-provenance"
+name = "dapper-model"
 dynamic = ["version"]
 description = "DAPPER: LinkML models for dataset attribution, provenance and scientific claims, with one release's schema, identity module, converter and linter"
 readme = "README.md"
@@ -37,10 +39,10 @@ lint = ["linkml"]
 citations = ["jsonschema[format]>=4.18,<5"]
 # tools/locate_in_pdf.py and tools/locate_in_data.py read a paper's PDF and its source-data spreadsheets.
 locate = ["pdfplumber", "openpyxl"]
-all = ["dapper-provenance[lint,citations,locate]"]
+all = ["dapper-model[lint,citations,locate]"]
 
 [project.scripts]
-dapper-provenance = "dapper_provenance.__main__:main"
+dapper = "dapper.__main__:main"
 
 [project.urls]
 Documentation = "https://broadinstitute.github.io/dapper/"
@@ -60,22 +62,22 @@ pattern = '(?m)^version:\s*(?P<version>\S+)'
 managed = false
 
 [tool.hatch.build.targets.wheel]
-packages = ["dapper_provenance"]
+packages = ["dapper"]
 
 # The repository's folders, shipped as they are under the package. A new folder a module reads must be added
 # here; tests/test_package.py builds the wheel and checks what an application relies on is in it.
 [tool.hatch.build.targets.wheel.force-include]
-"schema" = "dapper_provenance/schema"
-"identity" = "dapper_provenance/identity"
-"converter" = "dapper_provenance/converter"
-"lint" = "dapper_provenance/lint"
-"tools" = "dapper_provenance/tools"
-"citations" = "dapper_provenance/citations"
-"examples" = "dapper_provenance/examples"
+"schema" = "dapper/schema"
+"identity" = "dapper/identity"
+"converter" = "dapper/converter"
+"lint" = "dapper/lint"
+"tools" = "dapper/tools"
+"citations" = "dapper/citations"
+"examples" = "dapper/examples"
 
 [tool.hatch.build.targets.sdist]
 include = [
-    "/dapper_provenance",
+    "/dapper",
     "/schema",
     "/identity",
     "/converter",
