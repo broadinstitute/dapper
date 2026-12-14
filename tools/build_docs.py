@@ -86,7 +86,7 @@ def build_site() -> None:
 
     for name in ("files-and-drs.md", "claims.md", "causality.md", "citations.md",
                  "bottom-line-results.md", "ancestry.md", "geneset-authoring.md", "embeddings.md",
-                 "releasing.md", "papers.md", "procedures.md", "locating.md"):
+                 "releasing.md", "papers.md", "procedures.md", "locating.md", "installing.md"):
         publish(ROOT / "docs" / "guides" / name, name)
     for name in ("result-collections.md", "croissant.md"):
         publish(ROOT / "docs" / "guides" / name, name,
@@ -127,6 +127,7 @@ def build_site() -> None:
                     {"Croissant and DAPPER": "guides/croissant.md"},
                     {"Scientific object citations": "guides/citations.md"},
                     {"Computed identifiers": "guides/identity.md"},
+                    {"Depending on DAPPER by version": "guides/installing.md"},
                     {"Releasing a version": "guides/releasing.md"}]},
         {"Full schema": "reference/index.md"},
     ])

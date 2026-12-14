@@ -25,12 +25,12 @@ transcribe every sentence: plans and speculation are left out.
 
 ## Install
 
-1. Clone DAPPER and check out the 0.3.3 release:
+1. Clone DAPPER and check out the 0.3.4 release:
 
    ```bash
    git clone git@github.com:broadinstitute/dapper.git ~/src/dapper
    cd ~/src/dapper
-   git checkout 0.3.3
+   git checkout 0.3.4
    ```
 
 2. Link both skills into your personal Claude Code skills folder. Link them rather than copy them: the
@@ -58,7 +58,7 @@ The [`skills`](https://github.com/vercel-labs/skills) command-line tool (Node.js
 from a GitHub repository. It copies the skill folders, so the copies cannot find the DAPPER checkout by
 themselves: you still clone DAPPER, and you tell the skills where it is with `DAPPER_HOME`.
 
-1. Clone DAPPER and check out 0.3.3, as in step 1 above.
+1. Clone DAPPER and check out 0.3.4, as in step 1 above.
 2. Set `DAPPER_HOME` in your shell profile (`~/.zshrc` or `~/.bashrc`), then open a new terminal:
 
    ```bash
@@ -68,20 +68,20 @@ themselves: you still clone DAPPER, and you tell the skills where it is with `DA
 3. Install both skills at the same release as the clone, for Claude Code or for Codex:
 
    ```bash
-   npx skills add broadinstitute/dapper@0.3.3 \
+   npx skills add broadinstitute/dapper@0.3.4 \
      --skill paper-to-scientific-accounts --skill review-paper-accounts -g -a claude-code
-   npx skills add broadinstitute/dapper@0.3.3 \
+   npx skills add broadinstitute/dapper@0.3.4 \
      --skill paper-to-scientific-accounts --skill review-paper-accounts -g -a codex
    ```
 
    `-g` installs them for every project; `-a claude-code` or `-a codex` picks the agent (give both lines to
-   install for both). `@0.3.3` pins the release tag, the same one the clone is on.
+   install for both). `@0.3.4` pins the release tag, the same one the clone is on.
 
 4. Check as in step 3 above. In Claude Code, type `/` and look for `/paper-to-scientific-accounts`. In Codex,
    type `/skills` to list them; name one in a prompt with `$paper-to-scientific-accounts`. Start Codex from a
    terminal where `DAPPER_HOME` is set, since the skills' scripts read it.
 
-Each skill carries its release in its front matter (`metadata.version`, for example `0.3.3`), the same as
+Each skill carries its release in its front matter (`metadata.version`, for example `0.3.4`), the same as
 `schema/dapper.yaml` in the clone. The checker compares the two and stops with `this skill is version … but the
 DAPPER checkout … is …` when they differ, so an old skill is never run against a newer schema, or the other way
 round.
@@ -208,7 +208,7 @@ clone are the same release. `npx skills list -g` shows what is installed.
 | `cannot find a DAPPER checkout: set DAPPER_HOME …` | the skill folder is a copy (`npx skills`, or copied by hand): set `DAPPER_HOME` to the clone, or link the skill as in step 2 |
 | `this skill is version … but the DAPPER checkout … is …` | the skill and the clone are different releases: bring them to the same one (Update, above) |
 | `NOT FOR PUBLIC RELEASE: this paper is not openly licensed` | encode it and keep the encoding where you work, including a project you share with collaborators; do not deposit or publish it where the public can read it |
-| The agent will not put the encoding in a project you share with your lab | its skill predates this wording (it read `LOCAL ONLY` as "keep it private"). Update the skill it runs (Update, above), then tell the agent which folder to write to |
+| The agent will not put the encoding in a project you share with your lab | its skill predates this wording (it read `LOCAL ONLY` as "keep it private"). Update the skill it runs to 0.3.4 (Update, above), then tell the agent which folder to write to |
 | `Under the threshold of 80%: this PDF is probably another rendition…` | the PDF is not the version of record, or the full text in PMC is the author manuscript; the encoding is still good, only the placement is skipped |
 | `uv: command not found` | install `uv` (above) |
 

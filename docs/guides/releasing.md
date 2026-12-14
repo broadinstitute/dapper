@@ -47,6 +47,12 @@ with a step that changes nothing. That records that the move was checked.
 
 The release is published (tagged) only when all six are in place and the suite passes.
 
+Applications install a release as a Python package from its tag ([Depending on DAPPER by version](installing.md)).
+The package's version is the `version:` of `schema/dapper.yaml`, so item 1 raises it too, and the test workflow
+builds the wheel, installs it and runs it from outside the checkout. A new folder that a module reads must be
+added to `pyproject.toml` and to `FOLDERS` in `dapper_provenance/__init__.py`, or the installed release will not
+have it.
+
 `tests/test_migration_chain.py` enforces 1 to 3 for every release at once, on every pull request:
 
 - `STEPS` is one unbroken chain ending at the version in `schema/dapper.yaml`, and every schema module declares
@@ -69,6 +75,12 @@ uv run converter/migrate.py old.yaml --from 0.3.0-a1 -o new.yaml --id-map ids.js
 `--to` defaults to this checkout's version. A checkout mints only its own version, so check out the target
 release's tag to convert to it. `--dismech-pages pages.json` supplies `{disease CURIE: DISMECH page URL}` for
 0.2.1 records whose DISMECH fields name a disease but no page.
+
+## 0.3.3 to 0.3.4
+
+Nothing changes shape. 0.3.4 makes DAPPER an installable package (`pyproject.toml`, `dapper_provenance/`) and
+corrects the paper skill's notice for a paper that is not openly licensed, not the schema, so every 0.3.3 record
+is valid as it is and keeps its id. The step changes nothing.
 
 ## 0.3.2 to 0.3.3
 
