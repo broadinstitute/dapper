@@ -12,9 +12,16 @@ description: >-
   imports the modules below, and tools and validation start here.
 
     core.yaml. What is tracked: the knowledge-graph skeleton, identity,
-      citation/funding/provenance (JSON-LD + DataCite + PROV-O + schema.org),
-      GA4GH DRS, DUO, RO-Crate, BioCompute/IEEE-2791, embeddings, versioned
-      collections (`Collection`, `ResultCollection`) and `ValueLocator`.
+      GA4GH DRS, DUO, RO-Crate, embeddings, versioned collections
+      (`Collection`, `ResultCollection`), `ValueLocator` and `ProvenancedResource`.
+
+    attribution.yaml. Who made and funded a resource and what describes it:
+      creators, contributors, funders (`Award`), publications, licenses and
+      recommended citations (JSON-LD + DataCite + schema.org).
+
+    provenance.yaml. How a resource came to be: `Activity` (with its
+      `Pipeline`, `ActivityStep` and `LineageStep`), `BioComputeObject`
+      (IEEE 2791) and the mirror record `MirrorProvenance` (PROV-O).
 
     claims.yaml. Scientific reasoning: `Proposition`, `Claim` and its scores,
       `EvidenceItem`, the framings (`Question`, `KnowledgeGap`,
@@ -74,6 +81,8 @@ prefixes:
 imports:
   - linkml:types
   - core
+  - attribution
+  - provenance
   - claims
   - genesets
   - cell_programs
