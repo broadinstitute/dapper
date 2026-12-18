@@ -69,7 +69,8 @@ id is a record of one of the named documents; see
 ## The three things you need
 
 1. **The schema** — [`schema/dapper.yaml`](../schema/dapper.yaml) and the modules it
-   imports: [`core.yaml`](../schema/core.yaml) (attribution, provenance, files) and
+   imports: [`core.yaml`](../schema/core.yaml) (identity, files, collections),
+   [`attribution.yaml`](../schema/attribution.yaml), [`provenance.yaml`](../schema/provenance.yaml) and
    [`claims.yaml`](../schema/claims.yaml). Together they are the authoritative list of
    every class and every field. If a field is not in there, it does not exist.
 2. **The canonical example** for your modality — copy its shape:

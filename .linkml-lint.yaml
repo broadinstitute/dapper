@@ -145,7 +145,7 @@ rules:
       - PROCEDURE
       - DISPLAY
       - MODEL
-      # Structured activity steps (core.yaml).
+      # Structured activity steps (provenance.yaml).
       - HAS_INPUT
       - HAS_OUTPUT
       - HAS_PARTICIPANT

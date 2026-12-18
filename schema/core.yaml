@@ -24,8 +24,10 @@ description: >-
   Scientific reasoning lives in claims.yaml and each domain in its own module
   (genesets, cell_programs, mechanisms, nanopub, dismech, replay, cfde,
   biology);
-  dapper.yaml imports them all. A project that needs only attribution and
-  provenance can import this module alone.
+  dapper.yaml imports them all. A project that needs only the skeleton,
+  identity, files and collections can import this module alone; one that also
+  needs attribution or provenance imports attribution.yaml or provenance.yaml,
+  each of which brings this module with it.
 license: https://opensource.org/license/mit
 version: 0.3.4
 

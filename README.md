@@ -48,7 +48,9 @@ root.
 ```text
 schema/
   dapper.yaml               # root model: imports every module below, defines nothing
-  core.yaml                 # what is tracked: identity, attribution, provenance, files, collections
+  core.yaml                 # what is tracked: the graph skeleton, identity, files, collections
+  attribution.yaml          # who made, funded and published it: Person, Organization, Award, Publication, License
+  provenance.yaml           # how it was made: Activity, Pipeline, ActivityStep, lineage, BioComputeObject
   claims.yaml               # scientific reasoning: propositions, claims, evidence, accounts
   genesets.yaml             # GeneSet, GeneSetCollection, GeneSetLibrary
   cell_programs.yaml        # GeneProgram, CellState
@@ -103,8 +105,11 @@ lineage, file identity, controlled-access terms, workflow provenance,
 nanopublications, scientific accounts, and agentic replay.
 
 The model is split into modules. `schema/core.yaml` holds what is tracked
-(the graph skeleton, identity, attribution, provenance, files, DRS, DUO,
-embeddings, collections) and can be imported on its own. `schema/claims.yaml`
+(the graph skeleton, identity, files, DRS, DUO, embeddings, collections) and
+can be imported on its own. `schema/attribution.yaml` (who made, funded and
+published a record) and `schema/provenance.yaml` (the activities, pipelines
+and lineage that made it) each import core; core names their classes only by
+CURIE, so it does not import them. `schema/claims.yaml`
 is the scientific reasoning layer. Each domain (gene sets, gene programs and
 cell states, mechanistic models, nanopublications, the DISMECH cross-walk,
 agentic replay, CFDE files, biological contexts) has its own module. `schema/dapper.yaml` only
