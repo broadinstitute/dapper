@@ -32,8 +32,10 @@ except ModuleNotFoundError:  # Python 3.10
 
 PYPROJECT = REPO_ROOT / "pyproject.toml"
 # What the claims repository and REVEAL copy into their vendor folders today (their VENDOR.json): the package
-# must hold all of it, at the same relative paths.
-VENDORED = ["schema/dapper.yaml", "schema/core.yaml", "schema/claims.yaml", "identity/dapper_identity.py",
+# must hold all of it, at the same relative paths. attribution.yaml and provenance.yaml hold what core.yaml held
+# until 0.3.5; dapper.yaml imports both, so an application that loads the schema needs them beside it.
+VENDORED = ["schema/dapper.yaml", "schema/core.yaml", "schema/attribution.yaml", "schema/provenance.yaml",
+            "schema/claims.yaml", "identity/dapper_identity.py",
             "identity/test_vectors.json", "converter/migrate.py", "lint/lint_provenance.py", "lint/profiles.yaml",
             "tools/scientific_claims.py", "tools/citation_metadata.py", "tools/document_prefixes.py",
             "citations/citation-record.schema.json"]

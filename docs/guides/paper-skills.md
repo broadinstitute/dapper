@@ -1,6 +1,6 @@
 # Encoding papers with the DAPPER skills
 
-DAPPER ships three agent skills, for Claude Code and for Codex:
+DAPPER ships five agent skills, for Claude Code and for Codex:
 
 - **`paper-to-scientific-accounts`** turns one open-access paper, or your own manuscript, into DAPPER records. Each paragraph, legend or
   methods paragraph becomes a `ScientificAccount` with its Claims, numbers, evidence and references, gathered in
@@ -8,6 +8,13 @@ DAPPER ships three agent skills, for Claude Code and for Codex:
   paper's source data.
 - **`review-paper-accounts`** scores an encoding against the paper. Use it to check an encoding before you rely
   on it.
+- **`paper-to-gap-accounts`** encodes the same paper as a short structured summary instead: one
+  `ScientificAccount` for each knowledge gap the paper addresses, holding the gap (rated for how much closing it
+  would matter), the Claims in which the paper answers it, the results behind each, and where those came from.
+  A paper of fifty paragraphs becomes one to four accounts. Use it when you want the paper's argument, not a
+  record of every paragraph.
+- **`review-gap-accounts`** scores a knowledge-gap encoding: whether the gaps are the paper's, and whether each
+  account holds the answers and their evidence faithfully and compactly.
 - **`build-paper-portal`** turns an encoded paper into a folder of static files: a web page that shows the PDF
   beside its records, for any static host. Use it to share a result or put it in another site.
 
@@ -27,12 +34,12 @@ transcribe every sentence: plans and speculation are left out.
 
 ## Install
 
-1. Clone DAPPER and check out the 0.3.4 release:
+1. Clone DAPPER and check out the 0.3.5 release:
 
    ```bash
    git clone git@github.com:broadinstitute/dapper.git ~/src/dapper
    cd ~/src/dapper
-   git checkout 0.3.4
+   git checkout 0.3.5
    ```
 
 2. Link the skills into your personal Claude Code skills folder. Link them rather than copy them: the
@@ -42,6 +49,8 @@ transcribe every sentence: plans and speculation are left out.
    mkdir -p ~/.claude/skills
    ln -s ~/src/dapper/skills/paper-to-scientific-accounts ~/.claude/skills/paper-to-scientific-accounts
    ln -s ~/src/dapper/skills/review-paper-accounts ~/.claude/skills/review-paper-accounts
+   ln -s ~/src/dapper/skills/paper-to-gap-accounts ~/.claude/skills/paper-to-gap-accounts
+   ln -s ~/src/dapper/skills/review-gap-accounts ~/.claude/skills/review-gap-accounts
    ln -s ~/src/dapper/skills/build-paper-portal ~/.claude/skills/build-paper-portal
    ```
 
@@ -53,7 +62,7 @@ transcribe every sentence: plans and speculation are left out.
    ```
 
 4. Start Claude Code in any folder and type `/`. The skills should be listed as `/paper-to-scientific-accounts`,
-   `/review-paper-accounts` and `/build-paper-portal`.
+   `/review-paper-accounts`, `/paper-to-gap-accounts`, `/review-gap-accounts` and `/build-paper-portal`.
 
 ### Or install with `npx skills`
 
@@ -61,7 +70,7 @@ The [`skills`](https://github.com/vercel-labs/skills) command-line tool (Node.js
 from a GitHub repository. It copies the skill folders, so the copies cannot find the DAPPER checkout by
 themselves: you still clone DAPPER, and you tell the skills where it is with `DAPPER_HOME`.
 
-1. Clone DAPPER and check out 0.3.4, as in step 1 above.
+1. Clone DAPPER and check out 0.3.5, as in step 1 above.
 2. Set `DAPPER_HOME` in your shell profile (`~/.zshrc` or `~/.bashrc`), then open a new terminal:
 
    ```bash
@@ -71,20 +80,22 @@ themselves: you still clone DAPPER, and you tell the skills where it is with `DA
 3. Install the skills at the same release as the clone, for Claude Code or for Codex:
 
    ```bash
-   npx skills add broadinstitute/dapper@0.3.4 \
-     --skill paper-to-scientific-accounts --skill review-paper-accounts --skill build-paper-portal -g -a claude-code
-   npx skills add broadinstitute/dapper@0.3.4 \
-     --skill paper-to-scientific-accounts --skill review-paper-accounts --skill build-paper-portal -g -a codex
+   npx skills add broadinstitute/dapper@0.3.5 \
+     --skill paper-to-scientific-accounts --skill review-paper-accounts --skill paper-to-gap-accounts \
+     --skill review-gap-accounts --skill build-paper-portal -g -a claude-code
+   npx skills add broadinstitute/dapper@0.3.5 \
+     --skill paper-to-scientific-accounts --skill review-paper-accounts --skill paper-to-gap-accounts \
+     --skill review-gap-accounts --skill build-paper-portal -g -a codex
    ```
 
    `-g` installs them for every project; `-a claude-code` or `-a codex` picks the agent (give both lines to
-   install for both). `@0.3.4` pins the release tag, the same one the clone is on.
+   install for both). `@0.3.5` pins the release tag, the same one the clone is on.
 
 4. Check as in step 3 above. In Claude Code, type `/` and look for `/paper-to-scientific-accounts`. In Codex,
    type `/skills` to list them; name one in a prompt with `$paper-to-scientific-accounts`. Start Codex from a
    terminal where `DAPPER_HOME` is set, since the skills' scripts read it.
 
-Each skill carries its release in its front matter (`metadata.version`, for example `0.3.4`), the same as
+Each skill carries its release in its front matter (`metadata.version`, for example `0.3.5`), the same as
 `schema/dapper.yaml` in the clone. The checker compares the two and stops with `this skill is version … but the
 DAPPER checkout … is …` when they differ, so an old skill is never run against a newer schema, or the other way
 round.
@@ -160,6 +171,27 @@ data and code. It takes about as long again. Ask for it separately, on a copy of
 > Review the encoding in this folder with the review-paper-accounts skill. Review these units: abs-01,
 > main-01, main-04, …
 
+## Encode only the knowledge gaps
+
+For a summary of the paper's argument, ask for the gap skill. It uses the same workspace layout, so a paper
+already prepared for the paragraph skill needs no second download:
+
+> Encode PMC11168933 with the paper-to-gap-accounts skill, in this folder. The published PDF is at
+> sources/<file>.pdf.
+
+The agent reads the whole paper, names the knowledge gaps it addresses, and writes one account per gap under
+`output/gaps/`. Each gap carries the agent's own rating, from 1 to 5, of how much closing it would matter to the
+field, with its reasoning; everything else in the records is the paper's. The checker runs with `--gaps`:
+
+```bash
+uv run ~/src/dapper/skills/paper-to-scientific-accounts/scripts/check_paper.py --workspace <WORKSPACE> --gaps
+```
+
+The result is its own collection (key `<paper>-gaps`), not a version of the paragraph-by-paragraph encoding. Keep
+the two in separate workspace folders. To review one, in a fresh session:
+
+> Review the knowledge-gap encoding in this folder with the review-gap-accounts skill.
+
 ## What to send back
 
 When the checker's last line reads `… 0 error(s) …`, zip the workspace without `sources/`, which holds only
@@ -176,7 +208,7 @@ The files that matter:
 |---|---|
 | `output/minted.yaml` | the encoding as one DAPPER document, with ids minted |
 | `output/located.yaml` | the same, placed in the PDF (when section 7 ran) |
-| `output/shared.yaml`, `output/units/*.yaml` | what the agent wrote, before minting |
+| `output/shared.yaml`, `output/units/*.yaml` (`output/gaps/*.yaml` for a knowledge-gap encoding) | what the agent wrote, before minting |
 | `output/report.txt` | what would not fit, and the decisions the agent made |
 | `output/metrics.json`, `output/check.json` | counts and the checker's result |
 | `paper/` | the units of the paper the encoding was made from |

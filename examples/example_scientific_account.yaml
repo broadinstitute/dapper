@@ -124,6 +124,16 @@ knowledge_gaps:
     about_entities:
       - urn:example:gene:X
       - urn:example:process:insulin-secretion
+    # One assessor's judgement of how much closing the gap would matter. Not part of the gap's id.
+    impact:
+      - rating_value: 3
+        worst_rating: 1
+        best_rating: 5
+        rating_explanation: >-
+          For beta-cell biology in this fictional system: groups studying insulin
+          secretion would know whether Gene X belongs in their models of the
+          secretory pathway; outside that subfield little would change.
+        rated_by: urn:example:agent:curator
 hypotheses:
   - id: dapper:Hypothesis.917BRTB2LPuAqSumAO__UVArId3ExZyc
     proposition: dapper:Proposition.XgOLDQ2xG7XNrdMHl3hRnqLeh9lX6Xq-

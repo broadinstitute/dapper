@@ -1,0 +1,345 @@
+---
+name: paper-to-gap-accounts
+description: Encode a paper into DAPPER as a short structured summary built around the knowledge gaps it addresses - one ScientificAccount per gap, holding the gap (rated for how much closing it matters), the Claims in which the paper answers it, the evidence behind each, how that evidence was produced, and where each is stated in the paper's PDF. Use this whenever someone wants the main claims, the contribution or the "what gap does this paper fill" of a paper as DAPPER records; asks for a structured summary, a claim-level digest or the knowledge gaps of a methods, resource or research paper; or says a paragraph-by-paragraph encoding is too fine-grained to reason over. For a record of every paragraph, legend and methods step, use paper-to-scientific-accounts instead.
+metadata:
+  version: 0.3.4
+---
+
+# Encode a paper by the knowledge gaps it addresses
+
+You turn one paper into a handful of DAPPER `ScientificAccount`s, one for each knowledge gap the paper addresses.
+Each account says what was missing, how the paper answers it, what that answer rests on, how the evidence was
+produced, and where in the PDF each of these is stated. It is a structured summary of the paper's argument, not a
+record of every sentence: a paper of fifty paragraphs usually becomes one to four accounts and twenty to forty
+Claims. Nobody can answer questions while you work; decide and finish.
+
+A reader of the records, without the paper, should be able to say for each gap: what was not known or could not
+be done, what the paper found or built, how strongly it says so, and what backs it. A program should be able to
+walk from a gap to its answers, from each answer to the results and numbers behind it, and from each result to
+the experiment, the data and the figure, and cite any of them by id.
+
+The other paper skill, `paper-to-scientific-accounts`, records every paragraph, legend and methods step. Use this
+one when the reader wants the argument. They share the same workspace, checker and tools, so a paper can be
+encoded both ways.
+
+`<DAPPER>` below is the DAPPER checkout: `$DAPPER_HOME` when it is set (a skill installed with `npx skills add`
+is a copy and needs it), otherwise the checkout that holds this skill, two folders above this folder. This
+skill's version (`metadata.version` above) must match `<DAPPER>/schema/dapper.yaml`. Before the first run, read
+`<DAPPER>/skills/paper-to-scientific-accounts/references/patterns.md` (the record patterns, with YAML: patterns
+1 to 5 and 8 are the ones you need). Look a field up in `<DAPPER>/schema/` when unsure: a field that is not there
+does not exist.
+
+## What counts as a knowledge gap
+
+A knowledge gap is something specific that was not known, or could not be done, before the paper, that the
+authors argue was missing, and that the paper's own results supply at least in part. Three things make it one:
+
+1. **The authors argue for it.** They set it up, usually in the introduction and again in the discussion: what
+   earlier work established, where it stops, why that matters. Take their argument as they make it and give
+   them the benefit of the doubt. They need not use the words "gap" or "unknown", and they need not cite a
+   reference for every premise.
+2. **It is missing knowledge or a missing capability, stated specifically.** Say what could not be answered or
+   done. "X is understudied", "data on X are scarce" and "X is underrepresented" describe the state of a field;
+   they are premises. The gap is the knowledge whose absence they report: which proteins a cell type makes and
+   in what amounts; whether a mechanism seen in mice operates in a human tissue; how to estimate a quantity
+   when the data the usual estimator needs cannot be had.
+3. **The paper addresses it.** At least one result of the paper answers it, fully or in part. Something the
+   paper only mentions as unknown, or leaves for future work, is not a gap this paper addresses.
+
+A test: finish the sentence "Before this paper, nobody knew (or could) ___; the paper now shows (or provides)
+___." If you cannot fill the second blank from the paper's results, it is not one of its gaps. If the first
+blank only restates the second ("nobody had built this tool"), you have the paper's aim, not the gap: ask what
+the tool lets people know or do that they could not.
+
+How it looks in three kinds of paper:
+
+- **A methods paper** presents a method because earlier methods cannot handle some problem. The gap is that
+  problem, with the conditions under which nothing worked: which inputs, which settings, which requirement no
+  existing method meets at once. The paper's list of what its method does that others do not is the usual place
+  the authors state it.
+- **A resource paper** presents data, a reference or a tool because something could not be looked up or done
+  without it. The gap is that missing knowledge about the thing the resource covers, not the fact that the
+  resource did not exist.
+- **A research paper** asks a question about a system. The gap is what was not known about it.
+
+Scope each gap to what this paper's work can answer. A paper often motivates its work with a wide class
+(all vertebrates, a family of diseases, every tissue) and studies one member. The gap is about that member,
+the species, disease, population or system the paper actually studied; the wider statement is a premise, or
+part of why the gap matters.
+
+How many: usually one to four, and one is a fine answer. Two gaps are distinct when different results answer
+them and a reader could care about one and not the other. An analysis the paper runs to show its method or
+resource is useful, with no missing knowledge of its own argued for, is evidence under the main gap, not a gap.
+Put the gap the paper is mostly about first.
+
+Not gaps: the paper's aim restated as a question; a limitation of this study; future work; a question the paper
+raises and does not answer (if the paper says it remains open after its results, it is an `identified_gaps`
+entry of the account it comes out of, see pass 3).
+
+## The records of one gap
+
+```text
+KnowledgeGap  (text, gap_description, scope, impact)
+   ^ framing
+ScientificAccount  (account_kind, context, component_claims, conclusion_claims, closing_remarks)
+   |- premise Claims      what earlier work established and where it stops; a reference as evidence where cited
+   |- result Claims       this paper's results that bear on the gap: numbers as ClaimScores, the Activity that
+   |                      produced each, the figure or table that shows it
+   '- conclusion Claims   the paper's answer to the gap; each has EvidenceItems whose source_claims are the
+                          result Claims it rests on
+Paragraph (one per unit of the paper the account quotes): the exact words that state the gap and each Claim
+```
+
+`component_claims` lists all three sorts in that order; `conclusion_claims` names the conclusion Claims again.
+
+## 1. Prepare
+
+The workspace and the paper's units come from the other skill's script, used the same way (its SKILL.md,
+section 1, has the options, the route for a paper that is not in PubMed Central, and the licence rules, which
+apply here unchanged):
+
+```bash
+uv run <DAPPER>/skills/paper-to-scientific-accounts/scripts/prepare_paper.py <PMCID> --workspace <WORKSPACE>
+uv run <DAPPER>/skills/paper-to-scientific-accounts/scripts/prepare_paper.py --manuscript <FILE>.pdf --workspace <WORKSPACE> [--doi <DOI>]
+```
+
+`<WORKSPACE>` is a folder the user can open, never a temporary directory. If `<WORKSPACE>/paper/units.json` is
+already there, the paper is prepared: do not prepare it again. `paper/units.json` holds every unit of the paper
+in reading order (`id` such as `abs-01`, `main-07`, `fig-02`, `methods-17`; `kind`; `section`; exact `text`).
+`paper/references.json` is the reference list. `paper/meta.json` says whether the encoding may be released
+publicly (`sharing`); when it is `local`, tell the user at the start and in your final message that the encoding
+quotes the paper and is not for public release.
+
+You write:
+
+- `output/gaps/<name>.yaml`, one file per gap (`gap-01.yaml`, ...): its KnowledgeGap, its account, the
+  Propositions, Claims, scores and evidence items only it uses, and its Paragraphs.
+- `output/shared.yaml`: the Activities, Datasets and Panels, and any Claim (with its Proposition, scores and
+  evidence) that more than one gap uses. Write a shared record once; never copy it.
+- `output/report.txt` (section 7).
+
+Give every record a draft id, unique in the encoding (`urn:draft:gap-01`, `urn:draft:claim-01-3`). The checker
+mints the real ids. Never write a `dapper:` id. The checker supplies the publication (`urn:paper:publication`),
+a Publication for each reference (`urn:paper:ref-<key>`, the key as `references.json` writes it), a File for
+each figure, table and supplementary item (`urn:paper:item-<id>`), each Paragraph's `text`, and who asserted
+what: Claims are attributed to the paper's authors, accounts and impact ratings to you.
+
+Quote every statement and every `exact_text` in YAML (`"..."`): a ": " or " #" inside an unquoted value breaks
+the file.
+
+## 2. Pass 1: read the whole paper and name its gaps
+
+Read every unit of `paper/units.json` before writing anything, methods and legends included. Then list the
+candidate gaps. For each candidate note, in your own working notes: the missing knowledge, in a sentence; the
+units where the authors argue for it (often the introduction's last paragraphs, the abstract's first sentences,
+the discussion's opening); and the results that answer it. Apply the definition above. Merge candidates the
+same results answer; drop those the paper does not answer; narrow those worded more widely than the work. You
+will list every candidate and what became of it in `report.txt`.
+
+For each gap you keep, write the `KnowledgeGap`:
+
+- `text`: the question the gap raises, self-contained, as someone in the field would ask it.
+- `gap_description`: what was not known or could not be done before this paper, as a statement, specific to the
+  system, population, data or setting the paper works on. When you word it yourself from the authors' argument,
+  stay within that argument: no premise, scope or motivation the paper does not give.
+- `scope`: the setting that bounds it, in words (the population, the kind of data, the trait).
+- `about_entities`: identifiers of the entities it is about, when there are any (section 6). Omit otherwise.
+- `impact`: your rating of how much closing this gap matters (below).
+- Leave `gap_kind` out: its values are for gaps about a biological system, and omission means not classified.
+
+### Rate each gap's impact
+
+`impact` is your own judgement, recorded as yours: how much it would matter to the relevant field if this gap
+were closed. It is the one place in the encoding where you say something the paper does not. Rate the gap, not
+the paper: a modest paper can chip at a gap that matters a great deal, and a fine paper can close a small one.
+
+```yaml
+impact:
+  - rating_value: 4
+    rating_explanation: "For structural biology of membrane transporters: the open state has no structure, so drug design against this family works from homology models; a structure would let every group working on the family dock against the real pocket."
+```
+
+| `rating_value` | Closing the gap would |
+|---|---|
+| 5 | change what most of the field does or assumes: many groups are blocked on it, or nearly everyone working in the area would use the answer |
+| 4 | open or unblock a substantial line of work: a class of studies becomes possible, for a large subfield, population or disease |
+| 3 | be a solid advance for one subfield, population or system: those working on it would use the answer, others would not notice |
+| 2 | refine or extend what is already largely known or possible |
+| 1 | change little |
+
+`rating_explanation` names the field or area you are judging for, who would use the answer, and what it would
+let them do or know, in one or two sentences. Start from the authors' own case for why the gap matters, then
+weigh it: how many people work on the problem, how badly the missing piece blocks them, whether other routes to
+the answer exist. Use the whole scale. Most gaps of sound papers are a 3; give a 5 rarely, and say why.
+
+## 3. Pass 2: the Claims that answer each gap
+
+For each gap, find where the paper says what it found or built in answer to it: the abstract, the "here we
+show" paragraph of the introduction, the results that state the finding outright, the discussion's summary.
+These are the **conclusion Claims**. Write one Proposition and one Claim for each distinct answer, taken from
+the paper's fullest statement of it, usually one to three per gap.
+
+- `Proposition.statement` is the content, unhedged and understandable without the paper: resolve "this
+  method", "the panel", "these loci". `Claim.statement` is the paper's own wording, hedge included.
+- One fact per Proposition. "Improved accuracy on benchmarks A, B and C" is one statement only if the paper
+  gives it as one finding; give the three numbers as three scores, or as three result Claims that support it.
+- `proposition_kind`: `RESULT` for an observation or an analysis output; `BIOLOGICAL_INTERPRETATION` for what
+  results are taken to mean about the system; `METHOD` for what a method or resource is and does (its defining
+  properties, stated as fact). In a methods or resource paper, the answer to the gap is often a `METHOD`
+  Proposition ("the aligner places reads across tandem repeats without a reference for the repeat") together
+  with `RESULT` Propositions showing that it works.
+- `assertion_strength` on every Claim, from the wording: `ASSERTED` ("we show", "is", no hedge) or `SUGGESTED`
+  ("suggests", "indicates", "may", "is expected to", with the hedge word kept in the statement). Do not write
+  plans, future work or speculation the paper does not draw from its results.
+- `scope` and typed `contexts` for the population, organism, tissue, trait or condition the paper states, and
+  no more.
+
+Then write the **premise Claims**: the few statements, usually one to four, on which the authors rest the gap
+(what earlier work did, where it stops). They are the authors' Claims. Where the paper cites a reference for
+one, add an EvidenceItem with `target_proposition`, `direction: SUPPORTS`, `reference: urn:paper:ref-<key>` and
+an `explanation` of what the paper says the cited work showed; one item per reference, and no `snippet`. Where
+it cites none, the Claim stands as the authors' assertion.
+
+## 4. Pass 3: the evidence for each answer
+
+For each conclusion Claim, find the results in the paper that back it and write them as **result Claims**:
+
+- The decisive results only: the ones the paper itself leans on when it states the conclusion, or that a
+  sceptical reader would ask for first. Typically two to five per conclusion. A result that does not bear on
+  any gap is not written at all.
+- Every number that carries a result is a `ClaimScore` on its Claim (`has_score`): `value`, `unit`, `metric`,
+  `score_kind`, an `interpretation`, and what the paper gives of `value_qualifier`, interval, `p_value`,
+  `statistical_test`, `sample_size`. Pattern 1 has the fields; the checker refuses a score with no statistic.
+- Link each result to the conclusion it backs with an `EvidenceItem`: `source_claims` (the result Claim),
+  `target_proposition` (the conclusion's Proposition), `direction` (`SUPPORTS`, or `DISPUTES` for a result that
+  cuts against it), `explanation` (how the paper says the result bears on the conclusion) and `context`. List
+  the item in the conclusion Claim's `has_evidence`. Record the links the paper draws: in words ("therefore",
+  "consistent with"), or by summarising its own results as a finding. Do not add links of your own.
+- Results that limit the answer belong here too: a condition under which the method fails, a result that did
+  not replicate, a comparison the paper lost. Leaving them out makes the account claim more than the paper.
+
+Then the account:
+
+- `account_kind`: `REPORT` when the paper's own work addresses the gap (nearly always); `APPRAISAL` when it
+  addresses it only by argument from other work.
+- `framing: [<the gap>]`; `context`: the approach in a sentence or two (what was built or measured, on what),
+  with no results.
+- `component_claims`: premise Claims, then result Claims, then conclusion Claims. `conclusion_claims`: the
+  conclusion Claims.
+- `closing_remarks`: limitations and caveats the paper states about this answer, in a sentence or two.
+- `identified_gaps`: a KnowledgeGap for what the paper says remains unknown about this gap after its results,
+  if it says so. An impact rating on these is optional.
+
+Keep the account small enough to read in a minute. A Claim earns its place only if removing it would break the
+walk from the gap to an answer, or leave an answer unsupported.
+
+## 5. Pass 4: where each result came from
+
+For each result Claim, record what produced it:
+
+- **The experiment or analysis**: one `Activity` in `shared.yaml` per assay, cohort analysis, simulation,
+  benchmark or derivation the results come from, with a `name` as the paper's Methods name it and a
+  `description` of one or two sentences (what was done, on what, with which tool), taken from the Methods.
+  Each result Claim names its Activity in `was_generated_by`. Results of one analysis share one Activity.
+- **What it used**: a dataset, cohort or resource the paper names is a `Dataset` (with
+  `is_described_by: [urn:paper:ref-<key>]` when cited, and an accession the paper prints in
+  `alternate_identifier`); connect it with a `used_edges` row from the Activity
+  (`{subject: <activity>, predicate: prov:used, object: <dataset>}`). A tool or method the paper cites is a
+  `used_edges` row to that reference's Publication. Pattern 5 shows both.
+- **The figure or table**: anchor the Claim's quoted span (pass 5) so that it includes its "(Fig. 2b)" or
+  "(Table 1)"; the checker then records the figure in `was_derived_from` and the panel in `source_locator`.
+  When the pointer sits outside the span, write `was_derived_from: [urn:paper:item-<id>]` and
+  `source_locator: "Fig. 2b"` on the Claim yourself.
+
+Do not write PROCEDURE, DISPLAY or MODEL accounts, or the steps of an Activity: this encoding says which
+analysis produced a result, not how the analysis was run. (Tracing numbers into deposited source data is a
+separate, optional pass: the other skill's section 8, on this workspace.)
+
+## 6. Pass 5: quote every gap and Claim from the paper
+
+A gap and its Claims are spread over the paper: the gap in the introduction, a result in a results paragraph or
+a legend, the conclusion in the abstract or discussion. Tie each to its words with Paragraphs. For each unit
+that an account quotes, write one Paragraph in that gap's file:
+
+```yaml
+paragraphs:
+  - id: urn:draft:para-01-main-02
+    location: main-02                       # the unit id; the checker supplies the unit's text
+    scientific_account: urn:draft:account-01
+    citations:
+      - target_id: urn:draft:gap-01
+        exact_text: "the exact words of main-02 that state the gap or a premise it is inferred from"
+      - target_id: urn:draft:claim-01-1
+        exact_text: "the exact clause of main-02 that states this Claim (Fig. 1a)"
+```
+
+- Every gap and every Claim in `component_claims` is quoted at least once, by a Paragraph of its own account.
+  Quote a Claim at the paper's fullest statement of it; quoting a second place (the abstract's restatement) is
+  optional.
+- A gap you worded yourself is quoted at the sentences it was inferred from: the premise that says where
+  earlier work stops, and the sentence that says what the paper sets out to do about it. Several citations may
+  target the same gap.
+- `exact_text` is copied from the unit's `text` in `units.json`, character for character, and must occur once
+  in that unit (lengthen it if it repeats). Keep it to the clause that states the record, not the whole
+  paragraph.
+- Two accounts may quote the same unit: each has its own Paragraph for it. A Claim two gaps share is quoted by a
+  Paragraph of each.
+
+### Identifiers
+
+Never recall an identifier from memory. Use one the paper prints, or look the term up and copy it:
+
+```bash
+curl -fsS "https://www.ebi.ac.uk/ols4/api/search?q=<term>&ontology=<mondo|efo|hp|cl|uberon|ncbitaxon|chebi|go>&rows=5&fieldList=obo_id,label,description"
+```
+
+A human gene is `HGNC.SYMBOL:<symbol>`; a variant `dbSNP:rs...`. Read the term's definition: it must be the
+thing the paper names, as specific as the paper's words and no more; otherwise leave the identifier out and
+keep the words. Put identifiers in `about_entities` and typed `contexts`; the checker verifies each. The other
+skill's section 5 has the full rules.
+
+## 7. Check, locate, report
+
+```bash
+uv run <DAPPER>/skills/paper-to-scientific-accounts/scripts/check_paper.py --workspace <WORKSPACE> --gaps --unit gap-01   # one gap file
+uv run <DAPPER>/skills/paper-to-scientific-accounts/scripts/check_paper.py --workspace <WORKSPACE> --gaps                 # the encoding
+```
+
+It merges your files with what it supplies, mints ids, runs DAPPER's content checks and lint, and checks that
+every account is framed by a rated gap, that the gap and every component Claim are quoted from the paper, that
+each account names its conclusion Claims and that each conclusion can be followed to what backs it. Fix what it
+reports and finish on a whole-encoding run with no errors. The minted document is `output/minted.yaml`;
+`output/metrics.json` has a row per gap under `gaps`.
+
+Then place the records in the paper's PDF, so a reader sees each gap and Claim highlighted at its words. Use
+the PDF in `<WORKSPACE>/sources/` that the units were read from, or the published PDF:
+
+```bash
+uv run <DAPPER>/tools/locate_in_pdf.py <WORKSPACE>/output/minted.yaml <WORKSPACE>/sources/<FILE>.pdf --out <WORKSPACE>/output/located.yaml
+uv run <DAPPER>/tools/locate_in_pdf.py --verify <WORKSPACE>/output/located.yaml <WORKSPACE>/sources/<FILE>.pdf
+```
+
+It writes nothing when fewer than 80% of sentences are found (that PDF is another rendition of the text); say
+so in the report and leave `minted.yaml` as the result. To show the result, build the paper's portal with the
+`build-paper-portal` skill.
+
+`output/report.txt`, under a page:
+
+- the candidate gaps you considered, and for each whether it was kept, merged into another, narrowed or
+  dropped, and why;
+- per gap: its impact rating, the number of premise, result and conclusion Claims, and the units quoted;
+- anything the paper says about a gap that the records could not hold, and what you did instead;
+- how much was located in the PDF;
+- for a `local` paper, the line that the encoding is not for public release.
+
+Your final message summarises the report and gives the full path of the workspace.
+
+## Before you finish
+
+Read each account's records without the paper, and write for yourself two sentences: what was missing, and what
+the paper found. Compare them with the abstract. If they say something the abstract would not, or miss what it
+leads with, the gaps or the conclusion Claims are wrong; fix those before anything else.
+
+Then walk each conclusion Claim: evidence item, result Claim, number, figure or table, Activity, dataset. Where
+the walk stops short of something the paper gives, add the missing record. Check the hedges last: a conclusion
+recorded as `ASSERTED` that the paper only suggests is the commonest way a summary claims more than its paper.

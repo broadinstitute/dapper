@@ -593,7 +593,8 @@ def test_a_skill_of_another_release_is_refused(tmp_path):
     assert "this skill is version 9.9.9-" in _run_copy(skill, ws, REPO_ROOT)
 
 
-@pytest.mark.parametrize("name", ["paper-to-scientific-accounts", "review-paper-accounts", "build-paper-portal"])
+@pytest.mark.parametrize("name", ["paper-to-scientific-accounts", "review-paper-accounts", "build-paper-portal",
+                                  "paper-to-gap-accounts", "review-gap-accounts"])
 def test_skill_versions_match_the_schema(name):
     front = yaml.safe_load((REPO_ROOT / "skills" / name / "SKILL.md").read_text().split("---", 2)[1])
     schema = yaml.safe_load((REPO_ROOT / "schema" / "dapper.yaml").read_text())
@@ -685,3 +686,223 @@ def test_a_mouse_gene_is_looked_up_and_an_unknown_one_reported(monkeypatch, tmp_
     out = cp.Check()
     cp.check_terms(tmp_path, {"propositions": [{"id": "p1", "about_entities": ["MGI:99999999"]}]}, out)
     assert any("MGI:99999999 does not exist" in f["message"] for f in out.findings)
+
+
+# --- A knowledge-gap encoding (the paper-to-gap-accounts skill): check_paper.py --gaps -------------------------
+
+INTRO = "Insulin secretion is well mapped, but whether Gene X takes part in it is not known."
+
+
+def gap_paper(ws: Path) -> None:
+    """The three-unit paper with an introduction that argues the gap."""
+    paper(ws)
+    units = json.loads((ws / "paper" / "units.json").read_text())
+    units.insert(0, {"id": "main-00", "order": 0, "kind": "main", "section": "Introduction", "text": INTRO,
+                     "text_readable": INTRO, "pointers": []})
+    (ws / "paper" / "units.json").write_text(json.dumps(units))
+    (ws / "output" / "units").rmdir()
+    (ws / "output" / "gaps").mkdir()
+
+
+def gap_encoding() -> dict[str, dict]:
+    """One gap, as the gap skill asks for it: the gap rated, a result, the conclusion it backs, each quoted."""
+    main = encoding()["main-01"]
+    return {
+        "shared": {"activities": [{"id": "urn:draft:act-assay", "name": "Gene X silencing and insulin release assay",
+                                   "description": "Gene X was silenced in beta cells and insulin release measured."}]},
+        "gap-01": {
+            "knowledge_gaps": [{"id": "urn:draft:gap-01", "text": "Does Gene X take part in insulin secretion?",
+                                "gap_description": "Whether Gene X takes part in insulin secretion was not known.",
+                                "impact": [{"rating_value": 3, "rating_explanation": "For beta-cell biology: groups "
+                                            "modelling the secretory pathway would know whether to include Gene X."}]}],
+            "propositions": main["propositions"], "claim_scores": main["claim_scores"], "claims": main["claims"],
+            "evidence_items": main["evidence_items"],
+            "scientific_accounts": [{"id": "urn:draft:account-01", "account_kind": "REPORT",
+                                     "framing": ["urn:draft:gap-01"],
+                                     "context": "Gene X was silenced in beta cells and insulin release compared.",
+                                     "component_claims": ["urn:draft:claim-1", "urn:draft:claim-2"],
+                                     "conclusion_claims": ["urn:draft:claim-2"]}],
+            "paragraphs": [
+                {"id": "urn:draft:para-01-main-00", "location": "main-00", "scientific_account": "urn:draft:account-01",
+                 "citations": [{"target_id": "urn:draft:gap-01",
+                                "exact_text": "whether Gene X takes part in it is not known"}]},
+                {"id": "urn:draft:para-01-main-01", "location": "main-01", "scientific_account": "urn:draft:account-01",
+                 "citations": main["paragraphs"][0]["citations"]}]},
+    }
+
+
+def write_gaps(ws: Path, files: dict[str, dict]) -> None:
+    for name, content in files.items():
+        path = ws / "output" / ("shared.yaml" if name == "shared" else f"gaps/{name}.yaml")
+        path.write_text(yaml.safe_dump(content, sort_keys=False))
+
+
+def check_gaps(ws: Path) -> tuple[int, dict, str]:
+    r = subprocess.run([sys.executable, str(CHECK), "--workspace", str(ws), "--offline", "--gaps"],
+                       capture_output=True, text=True)
+    report = json.loads((ws / "output" / "check.json").read_text()) if (ws / "output" / "check.json").exists() else {}
+    return r.returncode, report, r.stdout + r.stderr
+
+
+def gap_errors(tmp_path: Path, change) -> list[str]:
+    """The gap errors the checker reports after `change` has altered the encoding."""
+    ws = tmp_path / "ws"
+    gap_paper(ws)
+    files = gap_encoding()
+    change(files)
+    write_gaps(ws, files)
+    report = check_gaps(ws)[1]
+    return [f["message"] for f in report["findings"] if f["severity"] == "error" and f["check"] == "gap"]
+
+
+def test_a_gap_encoding_written_as_the_skill_says_passes(tmp_path):
+    ws = tmp_path / "ws"
+    gap_paper(ws)
+    write_gaps(ws, gap_encoding())
+    code, report, printed = check_gaps(ws)
+    assert code == 0 and not [f for f in report["findings"] if f["severity"] == "error"], printed
+    assert "1 gap account(s)" in printed
+    minted = yaml.safe_load((ws / "output" / "minted.yaml").read_text())
+    # the units nothing quotes (the methods paragraph, the legend) are simply not in the encoding
+    assert sorted(p["location"].split(":")[0] for p in minted["paragraphs"]) == ["main-00", "main-01"]
+    rating = minted["knowledge_gaps"][0]["impact"][0]
+    assert (rating["worst_rating"], rating["best_rating"]) == (1, 5), "the checker supplies the skill's scale"
+    assert rating["rated_by"] == "urn:dapper:agent:paper-to-gap-accounts", "a rating is the encoder's, not the authors'"
+    collection = minted["account_collections"][0]
+    assert collection["collection_key"].endswith("-gaps"), "not a version of the paragraph-by-paragraph encoding"
+    # a reader of the paper's accounts sees each by the question it answers
+    assert minted["scientific_accounts"][0]["name"] == "Knowledge gap: Does Gene X take part in insulin secretion?"
+    row = json.loads((ws / "output" / "metrics.json").read_text())["gaps"][0]
+    assert (row["claims"], row["conclusion_claims"], row["units_quoted"], row["impact"]) == (2, 1, 2, [3])
+    assert row["evidence_links_between_claims"] == 1 and row["claims_with_figure_or_table"] == 1
+
+
+def test_an_impact_rating_is_not_part_of_the_gaps_id(tmp_path):
+    ids = []
+    for value in (2, 5):
+        ws = tmp_path / f"ws{value}"
+        gap_paper(ws)
+        files = gap_encoding()
+        files["gap-01"]["knowledge_gaps"][0]["impact"][0]["rating_value"] = value
+        write_gaps(ws, files)
+        assert check_gaps(ws)[0] == 0
+        ids.append(json.loads((ws / "output" / "id_map.json").read_text())["urn:draft:gap-01"])
+    assert ids[0] == ids[1]
+
+
+def test_two_gap_accounts_may_quote_the_same_unit_and_share_a_claim(tmp_path):
+    ws = tmp_path / "ws"
+    gap_paper(ws)
+    files = gap_encoding()
+    second = {
+        "knowledge_gaps": [{"id": "urn:draft:gap-02", "text": "How much insulin release depends on Gene X?",
+                            "gap_description": "The size of Gene X's effect on insulin release was not known.",
+                            "impact": [{"rating_value": 2, "rating_explanation": "For beta-cell biology: a number."}]}],
+        "scientific_accounts": [{"id": "urn:draft:account-02", "account_kind": "REPORT", "framing": ["urn:draft:gap-02"],
+                                 "component_claims": ["urn:draft:claim-2", "urn:draft:claim-1"],
+                                 "conclusion_claims": ["urn:draft:claim-1"]}],
+        "paragraphs": [
+            {"id": "urn:draft:para-02-main-00", "location": "main-00", "scientific_account": "urn:draft:account-02",
+             "citations": [{"target_id": "urn:draft:gap-02", "exact_text": "whether Gene X takes part in it is not known"}]},
+            {"id": "urn:draft:para-02-main-01", "location": "main-01", "scientific_account": "urn:draft:account-02",
+             "citations": files["gap-01"]["paragraphs"][1]["citations"]}]}
+    # the shared Claims, with what they reference, move to shared.yaml
+    for group in ("propositions", "claim_scores", "claims", "evidence_items"):
+        files["shared"][group] = files["gap-01"].pop(group)
+    files["gap-02"] = second
+    write_gaps(ws, files)
+    code, report, printed = check_gaps(ws)
+    assert code == 0, printed
+    assert "2 gap account(s)" in printed
+
+
+@pytest.mark.parametrize("change,told", [
+    (lambda f: f["gap-01"]["knowledge_gaps"][0].pop("impact"), "rate the gap"),
+    (lambda f: f["gap-01"]["knowledge_gaps"][0]["impact"][0].update(rating_value=7), "must be a number from 1 to 5"),
+    (lambda f: f["gap-01"]["scientific_accounts"][0].pop("framing"), "framing names no KnowledgeGap"),
+    (lambda f: f["gap-01"]["scientific_accounts"][0].pop("conclusion_claims"), "conclusion_claims is empty"),
+    (lambda f: f["gap-01"]["paragraphs"].pop(0), "urn:draft:gap-01 is quoted nowhere"),
+    (lambda f: f["gap-01"]["paragraphs"][1]["citations"].pop(0), "urn:draft:claim-1 is quoted nowhere"),
+    (lambda f: f["gap-01"]["paragraphs"].append(dict(f["gap-01"]["paragraphs"][0], id="urn:draft:para-again")),
+     "a second Paragraph"),
+    (lambda f: f["gap-01"]["claims"][1].pop("has_evidence"), "must be followable to what backs it"),
+])
+def test_the_faults_of_a_gap_encoding_are_reported(tmp_path, change, told):
+    errors = gap_errors(tmp_path, change)
+    assert any(told in e for e in errors), errors
+
+
+def test_a_gap_account_argues(tmp_path):
+    errors = gap_errors(tmp_path, lambda f: f["gap-01"]["scientific_accounts"][0].update(account_kind="DISPLAY"))
+    assert any("a gap account argues" in e for e in errors), errors
+
+
+def test_a_gap_workspace_checked_without_gaps_is_refused(tmp_path):
+    ws = tmp_path / "ws"
+    gap_paper(ws)
+    write_gaps(ws, gap_encoding())
+    r = subprocess.run([sys.executable, str(CHECK), "--workspace", str(ws), "--offline"], capture_output=True, text=True)
+    assert r.returncode == 2 and "check it with --gaps" in r.stderr
+
+
+def gap_warnings(tmp_path: Path, change) -> list[str]:
+    ws = tmp_path / "ws"
+    gap_paper(ws)
+    files = gap_encoding()
+    change(files)
+    write_gaps(ws, files)
+    report = check_gaps(ws)[1]
+    return [f["message"] for f in report["findings"] if f["severity"] == "warning" and f["check"] == "gap"]
+
+
+def test_a_result_that_backs_no_answer_and_one_with_no_experiment_are_pointed_out(tmp_path):
+    assert gap_warnings(tmp_path / "as-written", lambda f: None) == []
+
+    def unlinked(f):  # the result is no longer evidence for the conclusion, which stands on its own Activity
+        f["gap-01"]["claims"][1].pop("has_evidence")
+        f["gap-01"]["claims"][1]["was_generated_by"] = "urn:draft:act-assay"
+        f["gap-01"].pop("evidence_items")
+    assert any("neither one of the account's conclusion_claims nor evidence" in w
+               for w in gap_warnings(tmp_path / "unlinked", unlinked))
+    # a result an answer rests on names the experiment that produced it; a premise or a drawn conclusion need not
+    warned = gap_warnings(tmp_path / "no-activity", lambda f: f["gap-01"]["claims"][0].pop("was_generated_by"))
+    assert len(warned) == 1 and "a result that an answer rests on, with no was_generated_by" in warned[0]
+
+
+def test_a_record_written_where_an_id_belongs_is_explained(tmp_path):
+    def inline(f):
+        f["gap-01"]["scientific_accounts"][0]["identified_gaps"] = [{"gap_description": "What regulates Gene X."}]
+    assert any("identified_gaps lists ids" in e for e in gap_errors(tmp_path, inline))
+
+
+def test_a_small_number_written_without_a_point_is_read_as_a_number(tmp_path):
+    """`p_value: 5e-9` is text to YAML 1.1; an encoder who writes it means the number."""
+    ws = tmp_path / "ws"
+    gap_paper(ws)
+    files = gap_encoding()
+    files["gap-01"]["claim_scores"][0]["p_value"] = 0.125
+    write_gaps(ws, files)
+    path = ws / "output" / "gaps" / "gap-01.yaml"
+    assert "p_value: 0.125" in path.read_text()
+    path.write_text(path.read_text().replace("p_value: 0.125", "p_value: 5e-9"))
+    code, report, printed = check_gaps(ws)
+    assert code == 0, printed
+    minted = yaml.safe_load((ws / "output" / "minted.yaml").read_text())
+    assert [s["p_value"] for s in minted["claim_scores"] if "p_value" in s] == [5e-9]
+
+
+def test_the_code_a_paper_releases_is_a_record_of_its_own(tmp_path):
+    """Data and code are separate Datasets; each is reached through the Activity that made it."""
+    ws = tmp_path / "ws"
+    gap_paper(ws)
+    files = gap_encoding()
+    activity = files["shared"]["activities"][0]["id"]
+    files["shared"].setdefault("datasets", []).append({
+        "id": "urn:draft:ds-code", "name": "Analysis code of the paper", "resource_type": "software",
+        "location": "https://example.org/lab/analysis-code", "alternate_identifier": ["doi:10.5281/zenodo.0000000"],
+        "was_generated_by": activity})
+    write_gaps(ws, files)
+    code, report, printed = check_gaps(ws)
+    assert code == 0 and not [f for f in report["findings"] if f["severity"] == "error"], printed
+    minted = yaml.safe_load((ws / "output" / "minted.yaml").read_text())
+    assert [d["resource_type"] for d in minted["datasets"] if d.get("resource_type")] == ["software"]

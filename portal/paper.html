@@ -1267,6 +1267,13 @@ a.ext:hover { text-decoration-color: currentColor; }
   }
 
   /** The short line under a record's name: what it is, and what tells it apart. */
+  /** "Impact 4 of 5": how much an assessor judged resolving a framing would matter (one value per rating). */
+  function impactText(record) {
+    const ratings = (Array.isArray(record && record.impact) ? record.impact : []).filter((x) => x && x.rating_value != null);
+    if (!ratings.length) return '';
+    const best = ratings[0].best_rating;
+    return 'Impact ' + ratings.map((x) => x.rating_value).join(', ') + (best != null ? ' of ' + best : '');
+  }
   function meta(node, m, onPage) {
     const r = node.record;
     const add = (cls, text) => m.append(el('span', cls, text));
@@ -1274,10 +1281,13 @@ a.ext:hover { text-decoration-color: currentColor; }
     switch (node.type) {
       case 'ScientificAccount': {
         add('badge outline', KIND_WORDS[r.account_kind] || 'No kind');
+        // an account of a rated gap, question or hypothesis says how much its framing matters
+        for (const f of r.framing || []) { const t = impactText((nodeOf(f) || {}).record); if (t) add('badge secondary', t); }
         const a = state.resolved.accounts.find((x) => x.id === node.id);
         if (a) {
           const pages = R.pagesOf(R.accountRegions(a));
-          const part = splitName(r.name).part, sub = sectionOf(a);
+          // an account read from several places of the paper (a knowledge gap's) has no one section: its pages say where
+          const part = splitName(r.name).part, sub = a.paragraphs.length > 1 ? '' : sectionOf(a);
           // in the list the section is the folder; on the account's own page, say it
           const where = onPage && part && part !== sub ? part + (sub ? ' › ' + sub : '') : sub;
           add('', [where, pages.length ? pagesText(pages) : 'not found in the PDF'].filter(Boolean).join(', '));
@@ -1306,7 +1316,7 @@ a.ext:hover { text-decoration-color: currentColor; }
       case 'Paragraph': add('', shorten(r.text, 110)); break;
       case 'ClaimScore': if (r.score_kind) add('badge outline', words(r.score_kind)); break;
       case 'Proposition': if (r.proposition_kind) add('badge outline', words(r.proposition_kind)); break;
-      default: break;
+      default: if (impactText(r)) add('badge secondary', impactText(r)); break;
     }
   }
 
@@ -1428,7 +1438,11 @@ a.ext:hover { text-decoration-color: currentColor; }
       // the paper's sections, in reading order, each holding its accounts
       const parts = [];
       for (const s of accounts) {
-        const part = splitName(s._orig.name).part || 'Other';
+        // an account's folder: the section its name gives, or what it is an account of
+        const framings = (((nodeOf(s._orig.id) || {}).record || {}).framing || []).map((f) => (nodeOf(f) || {}).type);
+        const part = splitName(s._orig.name).part
+          || (framings.includes('KnowledgeGap') ? 'Knowledge gaps' : framings.includes('Hypothesis') ? 'Hypotheses'
+            : framings.includes('Question') ? 'Questions' : 'Other');
         let g = parts.find((x) => x.part === part);
         if (!g) parts.push(g = { part, accounts: [] });
         g.accounts.push(s);
@@ -1636,6 +1650,14 @@ a.ext:hover { text-decoration-color: currentColor; }
       frag.style.display = 'contents';
       for (const x of v) { const n = valueNode(k, x); if (n) frag.append(n); }
       return frag;
+    }
+    if (k === 'impact' && typeof v === 'object' && v.rating_value != null) {
+      // a rating reads as a sentence: the value on its scale, why, and whose judgement it is
+      const line = el('span', 'line');
+      line.append(el('span', 'badge secondary', v.rating_value + (v.best_rating != null ? ' of ' + v.best_rating : '')));
+      if (v.rating_explanation) { line.append(document.createTextNode(' ')); line.append(rich(v.rating_explanation)); }
+      if (v.rated_by) { line.append(document.createTextNode(' Rated by ')); line.append(isRef(v.rated_by) ? refLink(v.rated_by) : rich(v.rated_by)); }
+      return line;
     }
     if (typeof v === 'object') {
       const line = el('span', 'line');

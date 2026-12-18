@@ -313,19 +313,30 @@ def locate(args) -> int:
         for paragraph in paragraphs:
             paragraph["value_locators"] = [v for v in paragraph.get("value_locators") or [] if v not in stale]
     locators, sentences_found, sentences_tried, spans_total, spans_missing, unlocated = [], 0, 0, 0, 0, []
+    # A locator is identified by its file and its text, so two Paragraphs with the same text (two accounts that
+    # quote one unit of a paper) share one locator. It holds the spans of both: written as two records they
+    # would mint to one id, and the spans of all but one Paragraph would be lost.
+    by_text: dict[str, tuple[dict, list[int]]] = {}
     for n, paragraph in enumerate(paragraphs, 1):
         text = paragraph["text"]
-        placed, found, tried = locate_paragraph(layer, text)
-        sentences_found += found
-        sentences_tried += tried
-        locator = {"id": f"urn:locate:locator-{n:04d}", "file": file_id, "value_text": text, "media_type": "application/pdf"}
-        all_words = words_of(placed, 0, len(text))
-        if all_words:
-            locator["regions"] = layer.regions(all_words)
+        if text in by_text:
+            locator, placed = by_text[text]
         else:
-            locator["not_located"] = True
-            unlocated.append(paragraph.get("location") or paragraph.get("id"))
-        spans, seen = [], set()
+            placed, found, tried = locate_paragraph(layer, text)
+            sentences_found += found
+            sentences_tried += tried
+            locator = {"id": f"urn:locate:locator-{n:04d}", "file": file_id, "value_text": text,
+                       "media_type": "application/pdf"}
+            all_words = words_of(placed, 0, len(text))
+            if all_words:
+                locator["regions"] = layer.regions(all_words)
+            else:
+                locator["not_located"] = True
+                unlocated.append(paragraph.get("location") or paragraph.get("id"))
+            by_text[text] = (locator, placed)
+            locators.append(locator)
+        spans = locator.setdefault("spans", [])
+        seen = {(x["start"], x["end"]) for x in spans}
         for kind in ("citations", "pointers"):
             for span in paragraph.get(kind) or []:
                 a, b = span.get("start"), span.get("end")
@@ -343,10 +354,10 @@ def locate(args) -> int:
                     spans.append({"start": a, "end": b, "not_located": True})
                     spans_missing += 1
                     print(f"  not located: {paragraph.get('location')} [{a}:{b}] {text[a:b][:70]!r}")
-        if spans:
-            locator["spans"] = spans
-        locators.append(locator)
-        paragraph.setdefault("value_locators", []).append(locator["id"])
+        if not spans:
+            del locator["spans"]
+        if locator["id"] not in paragraph.setdefault("value_locators", []):
+            paragraph["value_locators"].append(locator["id"])
     share = sentences_found / max(1, sentences_tried)
     print(f"{args.pdf.name}: {layer.pages} pages. Sentences located: {sentences_found} of {sentences_tried} ({share:.0%}). "
           f"Spans located: {spans_total - spans_missing} of {spans_total}. Paragraphs not located at all: {len(unlocated)}.")

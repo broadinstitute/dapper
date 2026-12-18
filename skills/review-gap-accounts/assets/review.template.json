@@ -1,0 +1,53 @@
+{
+  "paper": "the paper's key from paper/meta.json",
+  "reviewer": "who reviewed (a model name or a person)",
+  "encoding_instructions": "skills/paper-to-gap-accounts/SKILL.md, version 0.3.5",
+  "mechanical": {"errors": 0, "warnings": 0},
+  "reviewer_gaps": [
+    {
+      "id": "R1",
+      "missing_knowledge": "one sentence: what was not known or could not be done",
+      "impact": 3,
+      "matched_by": "urn:draft:gap-01",
+      "match": 2,
+      "note": "required when match is below 2: what is lost"
+    }
+  ],
+  "gaps": [
+    {
+      "gap": "urn:draft:gap-01",
+      "account": "urn:draft:account-01",
+      "verdict": "gap",
+      "criteria": {
+        "G1": 2, "G2": 2, "G3": 1, "G4": 2, "G5": 2,
+        "A1": 2, "A2": 2, "A3": 1, "A4": 2, "A5": 2, "A6": 1, "A7": 2, "A8": 2, "A9": 2, "A10": 2
+      },
+      "notes": {
+        "G3": "quote the paper or name a record",
+        "A3": "which decisive result is missing, with its unit id",
+        "A6": "which result names no Activity"
+      },
+      "would_cut": ["urn:draft:claim-01-7"]
+    }
+  ],
+  "paper_criteria": {"P1": 2, "P2": 2, "P3": 1, "P4": 2},
+  "paper_notes": {"P3": "what a reader of the records alone would miss or get wrong"},
+  "records_only_summary": [
+    {"gap": "urn:draft:gap-01", "missing": "from the records alone: what was missing", "found": "from the records alone: what the paper found"}
+  ],
+  "faults": [
+    {
+      "kind": "commission",
+      "type": "stronger",
+      "severity": "major",
+      "record": "urn:draft:claim-01-2",
+      "quote": "main-12: \"the paper's words\"",
+      "what": "the Claim is ASSERTED; the paper writes 'suggests'",
+      "cause": "encoder",
+      "instruction": ""
+    }
+  ],
+  "instruction_proposals": [
+    {"problem": "what in the instructions produced the faults", "faults": [0], "proposal": "the change, worded so it would help on any paper of this kind"}
+  ]
+}

@@ -2,7 +2,7 @@
 name: build-paper-portal
 description: Build a self-contained web page for one paper that has been encoded as DAPPER records - the paper's PDF beside its accounts, claims, evidence and steps, each highlighted where it was read - as a folder of static files that any static host serves (an S3 bucket, GitHub Pages, a folder of a web server, a dashboard's public folder), with nothing to upload or open by hand. Use this whenever someone wants to share, serve, host, publish, deploy, embed or "make a portal / site / dashboard / viewer" for an encoded paper, wants the paper PDF shown next to its DAPPER file or claims on a web page, wants to put the paper viewer in an iframe or another site, or reports that a browser blocked a PDF embedded in a page.
 metadata:
-  version: 0.3.4
+  version: 0.3.5
 ---
 
 # Build a static portal for an encoded paper

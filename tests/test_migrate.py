@@ -200,3 +200,13 @@ def test_a_0_3_3_document_keeps_every_id(name):
     doc = yaml.safe_load((ROOT / "tests" / "fixtures" / "dapper-0.3.3" / f"{name}.yaml").read_text())
     _, ids, notes = migrate(doc, "0.3.3")
     assert ids and all(old == new for old, new in ids.items()) and not notes
+
+
+@pytest.mark.parametrize("name", ["example_account_collection", "example_scientific_account", "example_geneset_graph",
+                                  "example_claim_provenance_trace"])
+def test_a_0_3_4_document_keeps_every_id(name):
+    """0.3.5 changes no shape: documents of the 0.3.4 tag convert with every id kept, though the classes of
+    attribution and provenance now sit in modules of their own."""
+    doc = yaml.safe_load((ROOT / "tests" / "fixtures" / "dapper-0.3.4" / f"{name}.yaml").read_text())
+    _, ids, notes = migrate(doc, "0.3.4")
+    assert ids and all(old == new for old, new in ids.items()) and not notes

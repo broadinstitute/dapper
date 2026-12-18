@@ -102,6 +102,18 @@ DISMECH represents the same idea as a `Discussion` with a `kind`
 (`OPEN_QUESTION`, `KNOWLEDGE_GAP`, `EMERGING_HYPOTHESIS`, ...); `Framing` maps
 to it as a close match.
 
+A framing may also carry `impact`: one or more `ImpactRating`s, each an
+assessor's judgement of how much resolving the question, gap or hypothesis
+would matter to its field. A rating is a value on a stated scale
+(`rating_value`, `worst_rating`, `best_rating`), a `rating_explanation` (the
+field judged for, who would use the answer and what it would let them do) and
+`rated_by`. It is schema.org's `Rating` with the aspect fixed to impact, and
+the explanation carries what a DISMECH Discussion calls its `rationale`. An
+impact rating is an opinion about the framing, not a truth assessment of any
+answer and not a judgement of the work that addresses it. It is not part of
+the framing's id: two accounts that share a gap may rate it differently, and
+rating a deposited gap leaves its id as it was.
+
 ### Question
 
 A **Question** expresses an inquiry that the work aims to address. It identifies

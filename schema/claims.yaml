@@ -1,6 +1,6 @@
 id: https://broadinstitute.github.io/dapper/model/schema/claims.yaml
 name: dapper_claims
-version: 0.3.4
+version: 0.3.5
 title: DAPPER scientific claims
 description: >-
   Scientific reasoning: propositions, attributed assessments and their
@@ -26,6 +26,7 @@ prefixes:
   linkml: https://w3id.org/linkml/
   dismech: https://w3id.org/monarch-initiative/dismech/
   RO: http://purl.obolibrary.org/obo/RO_
+  schema: http://schema.org/
 imports:
   - linkml:types
   - core
@@ -1093,9 +1094,11 @@ classes:
       What a ScientificAccount sets out to address: a Question, a
       KnowledgeGap, or a Hypothesis. An account lists one or more framings in
       order. A framing carries no truth assessment or confidence score, and
-      accounts can share a framing while answering it differently. DISMECH
-      records the same idea as a Discussion with a kind (OPEN_QUESTION,
-      KNOWLEDGE_GAP, EMERGING_HYPOTHESIS, ...).
+      accounts can share a framing while answering it differently. It may
+      carry `impact` ratings: an assessor's judgement of how much resolving
+      the framing would matter to its field, which says nothing about whether
+      any answer is true. DISMECH records the same idea as a Discussion with
+      a kind (OPEN_QUESTION, KNOWLEDGE_GAP, EMERGING_HYPOTHESIS, ...).
     slots:
       - about_entities
     slot_usage:
@@ -1117,6 +1120,66 @@ classes:
         is_a: literal
         mixins: [hashable]
         description: Biological or analytical setting that bounds this framing.
+      impact:
+        mixins: [unhashable]
+        range: ImpactRating
+        multivalued: true
+        inlined: true
+        inlined_as_list: true
+        description: >-
+          How much resolving this framing would matter to its field, as
+          judged by a named assessor: at most one rating per assessor. A
+          rating is the assessor's opinion of the question, gap or hypothesis
+          itself, not of any work that addresses it, and not a truth
+          assessment. Not part of the framing's identity: accounts that share
+          a framing may rate it differently, and rating a deposited framing
+          must not give it a new id. Added in 0.3.5.
+
+  ImpactRating:
+    class_uri: schema:Rating
+    description: >-
+      One assessor's rating of how much resolving a framing (a Question, a
+      KnowledgeGap or a Hypothesis) would matter to the field it belongs to.
+      It is schema.org's Rating with the aspect fixed to impact: a value on a
+      stated scale, a short explanation, and who gave it. The explanation
+      carries what DISMECH's Discussion calls its rationale (why it matters,
+      what hangs on its resolution). A value is never read without its
+      scale, so both ends are required. A value object with no identifier of
+      its own.
+    attributes:
+      rating_value:
+        range: float
+        required: true
+        slot_uri: schema:ratingValue
+        description: >-
+          The rating, between worst_rating and best_rating inclusive.
+      worst_rating:
+        range: float
+        required: true
+        slot_uri: schema:worstRating
+        description: The lowest value of the scale used (least impact).
+      best_rating:
+        range: float
+        required: true
+        slot_uri: schema:bestRating
+        description: The highest value of the scale used (most impact).
+      rating_explanation:
+        required: true
+        pattern: '\S'
+        slot_uri: schema:ratingExplanation
+        close_mappings:
+          - dismech:rationale
+        description: >-
+          Why the assessor gave this rating, in a sentence or two: the field
+          or area the judgement is for, who would use the answer and what it
+          would let them do or know.
+      rated_by:
+        is_a: relationship
+        range: uriorcurie
+        required: true
+        slot_uri: schema:author
+        description: >-
+          The person, group or software agent whose judgement this is.
 
   Question:
     is_a: Framing

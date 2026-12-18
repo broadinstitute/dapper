@@ -183,6 +183,45 @@ def test_locate_writes_places_and_verify_checks_them(tmp_path, sv):
     assert r.returncode == 1 and "measured on other bytes" in r.stdout
 
 
+def test_two_paragraphs_of_one_text_share_a_locator_that_holds_the_spans_of_both(tmp_path):
+    """Two accounts may each quote the same unit of a paper (a knowledge-gap encoding does). Their Paragraphs have
+    the same text, so the same locator: it must place what each of them quotes."""
+    pdf = tmp_path / "tiny.pdf"
+    tiny_pdf(pdf)
+    text = " ".join(LINES[1:4])
+    cite = lambda target, a, b: {"target_id": target, "citation_metadata_revision": 1, "start": a, "end": b,
+                                 "exact_text": text[a:b]}
+    whole = len(LINES[1])
+    document = {
+        "publications": [{"id": "urn:t:pub", "name": "A tiny paper", "title": "A tiny paper"}],
+        "activities": [{"id": "urn:t:run", "name": "A tiny encoding"}],
+        "propositions": [{"id": f"urn:t:prop-{n}", "statement": f"Statement {n}."} for n in (1, 2)],
+        "claims": [{"id": f"urn:t:claim-{n}", "proposition": f"urn:t:prop-{n}", "was_generated_by": "urn:t:run",
+                    "was_attributed_to": ["urn:t:someone"]} for n in (1, 2)],
+        "scientific_accounts": [{"id": f"urn:t:account-{n}", "account_kind": "REPORT", "name": f"Account {n}",
+                                 "component_claims": [f"urn:t:claim-{n}"], "was_generated_by": "urn:t:run",
+                                 "was_attributed_to": ["urn:t:someone"]} for n in (1, 2)],
+        "paragraphs": [{"id": "urn:t:para-1", "scientific_account": "urn:t:account-1", "publication": "urn:t:pub",
+                        "text": text, "citations": [cite("urn:t:claim-1", 0, whole)]},
+                       {"id": "urn:t:para-2", "scientific_account": "urn:t:account-2", "publication": "urn:t:pub",
+                        "text": text, "citations": [cite("urn:t:claim-2", whole + 1, len(text))]}],
+        "was_generated_by_edges": [{"subject": f"urn:t:account-{n}", "predicate": "prov:wasGeneratedBy",
+                                    "object": "urn:t:run"} for n in (1, 2)],
+    }
+    source, out = tmp_path / "doc.yaml", tmp_path / "located.yaml"
+    source.write_text(yaml.safe_dump(document, sort_keys=False))
+    r = subprocess.run([sys.executable, str(REPO_ROOT / "tools/locate_in_pdf.py"), str(source), str(pdf), "--out", str(out)],
+                       capture_output=True, text=True)
+    assert r.returncode == 0 and "Spans located: 2 of 2" in r.stdout, r.stdout + r.stderr
+    located = yaml.safe_load(out.read_text())
+    assert len(located["value_locators"]) == 1
+    locator = located["value_locators"][0]
+    assert [p["value_locators"] for p in located["paragraphs"]] == [[locator["id"]], [locator["id"]]]
+    assert sorted((x["start"], x["end"]) for x in locator["spans"]) == [(0, whole), (whole + 1, len(text))]
+    assert all(x.get("regions") for x in locator["spans"])
+    assert problems(located) == []
+
+
 def test_a_pdf_of_another_text_is_refused(tmp_path):
     pdf = tmp_path / "tiny.pdf"
     tiny_pdf(pdf)

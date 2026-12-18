@@ -11,6 +11,7 @@ Reads `paper/` (written by prepare_paper.py) and the encoder's `output/`:
 
     output/shared.yaml           records several units use (optional)
     output/units/<unit>.yaml     one file per encoded unit: one ScientificAccount, one Paragraph, their records
+    output/gaps/<gap>.yaml       with --gaps, in place of units/: one file per knowledge gap the paper addresses
     output/declined.json         [{"unit": ..., "reason": ..., "attempted": ...}]
     output/could_not_express.json
     output/provenance.yaml       records the provenance trace adds (Datasets, Files, Activities, edges); optional
@@ -41,6 +42,14 @@ What it checks:
               source file is read from that file and must equal the score's value
   kind        every account has an account_kind, and the kind fits the unit (a methods paragraph is a
               PROCEDURE, a legend a DISPLAY); every step of a procedure is quoted from its paragraph
+
+With --gaps it checks a knowledge-gap encoding (the paper-to-gap-accounts skill) instead: one arguing account
+per knowledge gap the paper addresses, in `output/gaps/<gap>.yaml`, expressed by one Paragraph for each unit of
+the paper it quotes. There is no unit coverage: a unit nothing quotes is simply not in the encoding. In place
+of `coverage` and `kind` it checks:
+  gap         every account is framed by a KnowledgeGap that carries an impact rating; the gap and every
+              component Claim are quoted from the paper by a Paragraph of the account; the account names the
+              Claims that answer the gap, and each can be followed to what backs it
 """
 from __future__ import annotations
 
@@ -62,6 +71,9 @@ HERE = Path(__file__).resolve().parent
 AUTHORS = "urn:paper:authors"
 EXTRACTOR = "urn:paper:extractor"
 EXTRACTOR_AGENT = "urn:dapper:agent:paper-to-scientific-accounts"
+GAP_EXTRACTOR_AGENT = "urn:dapper:agent:paper-to-gap-accounts"
+# The scale the gap skill rates impact on; the checker supplies it, so an encoder writes only the value.
+IMPACT_SCALE = (1, 5)
 PUBLICATION = "urn:paper:publication"
 ACTIVITY_AUTHORING = "urn:paper:activity-authoring"
 ACTIVITY_EXTRACTION = "urn:paper:activity-extraction"
@@ -129,8 +141,16 @@ def check_versions(root: Path, skill_dir: Path = HERE.parent) -> None:
                  f"same release (see docs/guides/paper-skills.md in DAPPER)")
 
 
+class _Loader(yaml.SafeLoader):
+    """Reads `5e-9` and `1.2e9` as numbers. YAML 1.1 wants a point and a signed exponent, and gives text without."""
+
+
+_Loader.add_implicit_resolver("tag:yaml.org,2002:float", re.compile(r"^[-+]?(\d+\.?\d*|\.\d+)[eE][-+]?\d+$"),
+                              list("-+0123456789."))
+
+
 def load_yaml(path: Path) -> dict:
-    data = yaml.safe_load(path.read_text()) or {}
+    data = yaml.load(path.read_text(), Loader=_Loader) or {}  # noqa: S506 (a SafeLoader)
     if not isinstance(data, dict):
         raise ValueError(f"{path.name}: the top level must be a mapping of record groups")
     return data
@@ -155,8 +175,8 @@ class Check:
         return sum(1 for f in self.findings if f["severity"] == "error")
 
 
-def merge(ws: Path, only: str | None, out: Check) -> tuple[dict, dict[str, str]]:
-    """One document from the fixed records, shared.yaml and every unit file. Returns it and {record id: file}."""
+def merge(ws: Path, only: str | None, out: Check, folder: str = "units") -> tuple[dict, dict[str, str]]:
+    """One document from the fixed records, shared.yaml and every unit (or gap) file. Returns it and {record id: file}."""
     doc: dict = {}
     origin: dict[str, str] = {}
     seen: dict[str, dict] = {}
@@ -167,7 +187,7 @@ def merge(ws: Path, only: str | None, out: Check) -> tuple[dict, dict[str, str]]
         files.append(ws / "output" / "provenance.yaml")
     # A one-unit check still reads every unit file: a Claim may cite, or be evidence for, a record of
     # another unit. What it reports is narrowed to the one unit afterwards.
-    files += sorted((ws / "output" / "units").glob("*.yaml"))
+    files += sorted((ws / "output" / folder).glob("*.yaml"))
     for path in files:
         try:
             part = load_yaml(path)
@@ -859,7 +879,7 @@ def _source_data_status(e: dict, item: dict, ids: dict, verified: bool, where: s
     return status
 
 
-def supply_paper_structure(ws: Path, doc: dict, version: str, out: Check) -> None:
+def supply_paper_structure(ws: Path, doc: dict, version: str, out: Check, gaps: bool = False) -> None:
     """Pointers, what legends describe, figure provenance on claims, and the collection of the accounts."""
     units = {u["id"]: u for u in json.loads((ws / "paper" / "units.json").read_text())}
     meta = json.loads((ws / "paper" / "meta.json").read_text())
@@ -922,15 +942,29 @@ def supply_paper_structure(ws: Path, doc: dict, version: str, out: Check) -> Non
     members = list(dict.fromkeys(p["scientific_account"] for p in paragraphs if p.get("scientific_account")))
     members += [a["id"] for a in doc.get("scientific_accounts") or [] if a["id"] not in members]
     if members:
+        key = meta.get("key") or meta["pmcid"].lower()
         doc["account_collections"] = [{
-            "id": "urn:paper:collection", "name": f"{meta['title']}, encoded",
-            "description": coverage_statement(meta, units, paragraphs),
-            "collection_key": meta.get("key") or meta["pmcid"].lower(), "version": version, "publication": PUBLICATION,
+            "id": "urn:paper:collection",
+            "name": f"{meta['title']}, " + ("its knowledge gaps encoded" if gaps else "encoded"),
+            "description": gap_statement(meta, doc, paragraphs) if gaps else coverage_statement(meta, units, paragraphs),
+            # a gap encoding is not a version of the paragraph-by-paragraph encoding of the same paper
+            "collection_key": f"{key}-gaps" if gaps else key, "version": version, "publication": PUBLICATION,
             "members": members, "n_members": len(members),
             "was_generated_by": ACTIVITY_EXTRACTION, "was_attributed_to": [EXTRACTOR],
             "was_derived_from": ["urn:paper:file-xml"]}]
         doc.setdefault("was_generated_by_edges", []).append(
             {"subject": "urn:paper:collection", "predicate": "prov:wasGeneratedBy", "object": ACTIVITY_EXTRACTION})
+
+
+def gap_statement(meta: dict, doc: dict, paragraphs: list[dict]) -> str:
+    """What a gap encoding holds, so a reader knows it is a structured summary and not the whole paper."""
+    paper = meta.get("pmcid") or f"the manuscript {meta['title']!r}"
+    n = len(doc.get("scientific_accounts") or [])
+    quoted = len({str(p.get("location") or "").split(":")[0] for p in paragraphs})
+    return (f"ScientificAccounts for {paper}, one for each knowledge gap the paper addresses ({n}): the gap, the "
+            f"Claims in which the paper answers it, the evidence behind them and where each is stated ({quoted} "
+            "units of the paper are quoted). Not an encoding of every paragraph: what the paper says outside "
+            "these gaps has no records here, and their absence says nothing about the paper.")
 
 
 def coverage_statement(meta: dict, units: dict, paragraphs: list[dict]) -> str:
@@ -1112,6 +1146,132 @@ def coverage(ws: Path, doc: dict, only: str | None, out: Check) -> dict:
     return status
 
 
+def check_gap_accounts(ws: Path, doc: dict, out: Check) -> dict:
+    """A knowledge-gap encoding: each account is framed by a rated gap, quoted from the paper, and answers it.
+
+    Returns {account id: "encoded"}; a gap encoding has no units to cover.
+    """
+    units = {u["id"]: u for u in json.loads((ws / "paper" / "units.json").read_text())}
+    accounts = {a.get("id"): a for a in doc.get("scientific_accounts") or []}
+    gaps = {g.get("id"): g for g in doc.get("knowledge_gaps") or []}
+    claims = {c.get("id"): c for c in doc.get("claims") or []}
+    evidence = {e.get("id"): e for e in doc.get("evidence_items") or []}
+    propositions = {r.get("id"): r for r in doc.get("propositions") or []}
+    quoted: dict[str, set[str]] = {}   # account -> ids its Paragraphs quote
+    seen: set[tuple] = set()
+    for p in doc.get("paragraphs") or []:
+        pid, uid, aid = p.get("id"), p.get("location"), p.get("scientific_account")
+        if uid not in units:
+            out.add("error", "gap", str(pid), "Paragraph.location must be a unit id from paper/units.json")
+            continue
+        if p.get("text") != units[uid]["text"]:
+            out.add("error", "verbatim", str(pid), f"Paragraph.text is not the text of {uid} in paper/units.json; "
+                    "leave text out and the check supplies it")
+        if aid not in accounts:
+            out.add("error", "gap", str(pid), "scientific_account does not name an account in this encoding")
+            continue
+        if (aid, uid) in seen:
+            out.add("error", "gap", str(pid), f"a second Paragraph of {aid} at {uid}; one Paragraph per account "
+                    "and unit, holding every span of that unit the account quotes")
+        seen.add((aid, uid))
+        if not p.get("citations"):
+            out.add("error", "gap", str(pid), f"quotes nothing: a Paragraph is here only to quote the words of "
+                    f"{uid} that state a gap or a Claim of its account")
+        quoted.setdefault(aid, set()).update(c.get("target_id") for c in p.get("citations") or []
+                                             if isinstance(c, dict))
+    low, high = IMPACT_SCALE
+    framing = {f for a in accounts.values() for f in a.get("framing") or []}
+    for gid, g in gaps.items():
+        ratings = g.get("impact")
+        if not isinstance(ratings, list) or not ratings:
+            if gid in framing:  # a gap an account only identifies as still open may go unrated
+                out.add("error", "gap", str(gid), f"rate the gap: impact: [{{rating_value: {low}-{high}, "
+                        "rating_explanation: the field, who would use the answer and what it lets them do}]")
+            continue
+        for r in ratings:
+            if not isinstance(r, dict):
+                continue
+            r.setdefault("worst_rating", low)
+            r.setdefault("best_rating", high)
+            r.setdefault("rated_by", EXTRACTOR)
+            value = r.get("rating_value")
+            if type(value) not in (int, float) or not r["worst_rating"] <= value <= r["best_rating"]:
+                out.add("error", "gap", str(gid), f"impact rating_value must be a number from {r['worst_rating']} "
+                        f"to {r['best_rating']}, not {value!r}")
+    framed = set()
+    status = {}
+    for aid, a in accounts.items():
+        status[aid] = "encoded"
+        if a.get("account_kind") not in ARGUING:
+            out.add("error", "gap", str(aid), f"account_kind {a.get('account_kind')!r}: a gap account argues. "
+                    "REPORT when the paper's own work addresses the gap, APPRAISAL when it addresses it by "
+                    "argument from other work")
+        for field in ("framing", "identified_gaps", "component_claims", "conclusion_claims"):
+            if any(not isinstance(x, str) for x in a.get(field) or []):
+                out.add("error", "gap", str(aid), f"{field} lists ids: write each record under its own group "
+                        "(knowledge_gaps, claims) and name its id here")
+        own = [f for f in a.get("framing") or [] if isinstance(f, str) and f in gaps]
+        framed.update(own)
+        if own and not a.get("name"):
+            # what a reader sees in a list of the paper's accounts: the question, not the account's kind
+            a["name"] = "Knowledge gap: " + " ".join(str(gaps[own[0]].get("text") or "").split())
+        if not own:
+            out.add("error", "gap", str(aid), "framing names no KnowledgeGap: a gap account is the account of "
+                    "one knowledge gap the paper addresses")
+        if aid not in quoted:
+            out.add("error", "gap", str(aid), "no Paragraph expresses this account: write one Paragraph for each "
+                    "unit of the paper it quotes")
+            continue
+        for gid in own:
+            if gid not in quoted[aid]:
+                out.add("error", "gap", str(aid), f"{gid} is quoted nowhere: cite, from a Paragraph of this "
+                        "account, the words that state the gap or that it is inferred from")
+        component = [c for c in a.get("component_claims") or [] if c in claims]
+        for cid in component:
+            if cid not in quoted[aid]:
+                out.add("error", "gap", str(aid), f"{cid} is quoted nowhere: cite, from a Paragraph of this "
+                        "account, the words of the paper that state it")
+        conclusions = [c for c in a.get("conclusion_claims") or [] if c in claims]
+        if not conclusions:
+            out.add("error", "gap", str(aid), "conclusion_claims is empty: name the Claims in which the paper "
+                    "answers this gap")
+        for cid in conclusions:
+            c = claims[cid]
+            items = [evidence[e] for e in c.get("has_evidence") or [] if e in evidence]
+            rests = [s for e in items for s in e.get("source_claims") or []]
+            if not rests and not c.get("was_generated_by"):
+                out.add("error", "gap", str(cid), "an answer to the gap must be followable to what backs it: add "
+                        "evidence items whose source_claims are the result Claims it rests on, or, when it is "
+                        "itself a result, name the Activity that produced it in was_generated_by")
+            for s in rests:
+                if s in claims and s not in component:
+                    out.add("warning", "gap", str(cid), f"rests on {s}, which is not among the account's "
+                            "component_claims: list it, so the account holds its own evidence")
+        backing = {s for cid in component for e in claims[cid].get("has_evidence") or [] if e in evidence
+                   for s in evidence[e].get("source_claims") or []}
+        for cid in component:
+            c = claims[cid]
+            kind = (propositions.get(c.get("proposition")) or {}).get("proposition_kind")
+            cited = any((evidence.get(e) or {}).get("reference") for e in c.get("has_evidence") or [])
+            rests = any((evidence.get(e) or {}).get("source_claims") for e in c.get("has_evidence") or [])
+            # A premise (a statement about earlier work) and a conclusion drawn from other Claims have no
+            # experiment of their own; a result that something rests on does.
+            if kind == "RESULT" and cid in backing and not c.get("was_generated_by") and not cited and not rests:
+                out.add("warning", "gap", str(cid), "a result that an answer rests on, with no was_generated_by: "
+                        "name the experiment or analysis (an Activity, named as the paper names it) that "
+                        "produced it, or, if it is a result of earlier work, give the reference as evidence")
+            if c.get("was_generated_by") and cid not in conclusions and cid not in backing:
+                out.add("warning", "gap", str(cid), "a result of this paper that is neither one of the account's "
+                        "conclusion_claims nor evidence for any Claim of the account: if the paper says it bears "
+                        "on an answer, add the evidence item; if it answers the gap itself, list it in "
+                        "conclusion_claims; otherwise leave it out")
+    for gid in gaps:
+        identified = any(gid in (a.get("identified_gaps") or []) for a in accounts.values())
+        if gid not in framed and not identified:
+            out.add("error", "gap", str(gid), "no account is framed by this gap and none identifies it")
+    return status
+
+
 def check_quotes(ws: Path, doc: dict, out: Check) -> None:
     units = json.loads((ws / "paper" / "units.json").read_text())
     haystack = [normalise(u["text"]) for u in units]
@@ -1271,6 +1431,31 @@ def check_terms(ws: Path, doc: dict, out: Check) -> dict:
     return labels
 
 
+def gap_metrics(doc: dict) -> list[dict]:
+    """Per gap account: how big it is and how much of it is connected. One row a reader can take in at a glance."""
+    claims = {c["id"]: c for c in doc.get("claims") or []}
+    evidence = {e["id"]: e for e in doc.get("evidence_items") or []}
+    gaps = {g["id"]: g for g in doc.get("knowledge_gaps") or []}
+    rows = []
+    for a in doc.get("scientific_accounts") or []:
+        component = [claims[c] for c in a.get("component_claims") or [] if c in claims]
+        items = [evidence[e] for c in component for e in c.get("has_evidence") or [] if e in evidence]
+        paragraphs = [p for p in doc.get("paragraphs") or [] if p.get("scientific_account") == a["id"]]
+        gap = next((gaps[f] for f in a.get("framing") or [] if f in gaps), {})
+        rows.append({
+            "account": a["id"], "account_kind": a.get("account_kind"), "gap": gap.get("text"),
+            "impact": [r.get("rating_value") for r in gap.get("impact") or []],
+            "claims": len(component), "conclusion_claims": len(a.get("conclusion_claims") or []),
+            "claims_about_earlier_work": sum(1 for c in component if any(
+                (evidence.get(e) or {}).get("reference") for e in c.get("has_evidence") or [])),
+            "claims_with_score": sum(1 for c in component if c.get("has_score")),
+            "claims_with_figure_or_table": sum(1 for c in component if c.get("source_locator")),
+            "evidence_links_between_claims": sum(1 for e in items if e.get("source_claims")),
+            "identified_gaps": len(a.get("identified_gaps") or []),
+            "units_quoted": len(paragraphs), "spans_quoted": sum(len(p.get("citations") or []) for p in paragraphs)})
+    return rows
+
+
 def metrics_of(doc: dict, status: dict, origin: dict[str, str], labels: dict, units: dict) -> dict:
     count = {group: len(items) for group, items in doc.items() if isinstance(items, list)}
     claims = {c["id"]: c for c in doc.get("claims") or []}
@@ -1387,8 +1572,11 @@ def main() -> int:
     parser.add_argument("--workspace", required=True, type=Path)
     parser.add_argument("--dapper", help="DAPPER checkout to check against (default: $DAPPER_HOME, else the one this script is in)")
     parser.add_argument("--offline", action="store_true", help="skip ontology-term lookups")
-    parser.add_argument("--unit", help="check one unit file (with shared.yaml) instead of the whole paper")
-    parser.add_argument("--extractor", default=EXTRACTOR_AGENT, help="IRI of the agent the accounts are attributed to")
+    parser.add_argument("--unit", help="check one unit file (with shared.yaml) instead of the whole paper; "
+                        "with --gaps, one gap file of output/gaps/ (its name without .yaml)")
+    parser.add_argument("--gaps", action="store_true", help="check a knowledge-gap encoding (output/gaps/*.yaml: "
+                        "one account per gap the paper addresses) instead of a paragraph-by-paragraph one")
+    parser.add_argument("--extractor", help="IRI of the agent the accounts are attributed to (default: the skill's)")
     parser.add_argument("--version", default="1", help="version label of this encoding of the paper (default 1)")
     parser.add_argument("--quiet", action="store_true")
     args = parser.parse_args()
@@ -1402,18 +1590,23 @@ def main() -> int:
     from scientific_claims import check_scientific_content, index_document
 
     out = Check()
-    doc, origin = merge(ws, args.unit, out)
+    folder = "gaps" if args.gaps else "units"
+    if not args.gaps and (ws / "output" / "gaps").is_dir() and not (ws / "output" / "units").is_dir():
+        parser.error("this workspace holds a knowledge-gap encoding (output/gaps/); check it with --gaps")
+    args.extractor = args.extractor or (GAP_EXTRACTOR_AGENT if args.gaps else EXTRACTOR_AGENT)
+    doc, origin = merge(ws, args.unit, out, folder)
     if args.unit and f"{args.unit}.yaml" not in origin.values():
-        out.add("error", "coverage", args.unit, f"output/units/{args.unit}.yaml has no records")
+        out.add("error", "coverage", args.unit, f"output/{folder}/{args.unit}.yaml has no records")
     units = {u["id"]: u for u in json.loads((ws / "paper" / "units.json").read_text())}
     sv = di.load_schema(root / "schema" / "dapper.yaml")
     modern = "AccountCollection" in sv.all_classes()  # a DAPPER with the paper-encoding classes
     complete_paragraphs(ws, doc, out)
-    status = coverage(ws, doc, args.unit, out)
+    status = check_gap_accounts(ws, doc, out) if args.gaps else coverage(ws, doc, args.unit, out)
     if modern:
-        supply_paper_structure(ws, doc, args.version, out)
+        supply_paper_structure(ws, doc, args.version, out, gaps=args.gaps)
         supply_step_pointers(doc, out)
-        check_kinds(ws, doc, out)
+        if not args.gaps:
+            check_kinds(ws, doc, out)
         check_procedures(doc, out)
         check_conventions(doc, out)
     skeleton = provenance_skeleton(doc, units) if modern else []
@@ -1486,7 +1679,11 @@ def main() -> int:
             (ws / "output" / "minted.yaml").write_text(yaml.safe_dump(minted, sort_keys=False, allow_unicode=True,
                                                                       width=120))
             (ws / "output" / "id_map.json").write_text(json.dumps(mapping, indent=2) + "\n")
-            metrics = metrics_of(minted, status, {mapping.get(k, k): v for k, v in origin.items()}, labels, units)
+            metrics = metrics_of(minted, {} if args.gaps else status,
+                                 {mapping.get(k, k): v for k, v in origin.items()}, labels, units)
+            if args.gaps:
+                del metrics["coverage"], metrics["coverage_by_kind"], metrics["per_unit"]
+                metrics["gaps"] = gap_metrics(minted)
             if provenance is not None:
                 metrics["provenance"] = provenance
             (ws / "output" / "metrics.json").write_text(json.dumps(metrics, indent=2, ensure_ascii=False) + "\n")
@@ -1521,8 +1718,13 @@ def main() -> int:
         if len(notes) > 3:
             print(f"  … and {len(notes) - 3} more note(s) in output/check.json")
         c = summary["coverage"]
-        print(f"\n{c['encoded']} encoded, {c['declined']} declined, {c['missing']} missing; "
-              f"{summary['errors']} error(s), {summary['warnings']} warning(s)")
+        if args.gaps:
+            what = (f"output/gaps/{args.unit}.yaml, read with the other {max(c['encoded'] - 1, 0)} gap file(s)"
+                    if args.unit else f"{c['encoded']} gap account(s)")
+            print(f"\n{what}; {summary['errors']} error(s), {summary['warnings']} warning(s)")
+        else:
+            print(f"\n{c['encoded']} encoded, {c['declined']} declined, {c['missing']} missing; "
+                  f"{summary['errors']} error(s), {summary['warnings']} warning(s)")
         prepared, mine = meta.get("dapper_version"), skill_version(HERE.parent)
         if prepared and mine and prepared != mine:
             print(f"NOTE: this workspace was prepared with DAPPER {prepared}; you are checking it with {mine}. Errors in "

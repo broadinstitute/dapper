@@ -643,20 +643,34 @@ AUTHOR_START = re.compile(r"^(?:(?:van|von|de|der|den|del|da|di|du|dos|le|la|ter
 
 def references_from(blocks: list[dict], vocab: set[str], breaks: bool = True) -> list[dict]:
     lines = [l for b in blocks for l in b["lines"]]
-    left = min((l["x0"] for l in lines), default=0)
-    # A numbered entry starts with its number at the list's left edge: "12.", "[12]", "12 ".
-    starts = [i for i, l in enumerate(lines)
-              if re.match(r"^\[?\d{1,3}[\].)]?\s+\S", line_text(l)) and l["x0"] <= left + 3]
+    # The left edge an entry starts at. A list set in two columns has one in each column of each page: measured
+    # against the leftmost of them all, every entry of a right-hand column would read as the tail of the entry
+    # before it.
+    edges: dict[tuple, float] = {}
+    for l in lines:
+        column = (l.get("page"), l.get("column"))
+        edges[column] = min(edges.get(column, l["x0"]), l["x0"])
+
+    def left(l: dict) -> float:
+        return edges[(l.get("page"), l.get("column"))]
+
+    # A numbered entry starts with its number at the list's left edge: "12.", "[12]", "12 ". Where the page's
+    # columns were not told apart, the edges are read from the numbered lines themselves: the positions many of
+    # them start at (a turned line that happens to begin with a number starts at one few do).
+    numbered = [l for l in lines if re.match(r"^\[?\d{1,3}[\].)]?\s+\S", line_text(l))]
+    at = Counter(round(l["x0"]) for l in numbered)
+    common = [x for x, n in at.items() if n >= max(2, 0.15 * max(at.values()))]
+    starts = [i for i, l in enumerate(lines) if any(l is n for n in numbered)
+              and (l["x0"] <= left(l) + 3 or any(abs(l["x0"] - x) <= 2 for x in common))]
     entries: list[list[dict]] = []
     if len(starts) >= 2 and len(starts) >= 0.3 * len(blocks):
         for a, b in zip(starts, starts[1:] + [len(lines)]):
             entries.append(lines[a:b])
     else:
-        left = min((l["x0"] for l in lines), default=0)
-        hanging = [l for l in lines if l["x0"] > left + 4]
+        hanging = [l for l in lines if l["x0"] > left(l) + 4]
         if hanging and len(hanging) < len(lines):
             for l in lines:
-                if l["x0"] <= left + 4 or not entries:
+                if l["x0"] <= left(l) + 4 or not entries:
                     entries.append([l])
                 else:
                     entries[-1].append(l)

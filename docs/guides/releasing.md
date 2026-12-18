@@ -10,8 +10,8 @@ from the release before it, and a release cannot be published without one.
 is not valid under the new one, or would mint a different identifier, the release must include a step in
 `converter/migrate.py` that converts it. The step must either convert faithfully or refuse.
 
-DAPPER owns these converters, not the stores that use them. A store such as the claims repository vendors
-DAPPER and runs its converter. It never writes its own.
+DAPPER owns these converters, not the stores that use them. A store such as the claims repository installs
+a DAPPER release and runs its converter. It never writes its own.
 
 A release that changes no shape still adds an entry to `STEPS`, mapping the previous version to the new one
 with a step that changes nothing. That records that the move was checked.
@@ -75,6 +75,14 @@ uv run converter/migrate.py old.yaml --from 0.3.0-a1 -o new.yaml --id-map ids.js
 `--to` defaults to this checkout's version. A checkout mints only its own version, so check out the target
 release's tag to convert to it. `--dismech-pages pages.json` supplies `{disease CURIE: DISMECH page URL}` for
 0.2.1 records whose DISMECH fields name a disease but no page.
+
+## 0.3.4 to 0.3.5
+
+Nothing changes shape. 0.3.5 moves the classes of attribution and provenance out of `schema/core.yaml` into
+`schema/attribution.yaml` and `schema/provenance.yaml` without changing one of them, and adds an optional
+`impact` rating to `Framing` (a knowledge gap, a question, a hypothesis) that is not part of a record's
+identity. It also adds the skills that encode a paper by its knowledge gaps. So every 0.3.4 record is valid as
+it is and keeps its id. The step changes nothing.
 
 ## 0.3.3 to 0.3.4
 

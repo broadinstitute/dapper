@@ -410,3 +410,27 @@ def test_a_workspace_from_an_older_release_is_noted(prepared, tmp_path):
     (ws / "paper" / "meta.json").write_text(json.dumps(meta))
     _, _, printed = paper_skill.check(ws)
     assert "prepared with DAPPER 0.3.1" in printed and "Do not prepare the paper again" in printed
+
+
+def test_a_reference_list_set_in_two_columns_keeps_the_entries_of_both():
+    """Entries of the right-hand column start at that column's edge, not at the list's leftmost one; measured
+    against the leftmost, they would all be read as the tail of the left column's last entry."""
+    manuscript = module("manuscript")
+
+    def line(text: str, x0: float, top: float) -> dict:
+        words, x = [], x0
+        for token in text.split():
+            words.append({"text": token, "x0": x, "x1": x + 5 * len(token), "sup": False})
+            x += 5 * len(token) + 3
+        return {"words": words, "x0": x0, "x1": x, "top": top, "size": 8, "page": 9, "column": "full"}
+
+    def entry(n: int, x0: float, top: float) -> list[dict]:
+        return [line(f"{n}. Author{n}, A. B. et al. A study of thing {n}. J. Exampl.", x0, top),
+                line(f"{n + 10}, 100–{n + 110} (2020).", x0 + 17, top + 10)]   # a turned line that starts with a number
+
+    left = [l for n in range(1, 7) for l in entry(n, 40, 100 + 20 * n)]
+    right = [l for n in range(7, 13) for l in entry(n, 306, 100 + 20 * (n - 6))]
+    references = manuscript.references_from([{"lines": left}, {"lines": right}], set())
+    assert [r["label"] for r in references] == [str(n) for n in range(1, 13)]
+    assert references[5]["citation"].endswith("16, 100–116 (2020).")
+    assert references[6]["citation"].startswith("Author7, A. B. et al.")
