@@ -1,6 +1,6 @@
 # DAPPER as an installable package, so an application pins a release instead of vendoring a copy:
 #
-#     dapper-model @ git+https://github.com/broadinstitute/dapper@0.3.5
+#     dapper-model @ git+https://github.com/broadinstitute/dapper@0.3.5-a1
 #
 # Nothing in the repository moves. DAPPER's modules are standalone scripts that find the schema and each other by
 # their place in the repository (identity/dapper_identity.py reads ../schema/dapper.yaml), so the wheel ships the

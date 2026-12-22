@@ -76,9 +76,9 @@ uv run converter/migrate.py old.yaml --from 0.3.0-a1 -o new.yaml --id-map ids.js
 release's tag to convert to it. `--dismech-pages pages.json` supplies `{disease CURIE: DISMECH page URL}` for
 0.2.1 records whose DISMECH fields name a disease but no page.
 
-## 0.3.4 to 0.3.5
+## 0.3.4 to 0.3.5-a1
 
-Nothing changes shape. 0.3.5 moves the classes of attribution and provenance out of `schema/core.yaml` into
+Nothing changes shape. 0.3.5-a1 moves the classes of attribution and provenance out of `schema/core.yaml` into
 `schema/attribution.yaml` and `schema/provenance.yaml` without changing one of them, and adds an optional
 `impact` rating to `Framing` (a knowledge gap, a question, a hypothesis) that is not part of a record's
 identity. It also adds the skills that encode a paper by its knowledge gaps. So every 0.3.4 record is valid as

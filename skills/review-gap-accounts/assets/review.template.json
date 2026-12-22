@@ -1,7 +1,7 @@
 {
   "paper": "the paper's key from paper/meta.json",
   "reviewer": "who reviewed (a model name or a person)",
-  "encoding_instructions": "skills/paper-to-gap-accounts/SKILL.md, version 0.3.5",
+  "encoding_instructions": "skills/paper-to-gap-accounts/SKILL.md, version 0.3.5-a1",
   "mechanical": {"errors": 0, "warnings": 0},
   "reviewer_gaps": [
     {

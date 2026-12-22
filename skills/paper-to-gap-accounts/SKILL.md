@@ -2,7 +2,7 @@
 name: paper-to-gap-accounts
 description: Encode a paper into DAPPER as a short structured summary built around the knowledge gaps it addresses - one ScientificAccount per gap, holding the gap (rated for how much closing it matters), the Claims in which the paper answers it, the evidence behind each, how that evidence was produced, and where each is stated in the paper's PDF. Use this whenever someone wants the main claims, the contribution or the "what gap does this paper fill" of a paper as DAPPER records; asks for a structured summary, a claim-level digest or the knowledge gaps of a methods, resource or research paper; or says a paragraph-by-paragraph encoding is too fine-grained to reason over. For a record of every paragraph, legend and methods step, use paper-to-scientific-accounts instead.
 metadata:
-  version: 0.3.5
+  version: 0.3.5-a1
 ---
 
 # Encode a paper by the knowledge gaps it addresses

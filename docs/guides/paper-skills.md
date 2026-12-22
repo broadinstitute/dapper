@@ -34,12 +34,12 @@ transcribe every sentence: plans and speculation are left out.
 
 ## Install
 
-1. Clone DAPPER and check out the 0.3.5 release:
+1. Clone DAPPER and check out the 0.3.5-a1 pre-release:
 
    ```bash
    git clone git@github.com:broadinstitute/dapper.git ~/src/dapper
    cd ~/src/dapper
-   git checkout 0.3.5
+   git checkout 0.3.5-a1
    ```
 
 2. Link the skills into your personal Claude Code skills folder. Link them rather than copy them: the
@@ -70,7 +70,7 @@ The [`skills`](https://github.com/vercel-labs/skills) command-line tool (Node.js
 from a GitHub repository. It copies the skill folders, so the copies cannot find the DAPPER checkout by
 themselves: you still clone DAPPER, and you tell the skills where it is with `DAPPER_HOME`.
 
-1. Clone DAPPER and check out 0.3.5, as in step 1 above.
+1. Clone DAPPER and check out 0.3.5-a1, as in step 1 above.
 2. Set `DAPPER_HOME` in your shell profile (`~/.zshrc` or `~/.bashrc`), then open a new terminal:
 
    ```bash
@@ -80,22 +80,22 @@ themselves: you still clone DAPPER, and you tell the skills where it is with `DA
 3. Install the skills at the same release as the clone, for Claude Code or for Codex:
 
    ```bash
-   npx skills add broadinstitute/dapper@0.3.5 \
+   npx skills add broadinstitute/dapper@0.3.5-a1 \
      --skill paper-to-scientific-accounts --skill review-paper-accounts --skill paper-to-gap-accounts \
      --skill review-gap-accounts --skill build-paper-portal -g -a claude-code
-   npx skills add broadinstitute/dapper@0.3.5 \
+   npx skills add broadinstitute/dapper@0.3.5-a1 \
      --skill paper-to-scientific-accounts --skill review-paper-accounts --skill paper-to-gap-accounts \
      --skill review-gap-accounts --skill build-paper-portal -g -a codex
    ```
 
    `-g` installs them for every project; `-a claude-code` or `-a codex` picks the agent (give both lines to
-   install for both). `@0.3.5` pins the release tag, the same one the clone is on.
+   install for both). `@0.3.5-a1` pins the release tag, the same one the clone is on.
 
 4. Check as in step 3 above. In Claude Code, type `/` and look for `/paper-to-scientific-accounts`. In Codex,
    type `/skills` to list them; name one in a prompt with `$paper-to-scientific-accounts`. Start Codex from a
    terminal where `DAPPER_HOME` is set, since the skills' scripts read it.
 
-Each skill carries its release in its front matter (`metadata.version`, for example `0.3.5`), the same as
+Each skill carries its release in its front matter (`metadata.version`, for example `0.3.5-a1`), the same as
 `schema/dapper.yaml` in the clone. The checker compares the two and stops with `this skill is version … but the
 DAPPER checkout … is …` when they differ, so an old skill is never run against a newer schema, or the other way
 round.

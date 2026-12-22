@@ -5,14 +5,16 @@ related biomedical knowledge products.
 
 ## Release
 
-Use [0.3.5](https://github.com/broadinstitute/dapper/releases/tag/0.3.5)
-to pin the model described here ([release notes](docs/releases/0.3.5.md)). It is
+Use [0.3.5-a1](https://github.com/broadinstitute/dapper/releases/tag/0.3.5-a1)
+to pin the model described here ([release notes](docs/releases/0.3.5-a1.md)). It is a pre-release of 0.3.5:
+identifiers will change once more before 0.3.5, and that release's converter will carry 0.3.5-a1 records
+forward. 0.3.5-a1 is
 0.3.4 with attribution and provenance in schema modules of their own, an impact rating on a knowledge gap, and
 skills that encode a paper by the knowledge gaps it addresses. 0.3.4 is
 0.3.3 as a Python package an application installs from the tag, in place of a vendored copy:
 
 ```toml
-dependencies = ["dapper-model @ git+https://github.com/broadinstitute/dapper@0.3.5"]
+dependencies = ["dapper-model @ git+https://github.com/broadinstitute/dapper@0.3.5-a1"]
 ```
 
 `dapper.root()` is then the folder that holds `schema/`, `identity/`, `converter/` and `lint/`

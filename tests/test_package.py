@@ -45,6 +45,14 @@ def schema_version() -> str:
     return re.search(r"(?m)^version:\s*(\S+)", (REPO_ROOT / "schema" / "dapper.yaml").read_text()).group(1)
 
 
+def package_version() -> str:
+    """The version as the build writes it in the wheel's file name. A pre-release is normalised: the schema's
+    0.3.5-a1 is 0.3.5a1 there, while dapper.__version__ stays the schema's spelling."""
+    from packaging.version import Version
+
+    return str(Version(schema_version()))
+
+
 def test_in_a_checkout_the_root_is_the_repository():
     assert dapper.root() == REPO_ROOT
     assert dapper.__version__ == schema_version()
@@ -147,7 +155,7 @@ def wheel(tmp_path_factory) -> zipfile.ZipFile:
 
 def test_a_built_wheel_holds_the_release_laid_out_as_the_repository(wheel):
     names = set(wheel.namelist())
-    assert Path(wheel.filename).name.startswith(f"dapper_model-{schema_version()}-")
+    assert Path(wheel.filename).name.startswith(f"dapper_model-{package_version()}-")
     for path in VENDORED:
         inside = f"dapper/{path}"
         assert inside in names, f"{path} is not in the wheel"
@@ -158,6 +166,8 @@ def test_a_built_wheel_holds_the_release_laid_out_as_the_repository(wheel):
     stray = [n for n in names if "__pycache__" in n or n.endswith(".pyc") or n.endswith(".DS_Store")]
     assert not stray, stray
     metadata = wheel.read(next(n for n in names if n.endswith(".dist-info/METADATA"))).decode()
-    assert "Name: dapper-model\n" in metadata and f"Version: {schema_version()}" in metadata
+    # The build normalises the file name; the metadata carries either spelling, depending on the backend's release.
+    assert "Name: dapper-model\n" in metadata
+    assert any(f"Version: {v}\n" in metadata for v in (schema_version(), package_version())), metadata[:200]
     entry = wheel.read(next(n for n in names if n.endswith(".dist-info/entry_points.txt"))).decode()
     assert "dapper = dapper.__main__:main" in entry

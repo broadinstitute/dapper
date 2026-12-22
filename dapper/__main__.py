@@ -1,6 +1,6 @@
 """Run one of DAPPER's command-line scripts from an installed release.
 
-    dapper version                                  # 0.3.5
+    dapper version                                  # 0.3.5-a1
     dapper root                                     # the folder that holds schema/, identity/, ...
     dapper manifest                                 # the release and the SHA-256 of each file
     dapper dapper_identity verify-vectors           # identity/dapper_identity.py verify-vectors
