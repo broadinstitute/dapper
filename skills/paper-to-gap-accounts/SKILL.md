@@ -2,7 +2,7 @@
 name: paper-to-gap-accounts
 description: Encode a paper into DAPPER as a short structured summary built around the knowledge gaps it addresses - one ScientificAccount per gap, holding the gap (rated for how much closing it matters), the Claims in which the paper answers it, the evidence behind each, how that evidence was produced, and where each is stated in the paper's PDF. Use this whenever someone wants the main claims, the contribution or the "what gap does this paper fill" of a paper as DAPPER records; asks for a structured summary, a claim-level digest or the knowledge gaps of a methods, resource or research paper; or says a paragraph-by-paragraph encoding is too fine-grained to reason over. For a record of every paragraph, legend and methods step, use paper-to-scientific-accounts instead.
 metadata:
-  version: 0.3.5-a1
+  version: 0.3.5-a2
 ---
 
 # Encode a paper by the knowledge gaps it addresses
@@ -11,7 +11,8 @@ You turn one paper into a handful of DAPPER `ScientificAccount`s, one for each k
 Each account says what was missing, how the paper answers it, what that answer rests on, how the evidence was
 produced, and where in the PDF each of these is stated. It is a structured summary of the paper's argument, not a
 record of every sentence: a paper of fifty paragraphs usually becomes one to four accounts and a few dozen
-Claims. Nobody can answer questions while you work; decide and finish.
+Claims. Nobody can answer questions while you work; decide and finish. Before it is final, the encoding is
+reviewed once by a second agent and you revise it (section 8).
 
 A reader of the records, without the paper, should be able to say for each gap: what was not known or could not
 be done, what the paper found or built, how strongly it says so, and what backs it. A program should be able to
@@ -533,8 +534,9 @@ reports and finish on a whole-encoding run with no errors. Read each warning: fi
 it asks for, and otherwise name it in the report with the reason it stays. The minted document is `output/minted.yaml`;
 `output/metrics.json` has a row per gap under `gaps`.
 
-Then place the records in the paper's PDF, so a reader sees each gap and Claim highlighted at its words. Use
-the PDF in `<WORKSPACE>/sources/` that the units were read from, or the published PDF:
+Then place the records in the paper's PDF, so a reader sees each gap and Claim highlighted at its words. For a
+paper read from its PDF, use that PDF, which is in `<WORKSPACE>/sources/`. For a paper read from PubMed Central
+there is no PDF in `sources/`: copy the published PDF there, or the manuscript's PDF as described below.
 
 ```bash
 uv run <DAPPER>/tools/locate_in_pdf.py <WORKSPACE>/output/minted.yaml <WORKSPACE>/sources/<FILE>.pdf --out <WORKSPACE>/output/located.yaml
@@ -542,8 +544,21 @@ uv run <DAPPER>/tools/locate_in_pdf.py --verify <WORKSPACE>/output/located.yaml 
 ```
 
 It writes nothing when fewer than 80% of sentences are found (that PDF is another rendition of the text); say
-so in the report and leave `minted.yaml` as the result. To show the result, build the paper's portal with the
-`build-paper-portal` skill.
+so in the report and leave `minted.yaml` as the result.
+
+PubMed Central sometimes holds the author's accepted manuscript and not the published article (its page there
+says "Author manuscript"). The units then follow the manuscript's text, the published PDF is another rendition
+of it, and the tool finds too few of the sentences: use the manuscript's PDF from the PubMed Central page. When
+one PDF is refused and you have the other, try it before you report that nothing was located, and say in the
+report which PDF the records are placed in.
+
+`--verify` reads the PDF again and checks that the words inside every recorded region are the recorded text. It
+exits 1 when any are not, and lists them. A few problems, each in a paragraph of equations or special symbols,
+are how the PDF spells those characters and not records in the wrong place: keep `located.yaml` and name the
+paragraphs in the report. A problem in ordinary prose, many problems, or the message that the PDF's sha256 is
+not the File's means the regions were measured on another file: locate again on the right one.
+
+To show the result, build the paper's portal with the `build-paper-portal` skill.
 
 `output/report.txt`, under a page:
 
@@ -555,7 +570,8 @@ so in the report and leave `minted.yaml` as the result. To show the result, buil
 - how much was located in the PDF;
 - for a `local` paper, the line that the encoding is not for public release.
 
-Your final message summarises the report and gives the full path of the workspace.
+The encoding is not finished here: do "Before you finish", then section 8. Your final message, after section
+8, summarises the report and gives the full path of the workspace.
 
 ## Before you finish
 
@@ -579,3 +595,73 @@ that follow it and the legend of its figure for a limit the paper states (an eff
 practice, a test left uncorrected, a class of cases where it does worse), and put it in `closing_remarks`. Read each evidence item's
 `explanation` against the paper: it must be a relation the paper states. Check the hedges last: a conclusion
 recorded as `ASSERTED` that the paper only suggests is the commonest way a summary claims more than its paper.
+
+## 8. Have the encoding reviewed, and revise it once
+
+Your own checks do not catch what a second reader does: an evidence link the paper does not draw, a limit left
+out, a result filed under the wrong gap, a source described wrongly, an account larger than it needs to be. So
+the encoding is reviewed once by an agent that did not write it, and you revise it from that review. Do this
+after "Before you finish", unless the user said to skip the review. It costs about as much again as the
+encoding.
+
+**Get the review from a fresh agent.** Start a new agent (a subagent, where your host has them; on the most
+capable model you can use) and tell it to follow `<DAPPER>/skills/review-gap-accounts/SKILL.md` on this
+workspace, and that this skill is the instructions the encoder followed. Tell it nothing else: not what you
+found hard, not what you chose. It writes `review/review.json`, `review/scorecard.txt` and
+`review/summary.txt`. If you cannot start another agent, stop here: tell the user the encoding is ready for
+review, and that running `review-gap-accounts` on the workspace in a new session and then asking you to revise
+finishes it. Never review your own encoding. You would read it as you meant it.
+
+**Go through the whole review.** In `review/review.json` read every entry of `faults`, and for every encoded
+gap its `notes` (the reason for each criterion scored below 2) and its `would_cut` (records the reviewer would
+remove). For each one, reread the units it cites before you decide. The paper settles it, not the reviewer and
+not your first reading:
+
+- the review is right: fix the records, as below;
+- the review is right in part: fix that part, and say in the report what you left and why;
+- the review is wrong (the paper does say it, or the unit it cites does not support the fault): change nothing,
+  and give the reason in the report.
+
+`instruction_proposals` are for whoever maintains this skill. Change nothing because of them; copy them into
+the report. Before you change a file, copy `output/gaps/` and `output/shared.yaml` into
+`review/encoding-before-revision/`, so the encoding the review describes is kept beside it.
+
+**Fix without making the accounts larger.** A review names what is missing more readily than what is too much,
+and an encoding that adds a record for every remark ends larger and no better.
+
+| The review says | Do |
+|---|---|
+| a limit the paper states is missing | Put it in the account's `closing_remarks`: one sentence, in the paper's terms and no wider than the paper states it, naming the conclusion it bounds. Reread the unit as you write it; a limit paraphrased from the review is how a new fault gets in. When the paper gives a result for the limit, section 4 says how that result is recorded. Otherwise do not write a new Claim for it. |
+| a number is missing | Add a ClaimScore to the Claim that already states the result. Write a new result Claim only for a result the review calls decisive and no Claim holds. |
+| an answer or a premise the gap rests on is missing | Add the Claim, quoted from the unit the review cites, and link it as section 3 and section 4 say. An answer goes under a gap whose wording asks for it; the row on a record filed under the wrong gap says what to do when none does. |
+| an evidence link the paper does not draw | When the review or the paper says which conclusion the paper does rest the result on, point the evidence item there. Remove it only when the paper rests the result on no conclusion. Standing next to a conclusion in the text is not a link. |
+| a record is filed under the wrong gap | Move it to the gap whose wording asks for it. When no kept gap asks for it, it is a result behind a conclusion that is asked for, or it is left out and named in the report. Change a gap's wording only when the sentence in which the authors argue that gap covers the addition, and quote that sentence for the gap. |
+| a scope, a source or a method is stated wrongly | Correct the Proposition, Activity or Dataset from the unit the review cites. |
+| a number or clause lies outside the Claim's quoted span | Quote the sentence that holds it as a further span of that Claim. |
+| records it would cut, or an account with too many conclusions | Cut them, and merge conclusions that rest on the same results, unless a walk from a kept conclusion would then stop short. Cut as readily as you add. |
+
+A cut or a removed link leaves things behind. Remove with it what nothing else uses: its Proposition, its
+scores, its evidence items, a Paragraph that quotes nothing else, an Activity or Dataset no other record names.
+A result Claim that now backs no conclusion goes too, unless the abstract names what it found. Such a result
+stays: link it to the conclusion the abstract groups it with, and say in the evidence item's `explanation`
+that the grouping is the abstract's. When a quoted span cites references that no remaining record names,
+shorten the quote or quote the sentence at another place. Decline a cut that the passes above require, such as
+a conclusion that is the only answer to something its gap's wording asks. Nothing about the revision goes into
+a record: what you cut, left out or could not reconcile is for the report.
+
+When you are done, an account should hold no more component Claims than before, unless the review found an
+answer or a decisive result that was missing. A Claim shared by two accounts counts in each, and a Claim moved
+from one account to another is not an addition.
+
+**One round.** Run the whole-encoding check and the locate step of section 7 again, and finish with no errors.
+Do not ask for a second review to revise from: a reviewer always finds something, and the second round costs
+as much as the first for less. Then move `review/` to `review-before-revision/`, since it describes the
+encoding as it was. If the user wants the revised encoding scored, that is another review by another fresh
+agent, with `review-before-revision/_work/my_gaps.json` copied to `review/_work/` first so the two scores rest
+on the same list of gaps.
+
+**Add to `output/report.txt`,** under a heading `Revision`: the scorecard of the review, which scores the
+encoding as it was; each fault, note and proposed cut with what you did (fixed, and how; or declined, and
+why); the Claims added, removed and moved; the Claim count of each account before and after; and the review's
+instruction proposals. Correct the earlier parts of the report (the per-gap counts, what was left out, what
+was quoted) so they describe the encoding as it is now.

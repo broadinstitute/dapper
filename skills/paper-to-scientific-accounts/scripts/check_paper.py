@@ -225,6 +225,35 @@ def merge(ws: Path, only: str | None, out: Check, folder: str = "units") -> tupl
     return doc, origin
 
 
+def check_reference_shapes(doc: dict, sv, di, out: Check) -> None:
+    """A field that names another record holds that record's id. An encoder sometimes writes the record itself
+    there (a ClaimScore as a mapping under a Claim's `has_score`), and every later step that looks the id up
+    would fail on it. Report each such entry and take it out, so the rest of the check still runs."""
+    group_of = {class_name: group for group, class_name in di.DOC_GROUPS.items()}
+    for _, class_name, node in di._iter_nodes(doc):
+        if not isinstance(node, dict):
+            continue
+        for slot, value in list(node.items()):
+            if value is None or not di._is_reference_slot(sv, class_name, slot):
+                continue
+            entries = value if isinstance(value, list) else [value]
+            wrong = [v for v in entries if not isinstance(v, str)]
+            if not wrong:
+                continue
+            target = sv.induced_slot(slot, class_name).range
+            home = f" under `{group_of[target]}:`" if target in group_of else " in the group of its class"
+            what = "a record" if isinstance(wrong[0], dict) else f"{type(wrong[0]).__name__} {wrong[0]!r}"
+            out.add("error", "reference", node.get("id", class_name),
+                    f"`{slot}` holds {what} where an id belongs ({len(wrong)} of {len(entries)} entr"
+                    f"{'y' if len(entries) == 1 else 'ies'}): write the record{home} with an `id`, and name "
+                    f"that id in `{slot}`")
+            kept = [v for v in entries if isinstance(v, str)]
+            if isinstance(value, list):
+                node[slot] = kept
+            else:
+                del node[slot]
+
+
 def supply_defaults(doc: dict, extractor: str) -> None:
     """Fill the attribution every encoding of a paper shares, and expand the placeholders."""
     authors = [p["id"] for p in doc.get("persons") or [] if str(p.get("id", "")).startswith("urn:paper:author-")]
@@ -1206,10 +1235,6 @@ def check_gap_accounts(ws: Path, doc: dict, out: Check) -> dict:
             out.add("error", "gap", str(aid), f"account_kind {a.get('account_kind')!r}: a gap account argues. "
                     "REPORT when the paper's own work addresses the gap, APPRAISAL when it addresses it by "
                     "argument from other work")
-        for field in ("framing", "identified_gaps", "component_claims", "conclusion_claims"):
-            if any(not isinstance(x, str) for x in a.get(field) or []):
-                out.add("error", "gap", str(aid), f"{field} lists ids: write each record under its own group "
-                        "(knowledge_gaps, claims) and name its id here")
         own = [f for f in a.get("framing") or [] if isinstance(f, str) and f in gaps]
         framed.update(own)
         if own and not a.get("name"):
@@ -1600,6 +1625,7 @@ def main() -> int:
     units = {u["id"]: u for u in json.loads((ws / "paper" / "units.json").read_text())}
     sv = di.load_schema(root / "schema" / "dapper.yaml")
     modern = "AccountCollection" in sv.all_classes()  # a DAPPER with the paper-encoding classes
+    check_reference_shapes(doc, sv, di, out)
     complete_paragraphs(ws, doc, out)
     status = check_gap_accounts(ws, doc, out) if args.gaps else coverage(ws, doc, args.unit, out)
     if modern:

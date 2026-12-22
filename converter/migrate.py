@@ -304,11 +304,18 @@ def from_0_3_4(doc: dict, dismech_pages: dict[str, str] | None = None) -> list[s
     return []
 
 
+def from_0_3_5_a1(doc: dict, dismech_pages: dict[str, str] | None = None) -> list[str]:
+    """0.3.5-a1 to 0.3.5-a2. Nothing changes shape: 0.3.5-a2 changes the paper skills (an encoding is reviewed and
+    revised once; the checker reports a record written where an id belongs; a failed fetch is tried again), not
+    the schema, so every 0.3.5-a1 record is valid as it is and keeps its id."""
+    return []
+
+
 # Each step: from-version -> (to-version, function). The function edits the
 # document in place, returns notes, and raises Refusal when it cannot convert.
 STEPS = {"0.2.1-a1": ("0.3.0-a1", to_0_3_0), "0.3.0-a1": ("0.3.0", from_0_3_0_a1), "0.3.0": ("0.3.1", from_0_3_0),
          "0.3.1": ("0.3.2", from_0_3_1), "0.3.2": ("0.3.3", from_0_3_2), "0.3.3": ("0.3.4", from_0_3_3),
-         "0.3.4": ("0.3.5-a1", from_0_3_4)}
+         "0.3.4": ("0.3.5-a1", from_0_3_4), "0.3.5-a1": ("0.3.5-a2", from_0_3_5_a1)}
 
 
 def current_version() -> str:

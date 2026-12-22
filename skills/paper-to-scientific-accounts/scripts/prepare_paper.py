@@ -62,6 +62,7 @@ import re
 import shutil
 import subprocess
 import sys
+import time
 import urllib.parse
 import xml.etree.ElementTree as ET
 from datetime import datetime, timezone
@@ -973,9 +974,17 @@ def main() -> int:
     url = EUROPE_PMC.format(pmcid=pmcid)
     command = f"curl -fsSL -o sources/{pmcid}.xml {url}"
     if not xml_path.exists():
-        done = subprocess.run(["curl", "-fsSL", "-o", str(xml_path), url], capture_output=True, text=True)
+        # Europe PMC answers a busy moment with a 5xx that the next request does not get, so try three times.
+        for pause in (2, 5, None):
+            done = subprocess.run(["curl", "-fsSL", "-o", str(xml_path), url], capture_output=True, text=True)
+            if done.returncode == 0 or pause is None:
+                break
+            time.sleep(pause)
         if done.returncode != 0:
-            print(f"fetch failed ({done.returncode}): {done.stderr.strip()}", file=sys.stderr)
+            xml_path.unlink(missing_ok=True)  # a partial file would be taken for the paper on the next run
+            print(f"fetch failed after 3 tries ({done.returncode}): {done.stderr.strip()}\n  {url}\n"
+                  f"  If {pmcid} is right and the address opens in a browser, Europe PMC was busy: run the same "
+                  "command again.", file=sys.stderr)
             return 2
     version = subprocess.run(["curl", "--version"], capture_output=True, text=True).stdout.split()
     curl_version = version[1] if len(version) > 1 else ""

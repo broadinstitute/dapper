@@ -34,12 +34,12 @@ transcribe every sentence: plans and speculation are left out.
 
 ## Install
 
-1. Clone DAPPER and check out the 0.3.5-a1 pre-release:
+1. Clone DAPPER and check out the 0.3.5-a2 pre-release:
 
    ```bash
    git clone git@github.com:broadinstitute/dapper.git ~/src/dapper
    cd ~/src/dapper
-   git checkout 0.3.5-a1
+   git checkout 0.3.5-a2
    ```
 
 2. Link the skills into your personal Claude Code skills folder. Link them rather than copy them: the
@@ -70,7 +70,7 @@ The [`skills`](https://github.com/vercel-labs/skills) command-line tool (Node.js
 from a GitHub repository. It copies the skill folders, so the copies cannot find the DAPPER checkout by
 themselves: you still clone DAPPER, and you tell the skills where it is with `DAPPER_HOME`.
 
-1. Clone DAPPER and check out 0.3.5-a1, as in step 1 above.
+1. Clone DAPPER and check out 0.3.5-a2, as in step 1 above.
 2. Set `DAPPER_HOME` in your shell profile (`~/.zshrc` or `~/.bashrc`), then open a new terminal:
 
    ```bash
@@ -80,22 +80,22 @@ themselves: you still clone DAPPER, and you tell the skills where it is with `DA
 3. Install the skills at the same release as the clone, for Claude Code or for Codex:
 
    ```bash
-   npx skills add broadinstitute/dapper@0.3.5-a1 \
+   npx skills add broadinstitute/dapper@0.3.5-a2 \
      --skill paper-to-scientific-accounts --skill review-paper-accounts --skill paper-to-gap-accounts \
      --skill review-gap-accounts --skill build-paper-portal -g -a claude-code
-   npx skills add broadinstitute/dapper@0.3.5-a1 \
+   npx skills add broadinstitute/dapper@0.3.5-a2 \
      --skill paper-to-scientific-accounts --skill review-paper-accounts --skill paper-to-gap-accounts \
      --skill review-gap-accounts --skill build-paper-portal -g -a codex
    ```
 
    `-g` installs them for every project; `-a claude-code` or `-a codex` picks the agent (give both lines to
-   install for both). `@0.3.5-a1` pins the release tag, the same one the clone is on.
+   install for both). `@0.3.5-a2` pins the release tag, the same one the clone is on.
 
 4. Check as in step 3 above. In Claude Code, type `/` and look for `/paper-to-scientific-accounts`. In Codex,
    type `/skills` to list them; name one in a prompt with `$paper-to-scientific-accounts`. Start Codex from a
    terminal where `DAPPER_HOME` is set, since the skills' scripts read it.
 
-Each skill carries its release in its front matter (`metadata.version`, for example `0.3.5-a1`), the same as
+Each skill carries its release in its front matter (`metadata.version`, for example `0.3.5-a2`), the same as
 `schema/dapper.yaml` in the clone. The checker compares the two and stops with `this skill is version … but the
 DAPPER checkout … is …` when they differ, so an old skill is never run against a newer schema, or the other way
 round.
@@ -188,9 +188,23 @@ uv run ~/src/dapper/skills/paper-to-scientific-accounts/scripts/check_paper.py -
 ```
 
 The result is its own collection (key `<paper>-gaps`), not a version of the paragraph-by-paragraph encoding. Keep
-the two in separate workspace folders. To review one, in a fresh session:
+the two in separate workspace folders.
 
-> Review the knowledge-gap encoding in this folder with the review-gap-accounts skill.
+**The encoding is reviewed and revised once before it is final.** When its own checks pass, the agent starts a
+second agent that follows `review-gap-accounts` without knowing what the first one chose. The first agent then
+checks each fault against the paper, fixes it or says why not, cuts what the review calls padding, and runs the
+checker again. The review and the encoding as it was are kept in `review-before-revision/`, and
+`output/report.txt` lists what changed.
+
+- **It costs about as much again as the encoding**, most of it the review. To leave it out, say so: "… with the
+  paper-to-gap-accounts skill, without the review step."
+- **Where the agent cannot start a second agent**, it stops when the encoding is ready and tells you. Run the
+  review in a fresh session, then ask the first session to revise:
+
+  > Review the knowledge-gap encoding in this folder with the review-gap-accounts skill.
+
+- **To score the final encoding**, ask for a review again in a fresh session. It does not read the earlier
+  review.
 
 ## What to send back
 

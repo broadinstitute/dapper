@@ -2,7 +2,7 @@
 name: paper-to-scientific-accounts
 description: Encode a published paper into DAPPER, paragraph by paragraph, as ScientificAccounts that are faithful to the text and that other accounts can cite and build on, with methods as structured procedure steps, every record tied to its place in the paper's PDF, and its numbers, panels and tables traced back to their source data where the paper allows. Use this whenever someone wants to extract, encode, ingest, structure or "DAPPER-ize" a paper, preprint or article (a PMCID, DOI or full-text XML) into ScientificAccounts, Claims, Propositions or an AccountCollection, or asks for the claims of a paper with their evidence, numbers and references as records, even if they do not name DAPPER classes. Also use it for a paper that is not in PubMed Central (a published article's PDF, a preprint, or an unpublished working manuscript given as a PDF or a Word file).
 metadata:
-  version: 0.3.5-a1
+  version: 0.3.5-a2
 ---
 
 # Encode a paper as DAPPER ScientificAccounts
@@ -583,6 +583,18 @@ file is not on disk the tool downloads it and records the download; it records t
 where it came from, and changes no id. It stops and writes nothing when fewer than 80% of sentences are found:
 that PDF is another rendition of the text, and forcing it would put records in the wrong place. Say so in the
 report and leave `minted.yaml` as the result.
+
+PubMed Central sometimes holds the author's accepted manuscript and not the published article (its page there
+says "Author manuscript"). The units then follow the manuscript's text, the published PDF is another rendition
+of it, and the tool finds too few of the sentences: use the manuscript's PDF from the PubMed Central page. When
+one PDF is refused and you have the other, try it before you report that nothing was located, and say in the
+report which PDF the records are placed in.
+
+`--verify` reads the PDF again and checks that the words inside every recorded region are the recorded text. It
+exits 1 when any are not, and lists them. A few problems, each in a paragraph of equations or special symbols,
+are how the PDF spells those characters and not records in the wrong place: keep `located.yaml` and name the
+paragraphs in the report. A problem in ordinary prose, many problems, or the message that the PDF's sha256 is
+not the File's means the regions were measured on another file: locate again on the right one.
 
 Then open `<DAPPER>/portal/paper.html` in a browser, open the PDF and `located.yaml` in it, and walk one account
 of each kind: the highlighted words should be the ones each record was read from.

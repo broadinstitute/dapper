@@ -869,12 +869,6 @@ def test_a_result_that_backs_no_answer_and_one_with_no_experiment_are_pointed_ou
     assert len(warned) == 1 and "a result that an answer rests on, with no was_generated_by" in warned[0]
 
 
-def test_a_record_written_where_an_id_belongs_is_explained(tmp_path):
-    def inline(f):
-        f["gap-01"]["scientific_accounts"][0]["identified_gaps"] = [{"gap_description": "What regulates Gene X."}]
-    assert any("identified_gaps lists ids" in e for e in gap_errors(tmp_path, inline))
-
-
 def test_a_small_number_written_without_a_point_is_read_as_a_number(tmp_path):
     """`p_value: 5e-9` is text to YAML 1.1; an encoder who writes it means the number."""
     ws = tmp_path / "ws"
@@ -906,3 +900,47 @@ def test_the_code_a_paper_releases_is_a_record_of_its_own(tmp_path):
     assert code == 0 and not [f for f in report["findings"] if f["severity"] == "error"], printed
     minted = yaml.safe_load((ws / "output" / "minted.yaml").read_text())
     assert [d["resource_type"] for d in minted["datasets"] if d.get("resource_type")] == ["software"]
+
+
+def test_a_record_written_where_an_id_belongs_is_reported_not_a_crash(tmp_path):
+    """An encoder wrote a ClaimScore as a mapping under `has_score`; the checker died with a traceback (0.3.5-a1)."""
+    ws = tmp_path / "ws"
+    gap_paper(ws)
+    files = gap_encoding()
+    score = files["gap-01"]["claim_scores"][0]
+    files["gap-01"]["claims"][0]["has_score"] = [dict(score, id="urn:draft:score-inline")]
+    files["gap-01"]["claims"][1]["proposition"] = dict(files["gap-01"]["propositions"][1])
+    files["gap-01"]["scientific_accounts"][0]["identified_gaps"] = [{"gap_description": "What regulates Gene X."}]
+    write_gaps(ws, files)
+    code, report, printed = check_gaps(ws)
+    assert "Traceback" not in printed, printed
+    told = [f for f in report["findings"] if f["check"] == "reference"]
+    assert code != 0 and {f["where"] for f in told} == {"urn:draft:claim-1", "urn:draft:claim-2",
+                                                        "urn:draft:account-01"}, printed
+    by = {f["where"]: f["message"] for f in told}
+    assert "`identified_gaps` holds a record where an id belongs" in by["urn:draft:account-01"]
+    assert "`has_score` holds a record where an id belongs" in by["urn:draft:claim-1"]
+    assert "under `claim_scores:`" in by["urn:draft:claim-1"] and "under `propositions:`" in by["urn:draft:claim-2"]
+
+
+def test_a_failed_fetch_is_tried_again_and_names_the_address(tmp_path, monkeypatch, capsys):
+    """Europe PMC answered one request with a 500 and the next with the paper (0.3.5-a1): the fetch is retried, and
+    a fetch that keeps failing names the address and leaves no partial file for the next run to take for the paper."""
+    prepare = _prepare()
+    calls = []
+
+    class Done:
+        returncode, stderr, stdout = 22, "curl: (22) The requested URL returned error: 500", ""
+
+    def run(command, **kwargs):
+        calls.append(command)
+        Path(command[command.index("-o") + 1]).write_text("<partial")
+        return Done()
+
+    monkeypatch.setattr(prepare.subprocess, "run", run)
+    monkeypatch.setattr(prepare.time, "sleep", lambda seconds: None)
+    monkeypatch.setattr(sys, "argv", ["prepare_paper.py", "PMC0000001", "--workspace", str(tmp_path / "ws")])
+    assert prepare.main() == 2
+    printed = capsys.readouterr().err
+    assert len(calls) == 3 and "after 3 tries" in printed and calls[0][-1] in printed
+    assert not (tmp_path / "ws" / "sources" / "PMC0000001.xml").exists()

@@ -76,6 +76,13 @@ uv run converter/migrate.py old.yaml --from 0.3.0-a1 -o new.yaml --id-map ids.js
 release's tag to convert to it. `--dismech-pages pages.json` supplies `{disease CURIE: DISMECH page URL}` for
 0.2.1 records whose DISMECH fields name a disease but no page.
 
+## 0.3.5-a1 to 0.3.5-a2
+
+Nothing changes shape. 0.3.5-a2 changes the paper skills and their scripts (a knowledge-gap encoding is reviewed
+by a second agent and revised once; the checker reports a record written where an id belongs; a failed fetch
+from Europe PMC is tried again), not the schema, so every 0.3.5-a1 record is valid as it is and keeps its id.
+The step changes nothing.
+
 ## 0.3.4 to 0.3.5-a1
 
 Nothing changes shape. 0.3.5-a1 moves the classes of attribution and provenance out of `schema/core.yaml` into

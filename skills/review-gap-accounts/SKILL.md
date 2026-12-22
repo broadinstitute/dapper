@@ -2,7 +2,7 @@
 name: review-gap-accounts
 description: Review and score a knowledge-gap encoding of a paper (the output of the paper-to-gap-accounts skill) - whether the gaps are the ones the paper addresses, whether each account holds the paper's answers, the evidence behind them and where it came from, whether the records say only what the paper says, and whether the result is small enough to reason over. Use this whenever someone asks to check, review, audit, grade or score a gap-based or summary encoding of a paper in DAPPER, to compare two such encodings of one paper, or to judge whether a change to the gap skill helped.
 metadata:
-  version: 0.3.5-a1
+  version: 0.3.5-a2
 ---
 
 # Review a knowledge-gap encoding of a paper
@@ -31,7 +31,10 @@ defines every class and field. If you are told which instructions the encoder fo
 `skills/paper-to-gap-accounts/SKILL.md`), read them after step 2; you need them to tell a fault the
 instructions produced from one the encoder made on its own.
 
-Do not open `output/report.txt` until step 6. It is the encoder's account of its own work.
+Do not open `output/report.txt` until step 6. It is the encoder's account of its own work. Do not open
+`review-before-revision/` at all: when it is there, the encoding was revised once from an earlier review
+(section 8 of the encoding skill), and that folder holds the earlier review and the encoding as it was. You are
+reviewing the encoding as it is now, and must not know what the earlier reviewer found.
 
 ## Step 1: run the mechanical check
 

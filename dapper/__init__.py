@@ -4,7 +4,7 @@ An application that used to vendor a copy of DAPPER installs a release instead a
 
     import dapper
 
-    dapper.__version__                       # "0.3.5-a1", read from schema/dapper.yaml
+    dapper.__version__                       # "0.3.5-a2", read from schema/dapper.yaml
     dapper.root()                            # the folder that holds schema/, identity/, converter/, lint/, tools/
     dapper.root() / "schema" / "dapper.yaml"
     identity = dapper.load("dapper_identity")
