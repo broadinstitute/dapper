@@ -7,6 +7,7 @@ supply what it supplies, and refuse the faults the skill warns about.
 """
 from __future__ import annotations
 
+import importlib.util
 import json
 import os
 import shutil
@@ -921,6 +922,120 @@ def test_a_record_written_where_an_id_belongs_is_reported_not_a_crash(tmp_path):
     assert "`identified_gaps` holds a record where an id belongs" in by["urn:draft:account-01"]
     assert "`has_score` holds a record where an id belongs" in by["urn:draft:claim-1"]
     assert "under `claim_scores:`" in by["urn:draft:claim-1"] and "under `propositions:`" in by["urn:draft:claim-2"]
+
+
+def _checker():
+    spec = importlib.util.spec_from_file_location("check_paper_for_tests", CHECK)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+@pytest.mark.parametrize("text, items", [
+    ("(Supplementary Fig. 24, Supplementary Table 3)", [("fig", 24), ("table", 3)]),
+    ("Supplementary Figs. 5–7", [("fig", 5), ("fig", 6), ("fig", 7)]),
+    ("Supplementary Figs. 5-7", [("fig", 5), ("fig", 6), ("fig", 7)]),
+    ("Supplementary Data 3a-c and Supplementary Data 6a, b", [("data", 3), ("data", 6)]),
+    ("Fig. S12; Tables S2 and S3", [("fig", 12), ("table", 2), ("table", 3)]),
+    # one item followed by a count is one item; a plural names each
+    ("Supplementary Table 3 and 4 samples", [("table", 3)]),
+    ("Supplementary Tables 3 and 4", [("table", 3), ("table", 4)]),
+    ("Supplementary Data 3 and 12 genes", [("data", 3)]),
+    # a main figure and an unnumbered item are not supplementary items to look for
+    ("Fig. 5e, Tables 1 and 2 and the Supplementary Note", []),
+])
+def test_the_supplementary_items_a_text_names_are_read(text, items):
+    assert _checker().supplementary_items(text) == items
+
+
+def score_warnings(tmp_path: Path, change) -> tuple[list[tuple[str, str, str]], str]:
+    ws = tmp_path / "ws"
+    gap_paper(ws)
+    files = gap_encoding()
+    change(files)
+    write_gaps(ws, files)
+    code, report, printed = check_gaps(ws)
+    return [(f["check"], f["where"], f["message"]) for f in report.get("findings", [])
+            if f["severity"] == "warning" and f["check"] in ("score", "locator")], printed
+
+
+def test_a_value_outside_its_interval_is_pointed_out(tmp_path):
+    """A grader found the interval of a difference stored on the test statistic (0.3.5-a2 trial)."""
+    assert score_warnings(tmp_path / "as-written", lambda f: None)[0] == []
+
+    def interval(low, high, **more):
+        def change(f):
+            f["gap-01"]["claim_scores"][0].update(interval_lower=low, interval_upper=high,
+                                                  interval_type="95% confidence interval", **more)
+        return change
+    value = gap_encoding()["gap-01"]["claim_scores"][0]["value"]
+    assert score_warnings(tmp_path / "around", interval(value - 1, value + 1))[0] == []
+    (check, where, message), = score_warnings(tmp_path / "outside", interval(value + 1, value + 2))[0]
+    assert (check, where) == ("score", "urn:draft:score-1") and "lies outside its interval" in message
+    (check, where, message), = score_warnings(tmp_path / "reversed", interval(value + 1, value - 1))[0]
+    assert "is above interval_upper" in message
+
+    def alone(f):  # the span of several estimates, or the interval of a number the paper does not give
+        interval(1, 2)(f)
+        f["gap-01"]["claim_scores"][0].pop("value")
+    assert score_warnings(tmp_path / "alone", alone)[0] == []
+
+
+def test_a_score_whose_numbers_are_not_numbers_is_not_a_crash(tmp_path):
+    def change(f):
+        f["gap-01"]["claim_scores"][0].update(value="about 40", interval_lower=[1], interval_upper=True)
+    warned, printed = score_warnings(tmp_path, change)
+    assert "Traceback" not in printed, printed
+    assert not [w for w in warned if "interval" in w[2]]
+
+
+def test_p_values_with_no_test_are_pointed_out_once_for_their_claim(tmp_path):
+    def change(f):
+        first = f["gap-01"]["claim_scores"][0]
+        first.pop("statistical_test", None)
+        first["p_value"] = 0.01
+        f["gap-01"]["claim_scores"].append(dict(first, id="urn:draft:score-second", value=3))
+        f["gap-01"]["claims"][0]["has_score"] = [first["id"], "urn:draft:score-second"]
+    (check, where, message), = score_warnings(tmp_path / "untested", change)[0]
+    assert (check, where) == ("score", "urn:draft:claim-1")
+    assert message.startswith("2 score(s) give a p_value and no statistical_test")
+
+    def named(f):
+        change(f)
+        for score in f["gap-01"]["claim_scores"]:
+            score["statistical_test"] = "two-sided t-test"
+    assert score_warnings(tmp_path / "tested", named)[0] == []
+
+
+def test_a_supplementary_item_in_the_quoted_span_is_expected_in_the_locator(tmp_path):
+    """A paper read from its PDF has no target for a supplementary pointer, so the checker cannot fill it in."""
+    first = RESULT.split(". Gene")[0]
+    sentence = first + " (Supplementary Fig. 4 and Supplementary Tables 2–3)"
+
+    def run(folder, locator):
+        ws = tmp_path / folder
+        gap_paper(ws)
+        units = json.loads((ws / "paper" / "units.json").read_text())
+        unit = next(u for u in units if u["id"] == "main-01")
+        unit["text"] = unit["text_readable"] = RESULT.replace(first, sentence)
+        (ws / "paper" / "units.json").write_text(json.dumps(units))
+        files = gap_encoding()
+        for citation in files["gap-01"]["paragraphs"][1]["citations"]:
+            if citation["target_id"] == "urn:draft:claim-1":
+                citation["exact_text"] = sentence
+        if locator:
+            files["gap-01"]["claims"][0]["source_locator"] = locator
+        write_gaps(ws, files)
+        code, report, printed = check_gaps(ws)
+        assert code == 0, printed
+        return [f["message"] for f in report["findings"] if f["check"] == "locator"]
+
+    message, = run("none", None)
+    assert "names Supplementary Fig. 4, Supplementary Table 2, Supplementary Table 3, which" in message
+    message, = run("part", "Supplementary Fig. 4")
+    assert "names Supplementary Table 2, Supplementary Table 3, which" in message
+    assert run("all", "Supplementary Fig. 4; Supplementary Tables 2-3") == []
+    assert run("as-s", "Fig. S4; Tables S2 and S3") == []
 
 
 def test_a_failed_fetch_is_tried_again_and_names_the_address(tmp_path, monkeypatch, capsys):

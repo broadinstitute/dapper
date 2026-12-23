@@ -1013,6 +1013,107 @@ def coverage_statement(meta: dict, units: dict, paragraphs: list[dict]) -> str:
                "A unit that is not encoded has no records here; their absence says nothing about the paper."))
 
 
+SUPPLEMENTARY_KINDS = {"fig": "Fig.", "table": "Table", "note": "Note", "data": "Data", "video": "Video",
+                       "movie": "Movie", "file": "File"}
+SUPPLEMENTARY_MENTION = re.compile(
+    r"\bSupp(?:l(?:ementa(?:ry|l))?)?\.?\s+(Fig(?:ure)?s?|Tables?|Notes?|Data(?:\s?sets?)?|Videos?|Movies?|Files?)\b\.?\s*"
+    r"|\b(Fig(?:ure)?s?|Tables?)\.?\s*(?=S\d)", re.I)
+_SUPPLEMENTARY_NUMBER = re.compile(r"S?(\d+)(?:[A-Za-z](?![A-Za-z]))?")
+_SUPPLEMENTARY_PANELS = re.compile(r"(?:\s*(?:,|and|[–—-])\s*[A-Za-z](?![A-Za-z0-9]))*")
+_SUPPLEMENTARY_CLOSED = re.compile(r"S?\d+[A-Za-z]?\s*(?:[),.;:\]]|$|and\b|&|[–—-])")
+_SUPPLEMENTARY_NEXT = re.compile(r"\s*(,|;|and|&|to|[–—-])\s*(?=S?\d)")
+
+
+def supplementary_items(text) -> list[tuple[str, int]]:
+    """The numbered supplementary items a text names, as (kind, number): "Supplementary Figs. 5–7 and Table S2"
+    gives fig 5, 6, 7 and table 2. A panel letter is dropped; an item with no number is not listed."""
+    found: list[tuple[str, int]] = []
+    text = str(text or "")
+    for m in SUPPLEMENTARY_MENTION.finditer(text):
+        word = (m.group(1) or m.group(2)).lower().replace(" ", "")
+        kind = next(k for k in SUPPLEMENTARY_KINDS if word.startswith(k))
+        several = word.endswith("s")  # "Figs. 3 and 4"; "Fig. 3 and 4 of them" is one item
+        at, last = m.end(), None
+        while True:
+            number = _SUPPLEMENTARY_NUMBER.match(text, at)
+            if not number:
+                break
+            n = int(number.group(1))
+            if last is not None and 0 < n - last <= 50:
+                found.extend((kind, i) for i in range(last + 1, n))
+            found.append((kind, n))
+            at = number.end()
+            # "3a-c" and "6a, b": panel letters after the number are skipped
+            at = _SUPPLEMENTARY_PANELS.match(text, at).end()
+            more = _SUPPLEMENTARY_NEXT.match(text, at)
+            if not more or not (several or more.group(1) in "–—-"
+                                or (kind == "data" and _SUPPLEMENTARY_CLOSED.match(text, more.end()))):
+                break  # "Data 1 and 2)" is two items; "Data 3 and 12 genes" is one
+            last = n if more.group(1) in ("to", "–", "—", "-") else None
+            at = more.end()
+    return list(dict.fromkeys(found))
+
+
+def _number(value) -> float | None:
+    """A reported number, or None for what is absent or is not one (a string, a boolean, a list)."""
+    return float(value) if type(value) in (int, float) and value == value else None
+
+
+def check_scores(doc: dict, out: Check) -> None:
+    """Scores whose own fields disagree: a value outside its interval, and a p-value with no test named."""
+    owner = {s: c.get("id") for c in doc.get("claims") or [] for s in c.get("has_score") or [] if isinstance(s, str)}
+    untested: dict[str, list[str]] = {}
+    for x in doc.get("claim_scores") or []:
+        value, low, high = (_number(x.get(k)) for k in ("value", "interval_lower", "interval_upper"))
+        if low is not None and high is not None and low > high:
+            out.add("warning", "score", x.get("id"), f"interval_lower ({x['interval_lower']}) is above interval_upper "
+                    f"({x['interval_upper']}): give the two ends in order")
+        elif value is not None and low is not None and high is not None and not low <= value <= high:
+            out.add("warning", "score", x.get("id"), f"its value ({x['value']}) lies outside its interval "
+                    f"({x['interval_lower']} to {x['interval_upper']}). An interval belongs on the score of the "
+                    "number it surrounds: when the paper gives the interval of a difference or an effect and this "
+                    "value is a test statistic or another number, record the difference as a score of its own "
+                    "(with its value if the paper gives it, and with the interval alone if it does not) and take "
+                    "the interval off this one. If the paper prints these numbers together, leave them and say "
+                    "so in the report")
+        if x.get("p_value") is not None and not x.get("statistical_test"):
+            untested.setdefault(owner.get(x.get("id")) or x.get("id"), []).append(str(x.get("id")))
+    for where, ids in untested.items():
+        out.add("warning", "score", where, f"{len(ids)} score(s) give a p_value and no statistical_test "
+                f"({', '.join(ids)}): name the test as the paper names it, in the sentence, the figure legend or "
+                "the Methods paragraph of the analysis. When the paper names none, the warning stays; say so in "
+                "the report")
+
+
+def check_supplementary_locators(doc: dict, out: Check) -> None:
+    """A Claim whose quoted span names a numbered supplementary item that its source_locator does not."""
+    names = {f.get("id"): f.get("name") for f in doc.get("files") or []}
+    named: dict[str, list[tuple[str, int]]] = {}
+    for p in doc.get("paragraphs") or []:
+        text = p.get("text")
+        if not isinstance(text, str):
+            continue
+        for c in p.get("citations") or []:
+            if type(c.get("start")) is int and type(c.get("end")) is int and isinstance(c.get("target_id"), str):
+                named.setdefault(c["target_id"], []).extend(supplementary_items(text[c["start"]:c["end"]]))
+    for c in doc.get("claims") or []:
+        wanted = list(dict.fromkeys(named.get(c.get("id")) or []))
+        if not wanted:
+            continue
+        locator = c.get("source_locator")
+        derived = [d for d in c.get("was_derived_from") or [] if isinstance(d, str)]
+        given = "; ".join([str(x) for x in (locator if isinstance(locator, list) else [locator]) if x]
+                          + [str(names.get(d) or "") for d in derived])
+        have = set(supplementary_items(given))
+        missing = [f"Supplementary {SUPPLEMENTARY_KINDS[k]} {n}" for k, n in wanted if (k, n) not in have]
+        if missing:
+            out.add("warning", "locator", c.get("id"), f"its quoted span names {', '.join(missing)}, which its "
+                    "source_locator does not: write source_locator with every figure, table and supplementary "
+                    "item the span gives for this result, as the paper prints them (\"Fig. 2b; Supplementary "
+                    "Fig. 3\"). When the item shows something other than what this Claim states, leave it out "
+                    "and say so in the report")
+
+
 def check_conventions(doc: dict, out: Check) -> None:
     """Faults a script can see that the schema allows."""
     for c in doc.get("claims") or []:
@@ -1635,6 +1736,8 @@ def main() -> int:
             check_kinds(ws, doc, out)
         check_procedures(doc, out)
         check_conventions(doc, out)
+        check_scores(doc, out)
+        check_supplementary_locators(doc, out)
     skeleton = provenance_skeleton(doc, units) if modern else []
     provenance = check_provenance(ws, doc, skeleton, out) if not args.unit else None
     pipelines = check_pipelines(ws, doc, out) if modern else None

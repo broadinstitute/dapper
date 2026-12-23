@@ -19,18 +19,18 @@ In a project's `pyproject.toml` (or a line of `requirements.txt`):
 
 ```toml
 dependencies = [
-    "dapper-model @ git+https://github.com/broadinstitute/dapper@0.3.5-a2",
+    "dapper-model @ git+https://github.com/broadinstitute/dapper@0.3.5-a3",
 ]
 ```
 
 Or from the command line:
 
 ```bash
-uv add "dapper-model @ git+https://github.com/broadinstitute/dapper@0.3.5-a2"
-pip install "dapper-model @ git+https://github.com/broadinstitute/dapper@0.3.5-a2"
+uv add "dapper-model @ git+https://github.com/broadinstitute/dapper@0.3.5-a3"
+pip install "dapper-model @ git+https://github.com/broadinstitute/dapper@0.3.5-a3"
 ```
 
-Use `git+ssh://git@github.com/broadinstitute/dapper.git@0.3.5-a2` where the machine signs in to GitHub with an SSH
+Use `git+ssh://git@github.com/broadinstitute/dapper.git@0.3.5-a3` where the machine signs in to GitHub with an SSH
 key. The build needs `git` (a Docker image that installs dependencies needs it too). Moving to a new release is
 changing the tag.
 
@@ -43,7 +43,7 @@ need:
 | `citations` | `tools/citation_metadata.py` | `jsonschema` |
 | `locate` | `tools/locate_in_pdf.py`, `tools/locate_in_data.py` | `pdfplumber`, `openpyxl` |
 
-Ask for one as `dapper-model[lint] @ git+https://…@0.3.5-a2`, or for all three with `[all]`.
+Ask for one as `dapper-model[lint] @ git+https://…@0.3.5-a3`, or for all three with `[all]`.
 
 ## What is installed
 
@@ -56,7 +56,7 @@ the schema and each other by their place in the repository, so the layout is kep
 ```python
 import dapper
 
-dapper.__version__                          # "0.3.5-a2", read from schema/dapper.yaml (pip lists a pre-release as 0.3.5a2)
+dapper.__version__                          # "0.3.5-a3", read from schema/dapper.yaml (pip lists a pre-release as 0.3.5a3)
 dapper.root()                               # the folder holding schema/, identity/, converter/, lint/, tools/
 dapper.root() / "schema" / "dapper.yaml"
 
@@ -67,7 +67,7 @@ identity.compute_id(node, "Claim", view)
 converter = dapper.load("migrate")          # converter/migrate.py
 document, ids, notes = converter.migrate(old_document, "0.3.3")
 
-dapper.manifest()                           # {"version": "0.3.5-a2", "files": {"schema/dapper.yaml": "<sha256>", …}}
+dapper.manifest()                           # {"version": "0.3.5-a3", "files": {"schema/dapper.yaml": "<sha256>", …}}
 ```
 
 `load` takes a module's file name without `.py`. It loads each module once, under the name DAPPER's own modules

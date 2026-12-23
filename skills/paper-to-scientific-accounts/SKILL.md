@@ -2,7 +2,7 @@
 name: paper-to-scientific-accounts
 description: Encode a published paper into DAPPER, paragraph by paragraph, as ScientificAccounts that are faithful to the text and that other accounts can cite and build on, with methods as structured procedure steps, every record tied to its place in the paper's PDF, and its numbers, panels and tables traced back to their source data where the paper allows. Use this whenever someone wants to extract, encode, ingest, structure or "DAPPER-ize" a paper, preprint or article (a PMCID, DOI or full-text XML) into ScientificAccounts, Claims, Propositions or an AccountCollection, or asks for the claims of a paper with their evidence, numbers and references as records, even if they do not name DAPPER classes. Also use it for a paper that is not in PubMed Central (a published article's PDF, a preprint, or an unpublished working manuscript given as a PDF or a Word file).
 metadata:
-  version: 0.3.5-a2
+  version: 0.3.5-a3
 ---
 
 # Encode a paper as DAPPER ScientificAccounts
@@ -551,7 +551,9 @@ lint profile, and verifies coverage, anchors, references, ontology terms (every 
 each account has a kind that fits its unit, and that each step is quoted from its paragraph. Fix what it reports
 and finish on a whole-paper run with no errors and no missing units; run the whole paper early too, since
 reachability and records shared across units are checked only there. An account with conclusions needs at least
-one Claim outside its `conclusion_claims`. The minted document is
+one Claim outside its `conclusion_claims`. Read the warnings too: among them are a score whose `value` lies
+outside its interval (the interval was put on the wrong number), a `p_value` with no `statistical_test`, and a
+supplementary figure or table that a Claim's quoted span names and its `source_locator` does not. The minted document is
 `output/minted.yaml`; `output/metrics.json` shows how much of the encoding is typed (scores, strengths,
 `about_entities`, cross-unit evidence, `accounts_by_kind`, and under `procedures` how many steps have a term and
 how many participants an identifier), which is worth a look before you call it done.

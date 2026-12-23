@@ -2,7 +2,7 @@
 name: paper-to-gap-accounts
 description: Encode a paper into DAPPER as a short structured summary built around the knowledge gaps it addresses - one ScientificAccount per gap, holding the gap (rated for how much closing it matters), the Claims in which the paper answers it, the evidence behind each, how that evidence was produced, and where each is stated in the paper's PDF. Use this whenever someone wants the main claims, the contribution or the "what gap does this paper fill" of a paper as DAPPER records; asks for a structured summary, a claim-level digest or the knowledge gaps of a methods, resource or research paper; or says a paragraph-by-paragraph encoding is too fine-grained to reason over. For a record of every paragraph, legend and methods step, use paper-to-scientific-accounts instead.
 metadata:
-  version: 0.3.5-a2
+  version: 0.3.5-a3
 ---
 
 # Encode a paper by the knowledge gaps it addresses
@@ -95,8 +95,13 @@ one of five things. Decide which before you write its records.
    an application, a proof of concept, a confirmation of utility) and nowhere says what was or was not known
    about the thing the analysis finds. Write one conclusion Claim, in the main gap's account, from the sentence
    in which the paper says what its demonstrations show (the resource supports studies of this kind; the
-   method works on real data). File each demonstration as a result Claim, with its Activity, behind that
-   conclusion; the paper's sentence is the link. When the abstract states the demonstration's finding, the
+   method works on real data). Those two say what such a sentence is about; they are not wording to rewrite it
+   into. The conclusion's Proposition keeps every finding the paper's sentence states: when the sentence says
+   the analyses reveal a difference between two groups, the Proposition says so, and does not become "the
+   resource supports such analyses". When the sentence states two findings, write a conclusion for each, both
+   quoted at that sentence, so that each Proposition is still one fact. File each demonstration as a result
+   Claim, with its Activity, behind the conclusion it shows; the paper's sentence is the link. When the
+   abstract states the demonstration's finding, the
    abstract's sentence can be that conclusion. Where the paper has no such sentence anywhere, leave the
    demonstration out and name it in the report. What a demonstration found is never a conclusion by itself,
    and no gap's `text`, `gap_description` or `scope` names it. First check the gaps you keep: when one of them
@@ -300,9 +305,17 @@ as scores; split it only where the paper reads the groups differently.
 
 Then go through your working list of the results and give each line its kind. A comparison, a breakdown or
 an example is an answer when the gap's wording asks for it (what a catalogue contains, how the thing studied
-differs from others). A breakdown, annotation or classification of something the paper catalogues (where its
-items fall, which classes they belong to, what share is functional) is content of that catalogue: file it in
-the account whose gap asks for the catalogue. A subsection having its own heading never makes it the answer
+differs from others). A breakdown, annotation or classification of the whole of something the paper
+catalogues (where its items fall, which classes they belong to, what share is functional) is content of that
+catalogue: file it in the account whose gap asks for the catalogue. A finding about named items of the
+catalogue, which the paper reads for what they do or what follows from them (in a catalogue of variants, a
+named gene or allele and the disease or drug response it bears on; in a catalogue of materials, a named
+compound and the property it shows), is not such a breakdown. It is an answer of the kept gap whose wording
+asks about items of that kind; where two gaps could hold it, it goes with the findings the abstract groups it
+with. When no kept gap asks about items of that kind, it is a result behind an answer the paper rests on it, or
+it is left out and named in the report. Do not widen the catalogue gap's wording to hold it, unless the
+sentence in which the authors argue that gap says that this knowledge was missing. A subsection having its own
+heading never makes it the answer
 to a gap the authors do not argue. It is a result
 behind an answer when the paper uses it to vouch for the answer, the method or the resource: a validation, a
 benchmark, a check of coverage, a total. For each conclusion that is a count, ask whether the gap asks what is
@@ -363,6 +376,11 @@ For each conclusion Claim, find the results in the paper that back it and write 
 - Every number that carries a result is a `ClaimScore` on its Claim (`has_score`): `value`, `unit`, `metric`,
   `score_kind`, an `interpretation`, and what the paper gives of `value_qualifier`, interval, `p_value`,
   `statistical_test`, `sample_size`. Pattern 1 has the fields; the checker refuses a score with no statistic.
+  An interval goes on the score of the number it surrounds. When the paper gives a test statistic, a P value
+  and the confidence interval of the difference, the interval is on a score for the difference (with no
+  `value` when the paper does not print the difference), not on the score of the test statistic. Name the
+  `statistical_test` of every `p_value`, from the sentence, the figure legend or the Methods paragraph of the
+  analysis.
 - Link each result to the conclusion it backs with an `EvidenceItem`: `source_claims` (the result Claim),
   `target_proposition` (the conclusion's Proposition), `direction` (`SUPPORTS`, or `DISPUTES` for a result that
   cuts against it), `explanation` (how the paper says the result bears on the conclusion) and `context`. List
@@ -376,6 +394,17 @@ For each conclusion Claim, find the results in the paper that back it and write 
   in the `explanation` what was checked. A part of the very thing the conclusion states (its breakdown, one of the examples it
   sums up) is linked as that, and the `explanation` says so. Give a link the direction the paper gives it: a
   result the paper sets "in contrast" to another does not support it.
+
+  Before you write an evidence item, find the paper's words that connect the two, and put what they say in the
+  `explanation`. If all you can say is that the two are about the same thing, or stand in the same paragraph,
+  there is no item. Three cases, for a paper on Gene X in beta cells:
+
+  | The paper writes | Evidence item? |
+  |---|---|
+  | "Silencing Gene X lowered insulin release by 40%, indicating that Gene X acts in secretion." | Yes. "Indicating" is the paper's link from the result to the conclusion. |
+  | In the next sentence: "212 genes changed expression in the silenced cells." Nothing more is said of them. | No. The count stands beside the conclusion and the paper rests nothing on it. It is an answer if the gap's wording asks which genes respond; otherwise it is left out. |
+  | In a later section: "A Gene X variant is carried by 12% of the cohort." | No. A number from one analysis is not evidence for the finding of another because both concern Gene X. |
+
 - Every result Claim is a conclusion or backs one. A conclusion that says what a method or resource is (a
   `METHOD` Proposition) needs no result under it: name the Activity that built it in `was_generated_by`. So
   does a conclusion that is itself a result with its numbers. An account needs at least one Claim that is not
@@ -461,7 +490,10 @@ For each result Claim, record what produced it:
   this paper's figures, tables and supplementary items are listed in `paper/fixed_records.yaml`
   (`urn:paper:item-F4`, `urn:paper:item-T1`; they differ between papers). For a result the paper sends to a
   supplementary figure or table, write `source_locator` as the paper prints it ("Supplementary Fig. 3"),
-  and `was_derived_from` when that item is in the list. When a result's sentence has no pointer but a legend
+  and `was_derived_from` when that item is in the list. The checker fills in `source_locator` only when you
+  wrote none, and for a paper read from its PDF it cannot fill in supplementary items: when the span names
+  one, write the whole locator yourself ("Fig. 2b; Supplementary Fig. 3"). When a result's sentence has no
+  pointer but a legend
   describes that result (the same quantity, comparison or count), point the Claim at that panel. Read the
   legends once for this, and for the statistics they give that the text does not (the test, its statistic,
   the interval, the group sizes), before you finish.
@@ -531,7 +563,10 @@ It merges your files with what it supplies, mints ids, runs DAPPER's content che
 every account is framed by a rated gap, that the gap and every component Claim are quoted from the paper, that
 each account names its conclusion Claims and that each conclusion can be followed to what backs it. Fix what it
 reports and finish on a whole-encoding run with no errors. Read each warning: fix it when the paper gives what
-it asks for, and otherwise name it in the report with the reason it stays. The minted document is `output/minted.yaml`;
+it asks for, and otherwise name it in the report with the reason it stays. Three warnings are about a result's
+numbers and where it is shown: a score whose `value` lies outside its interval (the interval was put on the
+wrong number), a `p_value` with no `statistical_test`, and a supplementary figure or table that a Claim's
+quoted span names and its `source_locator` does not. The minted document is `output/minted.yaml`;
 `output/metrics.json` has a row per gap under `gaps`.
 
 Then place the records in the paper's PDF, so a reader sees each gap and Claim highlighted at its words. For a
@@ -604,9 +639,11 @@ the encoding is reviewed once by an agent that did not write it, and you revise 
 after "Before you finish", unless the user said to skip the review. It costs about as much again as the
 encoding.
 
-**Get the review from a fresh agent.** Start a new agent (a subagent, where your host has them; on the most
-capable model you can use) and tell it to follow `<DAPPER>/skills/review-gap-accounts/SKILL.md` on this
-workspace, and that this skill is the instructions the encoder followed. Tell it nothing else: not what you
+**Get the review from a fresh agent.** Start a new agent (a subagent, where your host has them) and tell it to
+follow `<DAPPER>/skills/review-gap-accounts/SKILL.md` on this workspace, and that this skill is the
+instructions the encoder followed. Run it on the model the user named for the review. When they named none,
+use the most capable model your host offers; when you cannot tell which that is, use the model you are running
+on. Never use a smaller one than your own. Tell it nothing else: not what you
 found hard, not what you chose. It writes `review/review.json`, `review/scorecard.txt` and
 `review/summary.txt`. If you cannot start another agent, stop here: tell the user the encoding is ready for
 review, and that running `review-gap-accounts` on the workspace in a new session and then asking you to revise
@@ -642,7 +679,8 @@ and an encoding that adds a record for every remark ends larger and no better.
 
 A cut or a removed link leaves things behind. Remove with it what nothing else uses: its Proposition, its
 scores, its evidence items, a Paragraph that quotes nothing else, an Activity or Dataset no other record names.
-A result Claim that now backs no conclusion goes too, unless the abstract names what it found. Such a result
+A result Claim that now backs no conclusion stays as a conclusion of its own only when it answers something
+its gap's wording asks. Otherwise it goes too, unless the abstract names what it found. Such a result
 stays: link it to the conclusion the abstract groups it with, and say in the evidence item's `explanation`
 that the grouping is the abstract's. When a quoted span cites references that no remaining record names,
 shorten the quote or quote the sentence at another place. Decline a cut that the passes above require, such as
@@ -650,8 +688,9 @@ a conclusion that is the only answer to something its gap's wording asks. Nothin
 a record: what you cut, left out or could not reconcile is for the report.
 
 When you are done, an account should hold no more component Claims than before, unless the review found an
-answer or a decisive result that was missing. A Claim shared by two accounts counts in each, and a Claim moved
-from one account to another is not an addition.
+answer or a decisive result that was missing. A Claim shared by two accounts counts in each. A Claim moved
+from one account to another, or made a conclusion where it was a result, is not an addition; say in the report
+which Claims changed role.
 
 **One round.** Run the whole-encoding check and the locate step of section 7 again, and finish with no errors.
 Do not ask for a second review to revise from: a reviewer always finds something, and the second round costs

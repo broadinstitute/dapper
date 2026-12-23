@@ -77,7 +77,9 @@ The Paragraph anchors the Claim on the whole clause, parenthesis included, and t
 ```
 
 An interval: `interval_lower: 0.85`, `interval_upper: 1.16`, `interval_type: 95% confidence interval`,
-`interval_kind: CONFIDENCE_INTERVAL`.
+`interval_kind: CONFIDENCE_INTERVAL`. It goes on the score of the number it surrounds: the confidence interval
+of a difference is on a score for the difference (with no `value` when the paper does not print it), not on
+the score of the test statistic reported beside it. The checker warns when a `value` lies outside its interval.
 A count: `score_kind: COUNT`, `value: 240`, `value_qualifier: GREATER_THAN` for "over 240 risk loci".
 An approximate bound: "fewer than about 30 patients" is `value: 30`, `value_qualifier: LESS_THAN`,
 `value_approximate: true`.

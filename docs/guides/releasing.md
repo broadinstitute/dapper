@@ -76,6 +76,13 @@ uv run converter/migrate.py old.yaml --from 0.3.0-a1 -o new.yaml --id-map ids.js
 release's tag to convert to it. `--dismech-pages pages.json` supplies `{disease CURIE: DISMECH page URL}` for
 0.2.1 records whose DISMECH fields name a disease but no page.
 
+## 0.3.5-a2 to 0.3.5-a3
+
+Nothing changes shape. 0.3.5-a3 adds three warnings to the paper checker (a score whose value lies outside its
+interval, a p-value with no test named, a supplementary item named in a Claim's quoted span and absent from its
+locator) and changes the wording of the knowledge-gap skill, not the schema, so every 0.3.5-a2 record is valid
+as it is and keeps its id. The step changes nothing.
+
 ## 0.3.5-a1 to 0.3.5-a2
 
 Nothing changes shape. 0.3.5-a2 changes the paper skills and their scripts (a knowledge-gap encoding is reviewed

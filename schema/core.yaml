@@ -29,7 +29,7 @@ description: >-
   needs attribution or provenance imports attribution.yaml or provenance.yaml,
   each of which brings this module with it.
 license: https://opensource.org/license/mit
-version: 0.3.5-a2
+version: 0.3.5-a3
 
 # ---------------------------------------------------------------------------
 # MIRRORING INVARIANT (NIH/OD — the profile's hard rule)

@@ -2,7 +2,7 @@
 name: review-gap-accounts
 description: Review and score a knowledge-gap encoding of a paper (the output of the paper-to-gap-accounts skill) - whether the gaps are the ones the paper addresses, whether each account holds the paper's answers, the evidence behind them and where it came from, whether the records say only what the paper says, and whether the result is small enough to reason over. Use this whenever someone asks to check, review, audit, grade or score a gap-based or summary encoding of a paper in DAPPER, to compare two such encodings of one paper, or to judge whether a change to the gap skill helped.
 metadata:
-  version: 0.3.5-a2
+  version: 0.3.5-a3
 ---
 
 # Review a knowledge-gap encoding of a paper
